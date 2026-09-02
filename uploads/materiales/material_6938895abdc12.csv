@@ -1,0 +1,2 @@
+Nombre,Paterno,Materno,CURP,Rol (1=Admin / 2=Profe / 3=Alumno),Grado (1-3),Grupo (Letra),Turno (M / V)
+EjemploJuan,Perez,Lopez,CURP123456,3,1,A,M

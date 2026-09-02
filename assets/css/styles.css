@@ -1,0 +1,901 @@
+:root {
+    --sidebar-width: 250px;
+    --sidebar-collapsed-width: 70px;
+    --primary-color: #0d6efd;
+    --header-height: 60px;
+    --main-bg-light: #f0f8ff;
+    --dark-bg-dark: #000000;
+    --card-bg-dark: #1a1a1a;
+}
+
+/* Estilos Globales */
+html,
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--main-bg-light);
+    overflow-x: hidden;
+    height: 100%;
+    min-height: 100vh;
+    transition: background-color 0.3s ease;
+}
+
+[data-bs-theme="dark"] html,
+[data-bs-theme="dark"] body {
+    background-color: var(--dark-bg-dark) !important;
+}
+
+[data-bs-theme="dark"] body {
+    background-color: var(--dark-bg-dark) !important;
+}
+
+/* Aplicar el color Dark Mode */
+[data-bs-theme="dark"] body {
+    background-color: var(--dark-bg-dark) !important;
+}
+
+/* Ajuste para el Contenido Principal */
+.bg-light {
+    background-color: var(--main-bg-light) !important;
+}
+
+[data-bs-theme="dark"] .bg-light {
+    background-color: var(--dark-bg-dark) !important;
+}
+
+/* --- SIDEBAR (Menu) --- */
+#sidebar {
+    width: var(--sidebar-width);
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1050;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    white-space: nowrap;
+    overflow: hidden;
+    background-color: var(--bs-body-bg);
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+    border-right: none;
+}
+
+#sidebar.collapsed {
+    width: var(--sidebar-collapsed-width);
+}
+
+#sidebar.collapsed .sidebar-text,
+#sidebar.collapsed .logo-text,
+#sidebar.collapsed .dropdown-toggle::after {
+    opacity: 0;
+    display: none;
+}
+
+#sidebar.collapsed .nav-link {
+    text-align: center;
+    padding-inline: 0;
+}
+
+#sidebar.collapsed .nav-link i {
+    margin-right: 0 !important;
+    font-size: 1.2rem;
+}
+
+/* 1. Centrar los enlaces del menú (Items) */
+#sidebar.collapsed .nav-link {
+    justify-content: center !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    color: rgb(10, 10, 10) !important;
+    text-align: center;
+}
+
+/* 2. Quitar márgenes extra a los iconos */
+#sidebar.collapsed .nav-link i {
+    margin-right: 0 !important;
+    font-size: 1.3rem;
+}
+
+/* 3. Centrar el Logo superior (El gorrito) */
+#sidebar.collapsed>a {
+    justify-content: center !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+
+#sidebar.collapsed>a i {
+    margin-right: 0 !important;
+    margin-left: 0 !important;
+
+}
+
+#sidebar.collapsed .nav-link.active {
+    border-radius: 10px;
+    margin: 0 10px;
+
+}
+
+/* 2. Estilo de los Enlaces Generales */
+#sidebar .nav-link {
+    transition: all 0.2s ease;
+    border-radius: 8px;
+    padding: 12px 15px;
+    color: var(--dark-color, #2c3e50) !important;
+}
+
+#sidebar .nav-link i {
+    color: var(--dark-color, #2c3e50) !important;
+}
+
+/* 3. Efecto Hover (Al pasar el mouse) */
+#sidebar .nav-link:not(.active):hover {
+    background-color: var(--bs-body-tertiary);
+    color: var(--primary-color) !important;
+}
+
+#sidebar .nav-link:not(.active):hover i {
+    color: var(--primary-color) !important;
+}
+
+/* 4. Estilo del Elemento ACTIVO (Seleccionado) */
+#sidebar .nav-link.active {
+    background: var(--primary-color) !important;
+    color: white !important;
+    font-weight: bold;
+    box-shadow: 0 4px 8px rgba(13, 110, 253, 0.3);
+}
+
+#sidebar .nav-link.active i {
+    color: white !important;
+}
+
+/* 5. Estilo del Logo Superior */
+#sidebar>a {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
+}
+
+/* 6. Ajuste para Sidebar Colapsado */
+#sidebar.collapsed .nav-link.active {
+    border-radius: 50%;
+    margin: 0 auto;
+    width: 45px;
+    height: 45px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-left: 5px solid rgba(255, 255, 255, 0.5) !important;
+
+}
+
+/* 7. Ajuste para el icono en modo colapsado (Corrección) */
+#sidebar.collapsed .nav-link i.active {
+    color: rgb(249, 242, 242) !important;
+}
+
+[data-bs-theme="dark"] .bg-body-tertiary {
+    background-color: #1a1a1a !important;
+}
+
+[data-bs-theme="dark"] .card {
+    background-color: #1a1a1a !important;
+    border-color: #333 !important;
+}
+
+[data-bs-theme="dark"] .card-header {
+    background-color: #1a1a1a !important;
+}
+
+/* --- CONTENIDO PRINCIPAL --- */
+#content {
+    margin-left: var(--sidebar-width);
+    padding: 20px;
+    width: calc(100% - var(--sidebar-width));
+    transition: all 0.3s ease;
+}
+
+#content.expanded {
+    margin-left: var(--sidebar-collapsed-width);
+    width: calc(100% - var(--sidebar-collapsed-width));
+}
+
+[data-bs-theme="dark"] #content {
+    background-color: var(--dark-bg-dark) !important;
+}
+
+/* Ajuste para pantallas pequeñas */
+@media (max-width: 768px) {
+
+    #content,
+    #content.expanded {
+        margin-left: 0;
+        width: 100%;
+    }
+}
+
+/* --- OVERLAY (Móvil) --- */
+.overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(2px);
+    z-index: 1040;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.overlay.active {
+    display: block;
+    opacity: 1;
+}
+
+/* --- MÓVIL (Responsive) --- */
+@media (max-width: 768px) {
+    #sidebar {
+        left: -100%;
+        width: 85%;
+        max-width: 320px;
+    }
+
+    #sidebar.mobile-active {
+        left: 0;
+        box-shadow: 5px 0 15px rgba(0, 0, 0, 0.3);
+    }
+
+    #content,
+    #content.expanded {
+        margin-left: 0;
+        width: 100%;
+    }
+}
+
+/* --- SIDEBAR COLAPSADO: ESTILOS DETALLADOS --- */
+/* 1. Contenedor Principal: Evita desbordamientos y centra la lista */
+#sidebar.collapsed {
+    width: var(--sidebar-collapsed-width) !important;
+    overflow-x: hidden !important;
+}
+
+#sidebar.collapsed .nav {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    padding: 10px 0 !important;
+}
+
+/* 2. Items de la lista: Asegura que cada fila ocupe el ancho total para centrar */
+#sidebar.collapsed .nav-item {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+    margin-bottom: 5px;
+}
+
+/* 3. Enlaces (Links)*/
+#sidebar.collapsed .nav-link {
+    width: 45px !important;
+    height: 45px !important;
+    padding: 0 !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    margin: 0 auto !important;
+    border-radius: 10px;
+}
+
+/* 4. Iconos: Elimina márgenes residuales */
+#sidebar.collapsed .nav-link i {
+    margin: 0 !important;
+    font-size: 1.2rem;
+}
+
+/* 5. Textos: Oculta absolutamente cualquier rastro de texto para que no estorben */
+#sidebar.collapsed .ms-3,
+#sidebar.collapsed span:not(.logo-text),
+#sidebar.collapsed .sidebar-text {
+    display: none !important;
+}
+
+/* 6. Logo Superior: Centrado y sin texto */
+#sidebar.collapsed>a {
+    justify-content: center !important;
+    padding: 0 !important;
+    height: 70px;
+    width: 100% !important;
+}
+
+#sidebar.collapsed>a .logo-text {
+    display: none !important;
+}
+
+#sidebar.collapsed>a i {
+    margin: 0 !important;
+}
+
+/* 7. Transición suave del contenido para evitar saltos bruscos */
+#content {
+    transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+/* --- BOTÓN FLOTANTE (FAB) --- */
+.fab-container {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    z-index: 1100;
+}
+
+.fab-options {
+    display: none;
+    position: absolute;
+    bottom: 60px;
+    right: 0;
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 10px;
+    padding: 15px;
+    width: 200px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.fab-options.show {
+    display: block;
+    animation: slideUp 0.3s;
+}
+
+/* Animaciones Utilitarias */
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in-anim {
+    animation: fadeIn 0.4s ease-out;
+}
+
+/* Accesibilidad */
+body.font-lg {
+    font-size: 1.1rem;
+}
+
+body.font-xl {
+    font-size: 1.25rem;
+}
+
+/* --- ESTILOS ESPECÍFICOS: VISTA TAREAS --- */
+
+/* Efecto Hover en tarjetas */
+.hover-shadow:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .15) !important;
+}
+
+.transition-all {
+    transition: all 0.3s ease;
+}
+
+/* Utilidades de Opacidad */
+.opacity-10 {
+    opacity: 0.1;
+}
+
+/* Área de carga de archivos (Dashed) */
+.border-dashed {
+    border-style: dashed !important;
+    border-width: 2px !important;
+    background-color: var(--bs-body-bg);
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.border-dashed:hover {
+    background-color: rgba(13, 110, 253, 0.05);
+}
+
+
+/* --- BOTÓN DE REGRESO --- */
+.hover-back {
+    transition: color 0.2s ease;
+}
+
+.hover-back:hover {
+    color: var(--primary-color) !important;
+}
+
+.hover-back:hover i {
+    transform: translateX(-3px);
+    transition: transform 0.2s ease;
+}
+
+/* Efecto para los emojis de calificación */
+[data-bs-toggle="tooltip"]:hover {
+    transform: scale(1.15);
+}
+
+/* --- EFECTO FLIP CARD (Giro 3D) --- */
+.flip-card {
+    background-color: transparent;
+    width: 120px;
+    height: 45px;
+    perspective: 1000px;
+    margin: 0 auto;
+    cursor: pointer;
+}
+
+.flip-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s;
+    transform-style: preserve-3d;
+}
+
+/* Al pasar el mouse, giramos */
+.flip-card:hover .flip-inner {
+    transform: rotateY(180deg);
+}
+
+.flip-front,
+.flip-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    border-radius: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+/* La cara de enfrente (Emoji) */
+.flip-front {
+    background-color: #fff;
+}
+
+/* La cara de atrás (Texto) */
+.flip-back {
+    transform: rotateY(180deg);
+    font-size: 0.8rem;
+    font-weight: bold;
+    padding: 0 10px;
+}
+
+/* --- ESTILOS ESPECÍFICOS: PERFIL --- */
+/* Efecto de Tarjeta de Identificación (Gafete) */
+.id-card-container {
+    background: #fff;
+    border-radius: 15px;
+    overflow: hidden;
+    position: relative;
+    transition: transform 0.3s ease;
+}
+
+.id-card-container:hover {
+    transform: translateY(-5px);
+}
+
+/* Encabezado con degradado moderno */
+.profile-header-bg {
+    height: 130px;
+    background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+    position: relative;
+}
+
+/* Patrón de fondo opcional para el encabezado */
+.profile-header-bg::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+}
+
+.profile-avatar {
+    width: 130px;
+    height: 130px;
+    object-fit: cover;
+    background-color: #fff;
+    margin-top: -65px;
+    position: relative;
+    z-index: 2;
+    padding: 4px;
+}
+
+/* Estilo para los contadores de logros */
+.achievement-card {
+    transition: all 0.3s ease;
+    border: 1px solid transparent;
+}
+
+.achievement-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+}
+
+/* --- ESTILOS: DASHBOARD PROFESOR --- */
+/* Tarjeta de Grupo */
+.group-card {
+    border: none;
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.group-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, .175) !important;
+}
+
+/* Línea superior de color */
+.card-header-line {
+    height: 5px;
+    width: 100%;
+}
+
+/* Contenedor del icono */
+.icon-container {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Utilidad para elementos clickeables */
+.cursor-pointer {
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.cursor-pointer:hover {
+    background-color: #e9ecef !important;
+}
+
+/* Ajuste para el Dropdown de opciones (...) */
+.dropdown-menu {
+    border: none;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+/* --- PALETA DE COLORES PERSONALIZADA (VIBRANTE) --- */
+/* 1. Púrpura Creativo */
+.bg-purple {
+    background-color: #8854d0 !important;
+}
+
+.text-purple {
+    color: #8854d0 !important;
+}
+
+.bg-purple-light {
+    background-color: #f3eafa !important;
+}
+
+/* 2. Coral Energético */
+.bg-coral {
+    background-color: #ff7675 !important;
+}
+.text-coral {
+    color: #ff7675 !important;
+}
+
+.bg-coral-light {
+    background-color: #ffeaea !important;
+}
+
+/* 3. Turquesa Fresco */
+.bg-teal {
+    background-color: #2bcbba !important;
+}
+
+.text-teal {
+    color: #2bcbba !important;
+}
+
+.bg-teal-light {
+    background-color: #e0fbf7 !important;
+}
+
+/* 4. Esmeralda Éxito */
+.bg-emerald {
+    background-color: #20bf6b !important;
+}
+
+.text-emerald {
+    color: #20bf6b !important;
+}
+
+.bg-emerald-light {
+    background-color: #e3f9eb !important;
+}
+
+/* 5. Mostaza Brillante */
+.bg-mustard {
+    background-color: #f7b731 !important;
+}
+
+.text-mustard {
+    color: #f7b731 !important;
+}
+
+.bg-mustard-light {
+    background-color: #fef8e3 !important;
+}
+
+/* 6. Rosa Juguetón */
+.bg-pink {
+    background-color: #ef5777 !important;
+}
+
+.text-pink {
+    color: #ef5777 !important;
+}
+
+.bg-pink-light {
+    background-color: #fde8ec !important;
+}
+
+/* Efecto suave para el botón de historial */
+.hover-scale {
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.hover-scale:hover {
+    transform: scale(1.05);
+    /* Crece ligeramente */
+    background-color: #6c757d !important;
+    /* Gris oscuro al pasar mouse */
+    color: white !important;
+}
+
+/* --- ESTILOS CALIFICACIÓN --- */
+
+/* Input de nota limpio */
+.input-nota {
+    width: 70px;
+    text-align: center;
+    font-weight: bold;
+    border: 1px solid #ced4da;
+    border-radius: 5px;
+}
+
+.input-nota:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+    outline: none;
+}
+
+/* Badges de estado específicos */
+.badge-entregada {
+    background-color: #d1e7dd;
+    color: #0f5132;
+}
+
+/* Verde suave */
+.badge-atrasada {
+    background-color: #fff3cd;
+    color: #664d03;
+}
+
+/* Rojo suave */
+.badge-pendiente {
+    background-color: #f8d7da;
+    color: #842029;
+}
+
+/* Switch de Asistencia personalizado */
+.form-switch .form-check-input {
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.form-switch .form-check-input:checked {
+    background-color: #198754;
+    border-color: #198754;
+}
+
+.form-switch .form-check-input:not(:checked) {
+    background-color: #dc3545;
+    border-color: #dc3545;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e");
+}
+
+/* --- CORRECCIÓN DE CÁMARA Y PERFIL --- */
+
+.avatar-wrapper {
+    position: relative;
+    margin-top: -65px;
+    z-index: 10;
+}
+
+.profile-avatar {
+    width: 130px;
+    height: 130px;
+    object-fit: cover;
+    background-color: #fff;
+    margin-top: 0 !important;
+    border: 4px solid #fff;
+    position: relative;
+    z-index: 1;
+}
+
+/* Posicionamiento exacto del botón de cámara */
+.camera-btn-overlay {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    z-index: 20;
+}
+
+/* Hover effect para el botón de cámara */
+.camera-btn-overlay button:hover {
+    transform: scale(1.1);
+    transition: transform 0.2s;
+}
+
+/* --- ESTILOS: DASHBOARD ADMIN --- */
+.dashed-border {
+    border-style: dashed !important;
+    border-width: 2px !important;
+}
+
+.dashed-border:hover {
+    background-color: rgba(13, 110, 253, 0.05);
+    border-color: var(--primary-color) !important;
+}
+
+/* Ajuste para iconos en tarjetas de estadísticas */
+.card-body .rounded-circle {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* --- CAMPANA CON ICONO DEGRADADO (SIN FONDO) --- */
+.btn-bell-icon-gradient {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    background: transparent;
+    border: none;
+    transition: transform 0.2s ease;
+}
+
+/* El estilo del icono */
+.btn-bell-icon-gradient i {
+    font-size: 1.5rem;
+    background: linear-gradient(135deg, #0061ff, #60efff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Efecto al pasar el mouse */
+.btn-bell-icon-gradient:hover {
+    transform: rotate(15deg) scale(1.1);
+    background-color: rgba(0, 0, 0, 0.03);
+    border-radius: 50%;
+}
+
+/* --- ESTILOS VISUALES ESPECÍFICOS PARA EL NAVBAR --- */
+/* 1. Buscador con Borde Azul Gradiente */
+.search-input-tricolor {
+    border: 2px solid transparent;
+    border-radius: 50px;
+    background-image: linear-gradient(white, white),
+        linear-gradient(to right, #0061ff, #60efff);
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+
+    padding-left: 45px;
+    height: 40px;
+    box-shadow: none !important;
+    transition: all 0.3s ease;
+}
+
+.search-input-tricolor:focus {
+    transform: scale(1.02);
+    box-shadow: 0 4px 15px rgba(0, 97, 255, 0.2) !important;
+}
+
+/* Borde del buscador en Modo Oscuro */
+[data-bs-theme="dark"] .search-input-tricolor {
+    background-image: linear-gradient(var(--card-bg-dark), var(--card-bg-dark)),
+        linear-gradient(to right, #333333, #555555);
+    transform: none;
+}
+
+/* Color del icono de lupa */
+[data-bs-theme="dark"] .search-icon-pos {
+    color: #aaaaaa;
+}
+
+/* Foco del buscador en Dark Mode */
+[data-bs-theme="dark"] .search-input-tricolor:focus {
+    box-shadow: 0 4px 15px rgba(255, 255, 255, 0.1) !important;
+}
+
+[data-bs-theme="dark"] .search-input-tricolor {
+    background-color: var(--card-bg-dark);
+}
+
+/* Icono de Lupa Flotante */
+.search-icon-pos {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #0061ff;
+    z-index: 5;
+    pointer-events: none;
+}
+
+/* 2. Campana con Icono Degradado Azul */
+.btn-bell-icon-gradient {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    background: transparent;
+    border: none;
+    transition: transform 0.2s ease;
+}
+
+.btn-bell-icon-gradient i {
+    font-size: 1.5rem;
+
+    background: linear-gradient(135deg, #0061ff, #60efff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.btn-bell-icon-gradient:hover {
+    transform: rotate(15deg) scale(1.1);
+    background-color: rgba(0, 97, 255, 0.05);
+    border-radius: 50%;
+}
+/* 3. Navbar con Sombra Flotante y Borde Inferior */
+.navbar-flotante {
+    background-color: var(--bs-body-bg) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1), 0 0 1px rgba(0, 0, 0, 0.1) !important;
+    border-bottom: 3px solid var(--primary-color);
+    border-radius: 0 0 10px 10px !important;
+}
+
+[data-bs-theme="dark"] .navbar-flotante {
+    border-bottom: 3px solid var(--primary-color);
+}
