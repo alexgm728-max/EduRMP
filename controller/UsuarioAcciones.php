@@ -64,6 +64,25 @@ try {
         }
     }
 
+    // --- ACCIÓN 2: ELIMINAR ---
+    if ($accion == 'eliminar') {
+        $id_eliminar = $_POST['id'] ?? null;
+        
+        if (!$id_eliminar) {
+            responder('error', 'No se proporcionó el ID del usuario a eliminar.');
+        }
+
+        try {
+            if ($model->eliminar($id_eliminar)) {
+                responder('success', 'Usuario eliminado correctamente del sistema.');
+            } else {
+                responder('error', 'No se pudo eliminar al usuario. Es posible que tenga registros dependientes.');
+            }
+        } catch (Exception $e) {
+            responder('error', 'Error crítico en la base de datos: No se puede eliminar.');
+        }
+    }
+    
     // --- ACCIÓN 3: LISTAR ALUMNOS POR GRUPO ---
     if ($accion == 'listar_por_grupo') {
         $id_grupo = $_POST['id_grupo'] ?? null;

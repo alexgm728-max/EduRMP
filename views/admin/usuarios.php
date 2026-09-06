@@ -21,9 +21,8 @@ require_once '../../controller/AdminUsuariosController.php';
             <button class="btn btn-success rounded-pill px-4 shadow-sm" onclick="window.location.href='../admin/registro_improvisado.php'">
             <i class="fa-solid fa-file-import me-2"></i> Registro para nuevos lugares
         </button>
-        </button>
-            <button class="btn btn-success rounded-pill px-4 shadow-sm" onclick="window.location.href='../admin/transferencia_grupos.php'">
-            <i class="fa-solid fa-file-import me-1"></i> Cambio de grupo y turno
+            <button class="btn btn-warning rounded-pill px-4 shadow-sm" onclick="window.location.href='../admin/transferencia_grupos.php'">
+            <i class="fa-solid fa-people-arrows me-1"></i> Cambio de grupo y turno
         </button>
     </div>
 

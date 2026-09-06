@@ -61,8 +61,8 @@ class Usuario
     public function registrar($datos)
     {
         $query = "INSERT INTO " . $this->table . " 
-                  (nombre, apellido_paterno, apellido_materno, identificador, password, id_rol, id_grupo, permiso_admin)
-                  VALUES (:nombre, :paterno, :materno, :identificador, :password, :rol, :grupo, :permiso)";
+                  (nombre, apellido_paterno, apellido_materno, identificador, password, id_rol, id_grupo, permiso_admin, estado_inscripcion, anio_ingreso)
+                  VALUES (:nombre, :paterno, :materno, :identificador, :password, :rol, :grupo, :permiso, 'Pausado', '2026')";
 
         $stmt = $this->conn->prepare($query);
         
