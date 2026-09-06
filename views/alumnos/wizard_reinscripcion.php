@@ -273,8 +273,7 @@ include '../layouts/navbar.php';
                         </div>
                         <div class="col-md-4 col-sm-6">
                             <label class="form-label">Personas en casa:</label>
-                            <input type="number" name="personas_casa" class="form-control form-control-lg" required>
-                        </div>
+<input type="number" name="personas_casa" class="form-control form-control-lg" required min="1" max="30" oninput="if(this.value.length > 2) this.value = this.value.slice(0,2);">                        </div>
                         <div class="col-md-6">
                             <label class="form-label">Entidad de Nacimiento:</label>
                             <input type="text" name="entidad_nacimiento" class="form-control form-control-lg" placeholder="Ej. Estado de México" required>
