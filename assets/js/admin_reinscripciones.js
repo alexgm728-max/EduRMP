@@ -110,7 +110,7 @@ window.gruposCache = []; // Memoria temporal para los grupos
 // Se ejecuta al cambiar el select de Turno
 function cambiarTurno() {
     actualizarSelectGrupos();
-    cargarTablaAlumnos();
+   // cargarTablaAlumnos();
 }
 
 // Actualiza las opciones de Grupo dependiendo del Turno seleccionado
