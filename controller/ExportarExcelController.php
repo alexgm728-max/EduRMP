@@ -1,6 +1,15 @@
 <?php
+// APAGAMOS CUALQUIER SALIDA DE ERRORES AL NAVEGADOR
+ini_set('display_errors', 0);
+error_reporting(0);
+
+// PRENDEMOS EL BUFFER EN LA LÍNEA 1 PARA ATRAPAR BASURA INVISIBLE
+ob_start();
+
 // controller/ExportarExcelController.php
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 require_once __DIR__ . '/../vendor/autoload.php';
 require_once __DIR__ . '/../config/db.php';
 
@@ -20,7 +29,7 @@ try {
     $conn = $db->getConnection();
 
     // 1. Armar Filtros SQL
-    $whereClause = "WHERE u.id_rol = 3";
+    $whereClause = "WHERE u.id_rol = 3 AND u.estado_inscripcion != 'Egresado'";
     $params = [];
 
     // Si seleccionó un turno en la pantalla, lo aplicamos
@@ -77,20 +86,84 @@ try {
     $spreadsheet->removeSheetByIndex(0); // Borramos la hoja en blanco por defecto
 
     // Función auxiliar para SÍ/NO
-    function siono($valor) {
+    function siono($valor)
+    {
         if ($valor === null || $valor === '') return '';
         return ($valor == 1) ? 'SÍ' : 'NO';
     }
 
     $cabeceras = [
-        'CURP', 'APELLIDO PATERNO', 'APELLIDO MATERNO', 'NOMBRE(S)', 'ESTADO', 'GRADO', 'GRUPO', 'TURNO', 'ESCUELA PROCEDENCIA', 'FOLIO SAID', 'PROMEDIO PRIMARIA', 'CORREO ALUMNO',
-        'FECHA NACIMIENTO', 'ENTIDAD NACIMIENTO', 'SEXO', 'EXTRANJERO PAÍS', 'EXTRANJERO ESTADO', 'EXTRANJERO CONDADO',
-        'CALLE', 'NÚM EXT', 'NÚM INT', 'C.P.', 'ENTIDAD', 'MUNICIPIO', 'COLONIA', 'REFERENCIA', 'ENTRE CALLES',
-        'TIPO SANGRE', 'ESTATURA (m)', 'PESO (kg)', 'USA LENTES', 'ZAPATOS ORTOPÉDICOS', 'ALERGIA', 'DESC. ALERGIA', 'ENFERMEDAD', 'DESC. ENFERMEDAD',
-        'PERSONAS EN CASA', 'VIVE CON', 'SOSTÉN ECONÓMICO',
-        'PC/LAPTOP', 'TABLET', 'INTERNET CASA', 'INTERNET CELULAR', 'TV PAGA', 'TV ABIERTA', 'RADIO', 'BARRERAS DE APRENDIZAJE', 'ESPECIFICAR BARRERA',
-        'T1 PARENTESCO', 'T1 NOMBRE', 'T1 APELLIDOS', 'T1 FECHA NAC.', 'T1 CURP', 'T1 NACIONALIDAD', 'T1 ESTUDIOS', 'T1 OCUPACIÓN', 'T1 ESTADO CIVIL', 'T1 TELÉFONO', 'T1 CORREO', 'T1 RESPONSABLE', 'T1 RECOGE MENOR',
-        'T2 PARENTESCO', 'T2 NOMBRE', 'T2 APELLIDOS', 'T2 FECHA NAC.', 'T2 CURP', 'T2 NACIONALIDAD', 'T2 TELÉFONO', 'T2 TELÉFONO ALT.', 'T2 RESPONSABLE', 'T2 RECOGE MENOR'
+        'CURP',
+        'APELLIDO PATERNO',
+        'APELLIDO MATERNO',
+        'NOMBRE(S)',
+        'ESTADO',
+        'GRADO',
+        'GRUPO',
+        'TURNO',
+        'ESCUELA PROCEDENCIA',
+        'FOLIO SAID',
+        'PROMEDIO PRIMARIA',
+        'CORREO ALUMNO',
+        'FECHA NACIMIENTO',
+        'ENTIDAD NACIMIENTO',
+        'SEXO',
+        'EXTRANJERO PAÍS',
+        'EXTRANJERO ESTADO',
+        'EXTRANJERO CONDADO',
+        'CALLE',
+        'NÚM EXT',
+        'NÚM INT',
+        'C.P.',
+        'ENTIDAD',
+        'MUNICIPIO',
+        'COLONIA',
+        'REFERENCIA',
+        'ENTRE CALLES',
+        'TIPO SANGRE',
+        'ESTATURA (m)',
+        'PESO (kg)',
+        'USA LENTES',
+        'ZAPATOS ORTOPÉDICOS',
+        'ALERGIA',
+        'DESC. ALERGIA',
+        'ENFERMEDAD',
+        'DESC. ENFERMEDAD',
+        'PERSONAS EN CASA',
+        'VIVE CON',
+        'SOSTÉN ECONÓMICO',
+        'PC/LAPTOP',
+        'TABLET',
+        'INTERNET CASA',
+        'INTERNET CELULAR',
+        'TV PAGA',
+        'TV ABIERTA',
+        'RADIO',
+        'BARRERAS DE APRENDIZAJE',
+        'ESPECIFICAR BARRERA',
+        'T1 PARENTESCO',
+        'T1 NOMBRE',
+        'T1 APELLIDOS',
+        'T1 FECHA NAC.',
+        'T1 CURP',
+        'T1 NACIONALIDAD',
+        'T1 ESTUDIOS',
+        'T1 OCUPACIÓN',
+        'T1 ESTADO CIVIL',
+        'T1 TELÉFONO',
+        'T1 CORREO',
+        'T1 RESPONSABLE',
+        'T1 RECOGE MENOR',
+        'T2 PARENTESCO',
+        'T2 NOMBRE',
+        'T2 APELLIDOS',
+        'T2 FECHA NAC.',
+        'T2 CURP',
+        'T2 NACIONALIDAD',
+        'T2 TELÉFONO',
+        'T2 TELÉFONO ALT.',
+        'T2 RESPONSABLE',
+        'T2 RECOGE MENOR'
     ];
 
     // 3. SI NO HAY DATOS
@@ -103,7 +176,7 @@ try {
         $sheetIndex = 0;
         foreach ($alumnosAgrupados as $nombreHoja => $listaAlumnos) {
             $sheet = $spreadsheet->createSheet($sheetIndex);
-            
+
             // Excel solo permite 31 caracteres en el nombre de la pestaña
             $sheet->setTitle(substr($nombreHoja, 0, 31));
 
@@ -120,7 +193,7 @@ try {
             $fila = 2;
             foreach ($listaAlumnos as $alumno) {
                 $col = 'A';
-                
+
                 $sheet->setCellValue($col++ . $fila, mb_strtoupper($alumno['curp'] ?? ''));
                 $sheet->setCellValue($col++ . $fila, mb_strtoupper($alumno['apellido_paterno'] ?? ''));
                 $sheet->setCellValue($col++ . $fila, mb_strtoupper($alumno['apellido_materno'] ?? ''));
@@ -200,39 +273,73 @@ try {
                 $sheet->setCellValue($col++ . $fila, siono($alumno['t2_resp'] ?? null));
                 $sheet->setCellValue($col++ . $fila, siono($alumno['t2_recoge'] ?? null));
 
+                // ========================================================
+                // MAGIA VISUAL: COLOREAR A LOS "PAUSADOS" PARA QUE RESALTEN
+                // ========================================================
+                $estado_actual = mb_strtoupper($alumno['estado_inscripcion'] ?? '');
+                $ultimaColumnaEscrita = $sheet->getHighestColumn();
+                $rangoFilaCompleta = 'A' . $fila . ':' . $ultimaColumnaEscrita . $fila;
+
+                if ($estado_actual === 'PAUSADO') {
+                    // Si está pausado, pintamos TODA la fila de un color amarillo claro (advertencia)
+                    $sheet->getStyle($rangoFilaCompleta)->getFill()
+                        ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
+                        ->getStartColor()->setARGB('FFFFE699'); // Código Hexadecimal de un amarillo suave
+
+                    // Y ponemos la palabra "PAUSADO" en texto rojo y negrita (Columna E es el ESTADO)
+                    $sheet->getStyle('E' . $fila)->getFont()->getColor()->setARGB('FFFF0000');
+                    $sheet->getStyle('E' . $fila)->getFont()->setBold(true);
+                } else if ($estado_actual === 'ACTIVO') {
+                    // Si está activo, solo pintamos la palabra "ACTIVO" en verde para confirmar visualmente
+                    $sheet->getStyle('E' . $fila)->getFont()->getColor()->setARGB('FF198754');
+                    $sheet->getStyle('E' . $fila)->getFont()->setBold(true);
+                }
+
                 $fila++;
             }
 
-            // Auto-ajustar columnas en esta hoja
+            // Auto-ajustar columnas en esta hoja (SOLO LAS QUE EXISTEN)
             $ultimaColumna = $sheet->getHighestColumn();
             $sheet->setAutoFilter('A1:' . $ultimaColumna . '1');
-            
-            // Un pequeño truco para autoajustar desde la A hasta la BQ (aprox 70 columnas)
-            foreach (range('A', 'Z') as $col) { $sheet->getColumnDimension($col)->setAutoSize(true); }
-            foreach (range('A', 'Z') as $col) { $sheet->getColumnDimension('A'.$col)->setAutoSize(true); }
-            foreach (range('A', 'Z') as $col) { $sheet->getColumnDimension('B'.$col)->setAutoSize(true); }
+
+            // Usamos un iterador nativo de PhpSpreadsheet para evitar warnings
+            $columnIterator = $sheet->getColumnIterator('A', $ultimaColumna);
+            foreach ($columnIterator as $column) {
+                $sheet->getColumnDimension($column->getColumnIndex())->setAutoSize(true);
+            }
 
             $sheetIndex++;
         }
     }
-
     // 5. PONER LA PRIMERA PESTAÑA COMO ACTIVA AL ABRIR
     $spreadsheet->setActiveSheetIndex(0);
 
-    // 6. DESCARGAR
     $nombreArchivo = ($tipo === 'masivo') ? 'Matricula_' . ($turno ? $turno : 'Completa') . '.xlsx' : 'Grupo_' . ($grupo_id === 'sin_asignar' ? 'Nuevos' : $grupo_id) . '.xlsx';
-    
-    if (ob_get_length()) ob_clean();
 
+    // 6. LIMPIEZA EXTREMA: Vaciamos el buffer que abrimos en la línea 1
+    if (ob_get_length()) {
+        ob_clean();
+    }
+
+    // Cabeceras estrictas para forzar la descarga de Excel
     header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     header('Content-Disposition: attachment;filename="' . $nombreArchivo . '"');
     header('Cache-Control: max-age=0');
+    header('Cache-Control: max-age=1');
+    header('Expires: Mon, 26 Jul 1997 05:00:00 GMT');
+    header('Last-Modified: ' . gmdate('D, d M Y H:i:s') . ' GMT');
+    header('Cache-Control: cache, must-revalidate');
+    header('Pragma: public');
 
     $writer = new Xlsx($spreadsheet);
     $writer->save('php://output');
-    exit();
 
+    // Matamos el proceso para que no se imprima nada más
+    exit();
 } catch (Exception $e) {
-    die("Error al generar el Excel: " . $e->getMessage());
+    // Si hay un error real, lo mostramos en pantalla (pero el archivo no se descarga)
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+    die("Error crítico al generar el Excel: " . $e->getMessage());
 }
-?>

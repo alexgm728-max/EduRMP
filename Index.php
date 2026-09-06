@@ -58,7 +58,7 @@
                                 src="https://img.icons8.com/fluency/48/gender-neutral-user--v1.png"
                                 alt="gender-neutral-user--v1" />
                         </span>
-                        <input type="text" class="form-control" id="identificador" name="identificador" placeholder="CURP o Clave de Trabajo" required>
+                        <input type="text" class="form-control text-uppercase" id="identificador" name="identificador" placeholder="CURP o Clave de Trabajo" required>
                     </div>
                 </div>
 

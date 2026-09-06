@@ -26,10 +26,14 @@ class Usuario
 
     public function login($identificador)
     {
+        // MAGIA: Quitamos espacios al inicio/final y forzamos todo a MAYÚSCULAS
+        $identificador_limpio = strtoupper(trim($identificador));
+
         $query = "SELECT * FROM " . $this->table . " WHERE identificador = :identificador LIMIT 1";
         $stmt = $this->conn->prepare($query);
-        $stmt->bindParam(':identificador', $identificador);
+        $stmt->bindParam(':identificador', $identificador_limpio);
         $stmt->execute();
+
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
@@ -53,7 +57,7 @@ class Usuario
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-/**
+    /**
      * Registra un nuevo usuario en la base de datos.
      * param array $datos Arreglo asociativo con nombre, apellidos, identificador, password (opcional), etc.
      * return bool True si se registró correctamente, False si falló.
@@ -65,7 +69,7 @@ class Usuario
                   VALUES (:nombre, :paterno, :materno, :identificador, :password, :rol, :grupo, :permiso, 'Pausado', '2026')";
 
         $stmt = $this->conn->prepare($query);
-        
+
         // --- AQUÍ ESTÁ LA MAGIA DEL FOLIO SAID ---
         // Si desde la carga de Excel le mandamos 'password' (Folio SAID), lo encripta y lo usa.
         // Si se crea manual desde el panel y viene vacío, usa el 'identificador' (CURP) por defecto.
