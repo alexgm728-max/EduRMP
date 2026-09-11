@@ -180,26 +180,31 @@ include '../layouts/navbar.php';
 <div class="container mt-4 mb-5">
 
     <?php if ($reinscripcionDB): ?>
-        <!-- PANTALLA DE ALUMNO YA INSCRITO -->
-        <div class="card shadow-lg p-4 p-md-5 text-center card-paso fade-in-anim">
-            <i class="fas fa-check-circle text-success mb-3" style="font-size: 6rem;"></i>
-            <h1 class="fw-bold text-success mb-3" style="font-size: 2.5rem;">¡Registro Completado!</h1>
-            <p class="lead" style="font-size: 1.4rem; color: #2c3e50;">
-                Tu proceso de inscripción para el ciclo 2026-2027 ha sido guardado con éxito.
+        <!-- PANTALLA / CARD DE ALUMNO YA INSCRITO -->
+        <div class="card shadow-lg p-4 p-md-5 text-center card-paso fade-in-anim position-relative">
+            <!-- Botón de cerrar (tache) en la esquina superior derecha -->
+            <a href="dashboard.php" class="btn-close position-absolute top-0 end-0 m-4" style="font-size: 1.3rem;" aria-label="Cerrar"></a>
+
+            <i class="fas fa-check-circle text-success mb-3" style="font-size: 5.5rem;"></i>
+            <h1 class="fw-bold text-success mb-2" style="font-size: 2.3rem;">¡Registro Completado!</h1>
+            <p class="text-muted mb-4" style="font-size: 1.25rem;">
+                Tu proceso de inscripción para el ciclo escolar ha sido guardado con éxito.
             </p>
 
-            <div class="alert alert-info text-start mt-4 mb-5 p-4 mx-auto" style="max-width: 700px; font-size: 1.3rem; border-radius: 15px; border-left: 8px solid #0dcaf0;">
-                <strong class="d-block mb-2" style="font-size: 1.5rem;"><i class="fas fa-bullhorn text-info"></i> Siguiente Paso:</strong>
-                Debes entregar esta solicitud impresa y firmada los días <strong>27 o 28 de agosto</strong> directamente en las instalaciones de la secundaria.
-            </div>
-
-            <div class="d-flex flex-column flex-md-row justify-content-center gap-3">
-                <a href="../../controller/GenerarPdfController.php" target="_blank" class="btn btn-primary btn-wizard shadow-sm">
-                    <i class="fas fa-print me-2"></i> Re-imprimir Solicitud
-                </a>
-                <a href="dashboard.php" class="btn btn-outline-secondary btn-wizard">
-                    <i class="fas fa-home me-2"></i> Volver al Inicio
-                </a>
+            <!-- Card con las indicaciones y el botón de imprimir integrado -->
+            <div class="resumen-caja text-start mx-auto p-4 mb-3" style="max-width: 720px; border-left: 8px solid #0d6efd;">
+                <div class="resumen-titulo mb-3">
+                    <i class="fas fa-print me-2"></i> Indicaciones de Entrega
+                </div>
+                <p class="mb-3" style="font-size: 1.2rem; color: #2c3e50; line-height: 1.6;">
+                    Por favor, imprime tu solicitud y entrégala directamente en las instalaciones de la secundaria el
+                    <strong class="text-primary text-uppercase">27 o 28 de agosto de 2026</strong>.
+                </p>
+                <div class="text-center pt-2">
+                    <a href="../../controller/GenerarPdfController.php" target="_blank" class="btn btn-primary btn-wizard shadow-sm w-100 w-md-auto">
+                        <i class="fas fa-print me-2"></i> Imprimir Solicitud
+                    </a>
+                </div>
             </div>
         </div>
     <?php else: ?>
@@ -273,7 +278,8 @@ include '../layouts/navbar.php';
                         </div>
                         <div class="col-md-4 col-sm-6">
                             <label class="form-label">Personas en casa:</label>
-<input type="number" name="personas_casa" class="form-control form-control-lg" required min="1" max="30" oninput="if(this.value.length > 2) this.value = this.value.slice(0,2);">                        </div>
+                            <input type="number" name="personas_casa" class="form-control form-control-lg" required min="1" max="30" oninput="if(this.value.length > 2) this.value = this.value.slice(0,2);">
+                        </div>
                         <div class="col-md-6">
                             <label class="form-label">Entidad de Nacimiento:</label>
                             <input type="text" name="entidad_nacimiento" class="form-control form-control-lg" placeholder="Ej. Estado de México" required>

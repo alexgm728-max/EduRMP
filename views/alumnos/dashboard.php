@@ -25,7 +25,7 @@ $ciclo_actual = $stmtCiclo->fetchColumn();
 $id_alumno = $_SESSION['id_usuario'];
 
 // ========================================================================
-// 2. OBTENER GRADO, GRUPO Y TURNO PARA LÓGICA DE WHATSAPP
+// 2. OBTENER GRADO, GRUPO Y TURNO PARA LÓGICA DE WHATSAPP (¡AHORA PARA TODOS!)
 // ========================================================================
 $stmtGrupo = $conn->prepare("
     SELECT gr.nombre_grado, g.nombre_grupo, g.turno 
@@ -41,29 +41,59 @@ $grado_alumno = $info_alumno['nombre_grado'] ?? null;
 $grupo_alumno = strtoupper($info_alumno['nombre_grupo'] ?? '');
 $turno_alumno = $info_alumno['turno'] ?? '';
 
+// Variable para saber si es Matutino o Vespertino de forma segura
+$turno_normalizado = (stripos($turno_alumno, 'Matutino') !== false || stripos($turno_alumno, 'M') === 0) ? 'Matutino' : 'Vespertino';
+
 $enlace_whatsapp = "";
 $mostrar_whatsapp = false;
+$texto_para_modal = ""; 
 
-if ($grado_alumno == '1') {
-    $turno_normalizado = (stripos($turno_alumno, 'Matutino') !== false || stripos($turno_alumno, 'M') === 0) ? 'Matutino' : 'Vespertino';
-
-    $enlaces_whatsapp = [
-        'Matutino' => [
+// MEGA DICCIONARIO DE ENLACES (Soporta todos los grados y grupos)
+// Estructura: Turno -> Grado -> Grupo
+$enlaces_whatsapp = [
+    'Matutino' => [
+        '1' => [
             'A' => 'https://chat.whatsapp.com/FrPUUjMNk7c6OzippkKkIr',
             'B' => 'https://chat.whatsapp.com/DCuoDqAs5CBBw61HZBrSY5',
             'C' => 'https://chat.whatsapp.com/BeVTtgjG4u9CejwoYb0NR7',
             'D' => 'https://chat.whatsapp.com/CFMeB3MqdNEJHnk1EsFeSC'
         ],
-        'Vespertino' => [
+        '2' => [
+            'A' => 'https://chat.whatsapp.com/Cm90uf1JsuXFnnYkqbymYn?s=sh&p=a&ilr=1',
+            'B' => 'https://chat.whatsapp.com/EbV2mNKRqOH5ec7egVbEZc?s=cl&p=a&ilr=1',
+            'C' => 'https://chat.whatsapp.com/GcjyEbsCrZR7DNv9ngtqTW?mode=gi_t',
+            'D' => 'https://chat.whatsapp.com/JlVY9YqD5qL3IIea4P0ww9?mode=gi_t'
+        ],
+        '3' => [
+            'A' => 'https://chat.whatsapp.com/KrcDF8MYkQ00bduzmABGQq?mode=gi_t',
+            'B' => 'https://chat.whatsapp.com/G1gV3y1bWDh5Gnin8VDJBk',
+            'C' => 'https://chat.whatsapp.com/CI6I2hUTrAI8jKwBZOk4FF',
+            'D' => 'https://chat.whatsapp.com/HAvwiwMro5jJsSgmVeHINf'
+        ]
+    ],
+    'Vespertino' => [
+        '1' => [
             'A' => 'https://chat.whatsapp.com/G5dVUVgWBQ8EUOAeN5L4t9',
             'B' => 'https://chat.whatsapp.com/FyIPGiqJeumKLoCwV5JOqh'
+        ],
+        '2' => [
+            'A' => 'https://chat.whatsapp.com/FwfMLpbfpxyCZj67vhdldm?s=hd&p=i&mlu=4',
+            'B' => 'https://chat.whatsapp.com/DuugxOxBKUUGaT7ZXDiYjG?s=sh&p=i&mlu=4'
+        ],
+        '3' => [
+            'A' => 'https://chat.whatsapp.com/JuBwfPLsPfPKN4TMNk0Cwa?s=sh&p=i&mlu=4',
+            'B' => 'https://chat.whatsapp.com/Bebh7AlaJugKOFXDbl2tUd?s=sh&p=i&mlu=4'
         ]
-    ];
+    ]
+];
 
-    if (isset($enlaces_whatsapp[$turno_normalizado][$grupo_alumno])) {
-        $enlace_whatsapp = $enlaces_whatsapp[$turno_normalizado][$grupo_alumno];
-        $mostrar_whatsapp = true;
-    }
+// Buscamos si existe un link exacto para su Turno, Grado y Letra
+if (isset($enlaces_whatsapp[$turno_normalizado][$grado_alumno][$grupo_alumno])) {
+    $enlace_whatsapp = $enlaces_whatsapp[$turno_normalizado][$grado_alumno][$grupo_alumno];
+    $mostrar_whatsapp = true;
+    
+    // Armamos el texto dinámico. Ej: 2° "A" Matutino
+    $texto_para_modal = $grado_alumno . "° \"" . $grupo_alumno . "\" " . $turno_normalizado; 
 }
 // ========================================================================
 
@@ -161,32 +191,107 @@ $periodo_vigente = ($hoy >= $fecha_inicio && $hoy <= $fecha_fin);
 
 <?php if ($esta_inscrito && $periodo_vigente): ?>
     <script>
+        // Función para descargar la solicitud manteniendo el modal abierto
+        // Función para descargar la solicitud manteniendo el modal abierto y estilos personalizados
+        function descargarSolicitudPdf(btn) {
+            // Deshabilitamos y aplicamos estilo de carga: Borde azul, fondo blanco/transparente, texto y spinner azul
+            btn.disabled = true;
+            btn.className = 'btn btn-outline-primary rounded-pill px-4 fw-bold w-100 shadow-sm';
+            btn.style.backgroundColor = '#ffffff'; // O 'transparent' si prefieres que tome el fondo de la card
+            btn.style.borderColor = '#0d6efd';
+            btn.style.color = '#0d6efd';
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2 text-primary" role="status" aria-hidden="true"></span> Generando PDF...';
+
+            fetch('../../controller/GenerarPdfController.php')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("Error en el servidor al generar el PDF");
+                    }
+
+                    let filename = "Solicitud_Inscripcion.pdf";
+                    const disposition = response.headers.get('Content-Disposition');
+                    if (disposition && disposition.indexOf('filename=') !== -1) {
+                        let matches = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/.exec(disposition);
+                        if (matches != null && matches[1]) {
+                            filename = matches[1].replace(/['"]/g, '');
+                        }
+                    }
+
+                    return response.blob().then(blob => ({ blob, filename }));
+                })
+                .then(({ blob, filename }) => {
+                    // Descarga automática en segundo plano
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    window.URL.revokeObjectURL(url);
+
+                    // Estado completado: Botón azul sólido con letras blancas
+                    btn.disabled = false;
+                    btn.removeAttribute('style'); // Limpiamos los estilos inline temporales
+                    btn.className = 'btn btn-primary rounded-pill px-4 fw-bold w-100 shadow-sm';
+                    btn.innerHTML = '<i class="fas fa-redo-alt me-2"></i> Descargar de nuevo';
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    btn.disabled = false;
+                    btn.removeAttribute('style');
+                    btn.className = 'btn btn-danger rounded-pill px-4 fw-bold w-100 shadow-sm';
+                    btn.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i> Error al generar. Reintentar';
+                });
+        }
+
         document.addEventListener('DOMContentLoaded', function() {
             
-            // Construimos el HTML base del SweetAlert
+            // Construcción del contenido del modal
             let modalHtml = `
-                Tu registro para el ciclo escolar 2026-2027 está guardado de forma segura.<br><br>
-                Por favor, imprime tu solicitud y entrégala en la secundaria el<br> 
-                <strong class="text-primary fs-5"> 27 O 28 DE AGOSTO DE 2026 </strong>.<br><br>
-                
-                <!-- CAJA DEL HISTORIAL MÉDICO -->
+                <p class="text-muted mb-4" style="font-size: 1.1rem;">
+                    Tu registro para el ciclo escolar 2026-2027 está guardado de forma segura.
+                </p>
+
+                <!-- CARD 1: SOLICITUD DE INSCRIPCIÓN Y FECHA DE ENTREGA -->
+                <div class="p-3 rounded-3 text-start shadow-sm mb-3" style="background-color: #f8f9fa; border-left: 4px solid #0d6efd;">
+                    <h6 class="fw-bold text-dark mb-2">
+                        <i class="fa-solid fa-file-invoice text-primary me-2"></i>Solicitud de Reinscripción
+                    </h6>
+                    <p class="text-secondary small mb-2">
+                        Por favor, imprime tu solicitud y entrégala en la secundaria el:
+                    </p>
+                    <div class="alert alert-primary py-2 px-3 text-center fw-bold mb-3" style="font-size: 1.05rem;">
+                        <i class="fa-solid fa-calendar-check me-2"></i>27 O 28 DE AGOSTO DE 2026
+                    </div>
+                    <div class="text-center">
+                        <button type="button" id="btnDescargarSolicitud" onclick="descargarSolicitudPdf(this)" class="btn btn-primary rounded-pill px-4 fw-bold w-100 shadow-sm">
+                            <i class="fas fa-print me-2"></i> Imprimir Solicitud Principal
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CARD 2: HISTORIAL MÉDICO -->
                 <div class="p-3 rounded-3 text-start shadow-sm mb-3" style="background-color: #f8f9fa; border-left: 4px solid #0dcaf0;">
-                    <h6 class="fw-bold text-dark mb-1"><i class="fa-solid fa-file-medical text-info me-2"></i>Historial Médico (Obligatorio)</h6>
+                    <h6 class="fw-bold text-dark mb-1">
+                        <i class="fa-solid fa-file-medical text-info me-2"></i>Historial Médico (Obligatorio)
+                    </h6>
                     <p class="text-muted small mb-3">Descarga, imprime y llena este documento a mano. Deberás entregarlo físicamente junto con tu solicitud principal.</p>
                     <div class="text-center">
-                        <a href="../../uploads/formatos/HISTORIAL_MED.pdf" target="_blank" download class="btn btn-outline-info rounded-pill px-4 fw-bold w-100">
+                        <a href="../../uploads/formatos/HISTORIAL_MED.pdf" target="_blank" download class="btn btn-info text-dark rounded-pill px-4 fw-bold w-100 shadow-sm" style="background-color: #0dcaf0; border-color: #0dcaf0;">
                             <i class="fa-solid fa-download me-1"></i> Descargar Historial Médico
                         </a>
                     </div>
                 </div>
             `;
 
-            // Si el alumno es de 1er Grado, le pegamos la caja de WhatsApp al HTML dinámicamente
+            // Si tiene WhatsApp asignado, mostramos su tarjeta
             <?php if ($mostrar_whatsapp): ?>
                 modalHtml += `
                     <div class="p-4 rounded-3 text-start shadow-sm mb-2" style="background-color: #f0fdf4; border: 1px dashed #25D366;">
                         <h5 class="fw-bold text-dark mb-1"><i class="fa-brands fa-whatsapp text-success fs-4 me-2"></i>¡Únete a tu grupo de avisos!</h5>
-                        <p class="text-muted small mb-3">Exclusivo para alumnos y tutores de <strong>1° "<?php echo htmlspecialchars($grupo_alumno); ?>" <?php echo htmlspecialchars($turno_normalizado); ?></strong></p>
+                        <p class="text-muted small mb-3">Exclusivo para alumnos y tutores de <strong><?php echo $texto_para_modal; ?></strong></p>
                         
                         <div class="text-center">
                             <a href="<?php echo htmlspecialchars($enlace_whatsapp); ?>" target="_blank" class="btn rounded-pill px-4 py-2 text-white shadow-sm fw-bold w-100" style="background-color: #25D366; border: none; font-size: 1.1rem;">
@@ -199,72 +304,13 @@ $periodo_vigente = ($hoy >= $fecha_inicio && $hoy <= $fecha_fin);
 
             Swal.fire({
                 title: '¡Inscripción Completada!',
-                width: '600px', // Lo hacemos un poco más ancho
+                width: '600px',
                 html: modalHtml,
                 icon: 'success',
-                showCancelButton: true,
-                confirmButtonText: '<i class="fas fa-print"></i> Imprimir Solicitud',
-                cancelButtonText: 'Cerrar',
-                confirmButtonColor: '#0d6efd', // Azul para el PDF principal
-                cancelButtonColor: '#6c757d'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    Swal.fire({
-                        title: 'Generando PDF...',
-                        text: 'Espera un momento, estamos preparando tu documento.',
-                        allowOutsideClick: false,
-                        didOpen: () => {
-                            Swal.showLoading();
-
-                            fetch('../../controller/GenerarPdfController.php')
-                                .then(response => {
-                                    if (!response.ok) {
-                                        throw new Error("Error en el servidor al generar el PDF");
-                                    }
-
-                                    let filename = "Solicitud.pdf"; 
-                                    const disposition = response.headers.get('Content-Disposition');
-
-                                    if (disposition && disposition.indexOf('filename=') !== -1) {
-                                        let matches = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/.exec(disposition);
-                                        if (matches != null && matches[1]) {
-                                            filename = matches[1].replace(/['"]/g, '');
-                                        }
-                                    }
-
-                                    return response.blob().then(blob => ({
-                                        blob,
-                                        filename
-                                    }));
-                                })
-                                .then(({ blob, filename }) => {
-                                    const url = window.URL.createObjectURL(blob);
-                                    const a = document.createElement('a');
-                                    a.style.display = 'none';
-                                    a.href = url;
-                                    a.download = filename; 
-
-                                    document.body.appendChild(a);
-                                    a.click();
-                                    window.URL.revokeObjectURL(url);
-                                    document.body.removeChild(a);
-
-                                    Swal.close();
-                                    Swal.fire({
-                                        icon: 'success',
-                                        title: '¡Descarga Completa!',
-                                        text: 'Tu solicitud está lista.',
-                                        timer: 2000,
-                                        showConfirmButton: false
-                                    });
-                                })
-                                .catch(error => {
-                                    console.error('Error:', error);
-                                    Swal.fire('Error', 'Hubo un problema al generar tu solicitud.', 'error');
-                                });
-                        }
-                    });
-                }
+                showCloseButton: true,
+                showConfirmButton: false,
+                showCancelButton: false,
+                allowOutsideClick: false // Evita que se cierre por error si hacen clic fuera
             });
         });
     </script>

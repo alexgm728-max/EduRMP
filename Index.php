@@ -63,18 +63,27 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="password" class="form-label">Contraseña</label>
-                    <div class="input-group">
-                        <span class="input-group-text">
-                            <img width="30" height="30" src="https://img.icons8.com/metro/26/22C3E6/password.png"
-                                alt="password" />
-                        </span>
-                        <input type="password" class="form-control" id="password" name="password" placeholder="Ingresa tu contraseña" required>
-                        <span class="password-toggle" id="togglePassword">
-                            <i class="fas fa-eye"></i>
-                        </span>
-                    </div>
-                </div>
+    <label for="password" class="form-label">Contraseña</label>
+    <div class="input-group">
+        <span class="input-group-text">
+            <img width="30" height="30" src="https://img.icons8.com/metro/26/22C3E6/password.png" alt="password" />
+        </span>
+        <input type="password" class="form-control text-uppercase" id="password" name="password" placeholder="Ingresa tu contraseña" required>
+        <span class="password-toggle" id="togglePassword">
+            <i class="fas fa-eye"></i>
+        </span>
+    </div>
+
+    <!-- SPAN DE AYUDA / GUÍA VISUAL -->
+    <span class="text-muted d-block mt-1" style="font-size: 0.8rem;">
+        <i class="fas fa-info-circle text-info me-2"></i> Escribe en mayúsculas si tu contraseña y pulsa el <i class="fas fa-eye"></i> para verla.
+    </span>
+
+    <!-- ALERTA DINÁMICA DE MAYÚSCULAS ACTIVADAS -->
+    <div id="capsLockAlert" class="text-warning small mt-1 fw-bold" style="display: none;">
+        <i class="fas fa-exclamation-triangle me-1"></i> Mayúsculas activadas
+    </div>
+</div>
 
                 <?php if(isset($_GET['error'])): ?>
                     <div class="alert alert-danger mt-3 text-center" role="alert" style="font-size: 0.9rem;">
