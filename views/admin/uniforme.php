@@ -18,6 +18,7 @@ include '../layouts/navbar.php';
         </button>
     </div>
 
+    <!-- TARJETA DE FILTROS SUPERIORES -->
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-body">
             <div class="row g-3 align-items-end">
@@ -51,30 +52,65 @@ include '../layouts/navbar.php';
         </div>
     </div>
 
-    <div class="row g-4">
-        <div class="col-lg-8">
-            <div id="contenedor-tabla-uniforme">
-                <div class="text-center py-5 text-muted card border-0 shadow-sm">
-                    <div class="mb-3"><i class="fa-solid fa-user-check fa-4x opacity-25"></i></div>
-                    <h6 class="fw-bold">Lista de Alumnos</h6>
-                    <p class="small">Selecciona un grupo para cargar la lista.</p>
+    <!-- CONTENEDOR PRINCIPAL RESPONSIVO -->
+    <div class="row g-4" id="contenedor-vistas-uniforme">
+        
+        <!-- COLUMNA 1: LISTA DE ALUMNOS Y BUSCADOR -->
+        <div class="col-12 col-lg-8" id="columna-lista-alumnos">
+            
+            <!-- BUSCADOR DE ALUMNOS EN TIEMPO REAL -->
+            <div class="card border-0 shadow-sm mb-3 d-none" id="card-buscador-alumnos" style="border-radius: 14px;">
+                <div class="card-body p-2">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-0 text-muted ps-3">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </span>
+                        <input type="text" 
+                               class="form-control border-0 shadow-none ps-2" 
+                               id="inputBuscarAlumno" 
+                               placeholder="Buscar alumno por nombre o apellido..." 
+                               oninput="filtrarAlumnosEnLista()"
+                               autocomplete="off">
+                        <button class="btn btn-link text-muted text-decoration-none pe-3 d-none" 
+                                type="button" 
+                                id="btnLimpiarBusqueda" 
+                                onclick="limpiarBuscadorAlumnos()">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
+
+            <!-- CONTENEDOR DE LA LISTA DE ALUMNOS -->
+            <div id="contenedor-tabla-uniforme">
+                <div class="text-center py-5 text-muted card border-0 shadow-sm" style="border-radius: 14px;">
+                    <div class="mb-3"><i class="fa-solid fa-user-check fa-4x opacity-25"></i></div>
+                    <h6 class="fw-bold">Lista de Alumnos</h6>
+                    <p class="small mb-0">Selecciona un grupo para cargar la lista.</p>
+                </div>
+            </div>
+
         </div>
 
-        <div class="col-lg-4">
-            <div class="card border-0 shadow-lg sticky-top" style="top: 100px;">
-                <div class="card-header bg-info text-white py-3">
-                    <h5 class="mb-0 fw-bold"><i class="fa-solid fa-pen-to-square me-2"></i> Registro</h5>
+        <!-- COLUMNA 2: FORMULARIO DE REGISTRO (Fijo en PC, en móvil alterna vista) -->
+        <div class="col-12 col-lg-4 d-none d-lg-block" id="columna-formulario-registro">
+            <div class="card border-0 shadow-lg sticky-top mt-3 mt-lg-0" style="top: 110px; border-radius: 16px; z-index: 10;">
+                
+                <div class="card-header bg-info text-white py-3 d-flex justify-content-between align-items-center" style="border-top-left-radius: 16px; border-top-right-radius: 16px;">
+                    <h5 class="mb-0 fw-bold fs-6"><i class="fa-solid fa-pen-to-square me-2"></i> Registro</h5>
+                    <!-- Botón para regresar a la lista en móviles/tablets -->
+                    <button type="button" class="btn btn-sm btn-light text-info fw-bold rounded-pill px-3 shadow-sm d-lg-none" onclick="volverAListaAlumnos()">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Volver
+                    </button>
                 </div>
                 
                 <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-3 bg-light p-2 rounded">
+                    <div class="d-flex justify-content-between align-items-center mb-3 bg-light p-2 rounded-3 border">
                         <div style="overflow: hidden;">
-                            <small class="text-muted d-block">Alumno seleccionado:</small>
-                            <strong id="obs-alumno-nombre" class="text-dark text-truncate d-block">---</strong>
+                            <small class="text-muted d-block" style="font-size: 0.75rem;">Alumno seleccionado:</small>
+                            <strong id="obs-alumno-nombre" class="text-dark text-truncate d-block" style="font-size: 0.95rem;">---</strong>
                         </div>
-                        <button class="btn btn-sm btn-outline-danger shadow-sm" id="btn-pdf-individual" onclick="generarPDFIndividual()" disabled>
+                        <button class="btn btn-sm btn-outline-danger shadow-sm flex-shrink-0 ms-2" id="btn-pdf-individual" onclick="generarPDFIndividual()" disabled>
                             <i class="fa-solid fa-file-pdf"></i> Historial
                         </button>
                     </div>
@@ -84,40 +120,44 @@ include '../layouts/navbar.php';
                     <div id="form-checklist-container" class="opacity-50 pointer-event-none">
                         <form id="formObservacionesUniforme" class="row g-2">
                             <div class="col-12">
-                                <label class="form-label small text-uppercase fw-bold text-muted border-bottom w-100">Prendas Faltantes</label>
+                                <label class="form-label small text-uppercase fw-bold text-muted border-bottom w-100 pb-1">Prendas Faltantes</label>
                                 <?php foreach($observaciones_uniforme['Uniforme'] as $id => $label): ?>
-                                    <div class="form-check small">
+                                    <div class="form-check small py-1">
                                         <input class="form-check-input" type="checkbox" name="obs[]" value="<?php echo $id; ?>" id="<?php echo $id; ?>">
-                                        <label class="form-check-label" for="<?php echo $id; ?>"><?php echo $label; ?></label>
+                                        <label class="form-check-label ms-1" for="<?php echo $id; ?>"><?php echo $label; ?></label>
                                     </div>
                                 <?php endforeach; ?>
                             </div>
 
                             <div class="col-12 mt-3">
-                                <label class="form-label small text-uppercase fw-bold text-muted border-bottom w-100">Apariencia</label>
+                                <label class="form-label small text-uppercase fw-bold text-muted border-bottom w-100 pb-1">Apariencia</label>
                                 <?php foreach($observaciones_uniforme['Apariencia'] as $id => $label): ?>
-                                    <div class="form-check small">
+                                    <div class="form-check small py-1">
                                         <input class="form-check-input" type="checkbox" name="obs[]" value="<?php echo $id; ?>" id="<?php echo $id; ?>">
-                                        <label class="form-check-label" for="<?php echo $id; ?>"><?php echo $label; ?></label>
+                                        <label class="form-check-label ms-1" for="<?php echo $id; ?>"><?php echo $label; ?></label>
                                     </div>
                                 <?php endforeach; ?>
                             </div>
 
-                            <div class="col-12 mt-4">
-                                <label for="obsComentarios" class="form-label small text-muted fw-bold">Comentarios</label>
+                            <div class="col-12 mt-3">
+                                <label for="obsComentarios" class="form-label small text-muted fw-bold">Comentarios adicionales</label>
                                 <textarea class="form-control" id="obsComentarios" name="comentarios" rows="3" placeholder="Detalles extra..."></textarea>
                             </div>
                         </form>
                     </div> 
                 </div>
                 
-                <div class="card-footer bg-light border-top text-end">
-                    <button type="button" class="btn btn-info text-white rounded-pill px-4 shadow-sm w-100" id="btn-guardar-obs" onclick="guardarObservacionUniforme()" disabled>
-                        <i class="fa-solid fa-save me-2"></i> Guardar
+                <div class="card-footer bg-light border-top p-3 d-flex gap-2">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-3 w-50 d-lg-none" onclick="volverAListaAlumnos()">
+                        Cancelar
+                    </button>
+                    <button type="button" class="btn btn-info text-white rounded-pill px-3 shadow-sm w-100 fw-bold" id="btn-guardar-obs" onclick="guardarObservacionUniforme()" disabled>
+                        <i class="fa-solid fa-save me-1"></i> Guardar
                     </button>
                 </div>
             </div>
         </div>
+
     </div>
 </div>
 
@@ -130,7 +170,7 @@ include '../layouts/navbar.php';
             </div>
             <div class="modal-body bg-secondary bg-opacity-10">
                 <div id="area-impresion-uniforme" class="bg-white mx-auto shadow p-5" style="max-width: 100%; min-height: 600px;">
-                    </div>
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>

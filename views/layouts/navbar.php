@@ -111,28 +111,35 @@
                             </div>
                         </a>
 
-                        <ul class="dropdown-menu dropdown-menu-end shadow">
-
+                        <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg p-2 rounded-4 mt-2" style="min-width: 230px;">
+                            <!-- Opción: Mi Perfil -->
                             <li>
-                                <a class="dropdown-item" href="<?php echo $ruta_perfil; ?>">
-                                    <i class="fa-regular fa-user me-2"></i> Mi Perfil
+                                <a class="dropdown-item d-flex align-items-center py-2 px-3 rounded-3 text-secondary"
+                                    href="<?php echo $ruta_perfil; ?>"
+                                    style="font-weight: 500; font-size: 0.95rem; transition: all 0.2s ease;">
+                                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 34px; height: 34px;">
+                                        <i class="fa-regular fa-user"></i>
+                                    </div>
+                                    <span>Mi Perfil</span>
                                 </a>
                             </li>
-                            <li>
-                                <hr class="dropdown-divider">
-                            </li>
 
                             <li>
-                                <a class="dropdown-item text-danger" href="../../controller/LogoutController.php">
-                                    <i class="fa-solid fa-right-from-bracket me-2"></i> Cerrar Sesión
+                                <hr class="dropdown-divider my-2 opacity-50">
+                            </li>
+
+                            <!-- Opción: Cerrar Sesión -->
+                            <li>
+                                <a class="dropdown-item btn-logout-pro d-flex align-items-center py-2 px-3 rounded-3"
+                                    href="../../controller/LogoutController.php">
+                                    <div class="rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 34px; height: 34px;">
+                                        <i class="fa-solid fa-right-from-bracket me-0"></i>
+                                    </div>
+                                    <span>Cerrar Sesión</span>
                                 </a>
                             </li>
                         </ul>
-                    </li>
-                </ul>
             </div>
         </nav>
-
-
         <script src="../../assets/js/global_search.js"></script>
         <script src="../../assets/js/notificaciones.js"></script>

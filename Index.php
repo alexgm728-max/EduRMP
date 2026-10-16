@@ -80,7 +80,7 @@
     </span>
 
     <!-- ALERTA DINÁMICA DE MAYÚSCULAS ACTIVADAS -->
-    <div id="capsLockAlert" class="text-warning small mt-1 fw-bold" style="display: none;">
+    <div id="capsLockAlert" class="text-danger small mt-1 fw-bold" style="display: none;">
         <i class="fas fa-exclamation-triangle me-1"></i> Mayúsculas activadas
     </div>
 </div>

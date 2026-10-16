@@ -602,6 +602,7 @@ body.font-xl {
 .bg-coral {
     background-color: #ff7675 !important;
 }
+
 .text-coral {
     color: #ff7675 !important;
 }
@@ -888,6 +889,7 @@ body.font-xl {
     background-color: rgba(0, 97, 255, 0.05);
     border-radius: 50%;
 }
+
 /* 3. Navbar con Sombra Flotante y Borde Inferior */
 .navbar-flotante {
     background-color: var(--bs-body-bg) !important;
@@ -898,4 +900,17 @@ body.font-xl {
 
 [data-bs-theme="dark"] .navbar-flotante {
     border-bottom: 3px solid var(--primary-color);
+}
+
+.btn-logout-pro {
+    color: #dc3545;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn-logout-pro:hover {
+    background-color: #fee2e2 !important;
+    /* Rojo pastel muy suave */
+    color: #b91c1c !important;
+    /* Rojo más oscuro */
 }
