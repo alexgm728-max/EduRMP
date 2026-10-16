@@ -23,7 +23,7 @@ require_once '../../controller/AdminUsuariosController.php';
                 <i class="fa-solid fa-user-plus me-2"></i> Nuevo Docente
             </button>
             <button type="button" class="btn btn-success px-4 py-2 fw-semibold d-inline-flex align-items-center" onclick="abrirModalNuevosLugares()">
-                <i class="fa-solid fa-user-graduate me-2"></i> Nuevos Lugares
+                <i class="fa-solid fa-user-graduate me-2"></i> Nuevo Alumno
             </button>
         </div>
     </div>
