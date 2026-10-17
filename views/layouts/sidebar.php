@@ -94,12 +94,21 @@ $link_privacidad = '/views/layouts/privacidad.php';
                     <span class="sidebar-text ms-3">Clases</span>
                 </a>
             </li>
-
             <li class="nav-item">
-                <a class="nav-link" href="/views/admin/reinscripciones.php">
-                    <i class="fas fa-sync-alt"></i> <span>Cierre / Reinscripciones</span>
+                <a href="<?php echo $p_admin; ?>reinscripciones.php"
+                    class="nav-link d-flex align-items-center <?php echo ($pagina_actual == 'reinscripciones.php') ? 'active' : 'text-dark'; ?>">
+                    <i class="fas fa-sync-alt"></i>
+                    <span class="sidebar-text ms-3">Cierre / Reinscripciones</span>
                 </a>
             </li>
+            <li class="nav-item">
+                <a href="<?php echo $p_admin; ?>enlaces_whatsapp.php"
+                    class="nav-link d-flex align-items-center <?php echo ($pagina_actual == 'enlaces_whatsapp.php') ? 'active' : 'text-dark'; ?>">
+                    <i class="fab fa-whatsapp"></i>
+                    <span class="sidebar-text ms-3">Enlaces de WhatsApp</span>
+                </a>
+            </li>
+
         <?php endif; ?>
 
         <?php if ($ver_uniformes): ?>
@@ -111,7 +120,7 @@ $link_privacidad = '/views/layouts/privacidad.php';
                 </a>
             </li>
         <?php endif; ?>
-        
+
         <!-- Enlace a Avisos y Anuncios para Profesores y Alumnos -->
         <?php if ($ver_anuncios): ?>
             <li class="nav-item">
@@ -129,13 +138,13 @@ $link_privacidad = '/views/layouts/privacidad.php';
     <div class="p-2 border-top">
         <ul class="nav nav-pills flex-column">
             <?php if (isset($link_privacidad)): ?>
-            <li class="nav-item">
-                <a href="<?php echo $link_privacidad; ?>" 
-                   class="nav-link d-flex align-items-center <?php echo ($pagina_actual == 'privacidad.php') ? 'active' : 'text-dark'; ?>">
-                    <i class="fa-solid fa-user-shield fa-fw"></i>
-                    <span class="sidebar-text ms-3">Aviso de Privacidad</span>
-                </a>
-            </li>
+                <li class="nav-item">
+                    <a href="<?php echo $link_privacidad; ?>"
+                        class="nav-link d-flex align-items-center <?php echo ($pagina_actual == 'privacidad.php') ? 'active' : 'text-dark'; ?>">
+                        <i class="fa-solid fa-user-shield fa-fw"></i>
+                        <span class="sidebar-text ms-3">Aviso de Privacidad</span>
+                    </a>
+                </li>
             <?php endif; ?>
         </ul>
     </div>

@@ -8,7 +8,11 @@
     --card-bg-dark: #1a1a1a;
 }
 
-/* Estilos Globales */
+/* ==========================================================================
+   ESTILOS GENERALES Y CONFIGURACIÓN DE TEMA
+   ========================================================================== */
+
+/* Configuración base para html y body */
 html,
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -19,21 +23,13 @@ body {
     transition: background-color 0.3s ease;
 }
 
+/* Aplicación del fondo negro en modo oscuro global */
 [data-bs-theme="dark"] html,
 [data-bs-theme="dark"] body {
     background-color: var(--dark-bg-dark) !important;
 }
 
-[data-bs-theme="dark"] body {
-    background-color: var(--dark-bg-dark) !important;
-}
-
-/* Aplicar el color Dark Mode */
-[data-bs-theme="dark"] body {
-    background-color: var(--dark-bg-dark) !important;
-}
-
-/* Ajuste para el Contenido Principal */
+/* Utilidad bg-light adaptada a modo claro y modo oscuro */
 .bg-light {
     background-color: var(--main-bg-light) !important;
 }
@@ -42,7 +38,11 @@ body {
     background-color: var(--dark-bg-dark) !important;
 }
 
-/* --- SIDEBAR (Menu) --- */
+/* ==========================================================================
+   SIDEBAR (MENÚ LATERAL)
+   ========================================================================== */
+
+/* Contenedor principal del menú */
 #sidebar {
     width: var(--sidebar-width);
     height: 100vh;
@@ -58,8 +58,10 @@ body {
     border-right: none;
 }
 
+/* Estado del menú colapsado */
 #sidebar.collapsed {
-    width: var(--sidebar-collapsed-width);
+    width: var(--sidebar-collapsed-width) !important;
+    overflow-x: hidden !important;
 }
 
 #sidebar.collapsed .sidebar-text,
@@ -69,51 +71,79 @@ body {
     display: none;
 }
 
+/* Centrado vertical y horizontal de elementos del sidebar colapsado */
+#sidebar.collapsed .nav {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    padding: 10px 0 !important;
+}
+
+#sidebar.collapsed .nav-item {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+    margin-bottom: 5px;
+}
+
 #sidebar.collapsed .nav-link {
+    width: 45px !important;
+    height: 45px !important;
+    padding: 0 !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    margin: 0 auto !important;
+    border-radius: 10px;
     text-align: center;
-    padding-inline: 0;
 }
 
 #sidebar.collapsed .nav-link i {
-    margin-right: 0 !important;
+    margin: 0 !important;
     font-size: 1.2rem;
 }
 
-/* 1. Centrar los enlaces del menú (Items) */
-#sidebar.collapsed .nav-link {
+#sidebar.collapsed .ms-3,
+#sidebar.collapsed span:not(.logo-text),
+#sidebar.collapsed .sidebar-text {
+    display: none !important;
+}
+
+/* Logo superior colapsado */
+#sidebar.collapsed > a {
     justify-content: center !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-    color: rgb(10, 10, 10) !important;
-    text-align: center;
+    padding: 0 !important;
+    height: 70px;
+    width: 100% !important;
 }
 
-/* 2. Quitar márgenes extra a los iconos */
-#sidebar.collapsed .nav-link i {
-    margin-right: 0 !important;
-    font-size: 1.3rem;
+#sidebar.collapsed > a .logo-text {
+    display: none !important;
 }
 
-/* 3. Centrar el Logo superior (El gorrito) */
-#sidebar.collapsed>a {
-    justify-content: center !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
+#sidebar.collapsed > a i {
+    margin: 0 !important;
 }
 
-#sidebar.collapsed>a i {
-    margin-right: 0 !important;
-    margin-left: 0 !important;
-
-}
-
+/* Ítem activo en menú colapsado */
 #sidebar.collapsed .nav-link.active {
-    border-radius: 10px;
-    margin: 0 10px;
-
+    border-radius: 50%;
+    margin: 0 auto;
+    width: 45px;
+    height: 45px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-left: 5px solid rgba(255, 255, 255, 0.5) !important;
 }
 
-/* 2. Estilo de los Enlaces Generales */
+#sidebar.collapsed .nav-link i.active {
+    color: rgb(249, 242, 242) !important;
+}
+
+/* Enlaces generales del menú expandido */
 #sidebar .nav-link {
     transition: all 0.2s ease;
     border-radius: 8px;
@@ -125,7 +155,7 @@ body {
     color: var(--dark-color, #2c3e50) !important;
 }
 
-/* 3. Efecto Hover (Al pasar el mouse) */
+/* Hover de enlaces del menú */
 #sidebar .nav-link:not(.active):hover {
     background-color: var(--bs-body-tertiary);
     color: var(--primary-color) !important;
@@ -135,7 +165,7 @@ body {
     color: var(--primary-color) !important;
 }
 
-/* 4. Estilo del Elemento ACTIVO (Seleccionado) */
+/* Elemento del menú seleccionado (activo) */
 #sidebar .nav-link.active {
     background: var(--primary-color) !important;
     color: white !important;
@@ -147,28 +177,29 @@ body {
     color: white !important;
 }
 
-/* 5. Estilo del Logo Superior */
-#sidebar>a {
+#sidebar > a {
     border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
 }
 
-/* 6. Ajuste para Sidebar Colapsado */
-#sidebar.collapsed .nav-link.active {
-    border-radius: 50%;
-    margin: 0 auto;
-    width: 45px;
-    height: 45px;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-left: 5px solid rgba(255, 255, 255, 0.5) !important;
+/* ==========================================================================
+   CONTENIDO PRINCIPAL Y TARJETAS DARK MODE
+   ========================================================================== */
 
+#content {
+    margin-left: var(--sidebar-width);
+    padding: 20px;
+    width: calc(100% - var(--sidebar-width));
+    transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
-/* 7. Ajuste para el icono en modo colapsado (Corrección) */
-#sidebar.collapsed .nav-link i.active {
-    color: rgb(249, 242, 242) !important;
+#content.expanded {
+    margin-left: var(--sidebar-collapsed-width);
+    width: calc(100% - var(--sidebar-collapsed-width));
+}
+
+[data-bs-theme="dark"] #content {
+    background-color: var(--dark-bg-dark) !important;
 }
 
 [data-bs-theme="dark"] .bg-body-tertiary {
@@ -184,34 +215,7 @@ body {
     background-color: #1a1a1a !important;
 }
 
-/* --- CONTENIDO PRINCIPAL --- */
-#content {
-    margin-left: var(--sidebar-width);
-    padding: 20px;
-    width: calc(100% - var(--sidebar-width));
-    transition: all 0.3s ease;
-}
-
-#content.expanded {
-    margin-left: var(--sidebar-collapsed-width);
-    width: calc(100% - var(--sidebar-collapsed-width));
-}
-
-[data-bs-theme="dark"] #content {
-    background-color: var(--dark-bg-dark) !important;
-}
-
-/* Ajuste para pantallas pequeñas */
-@media (max-width: 768px) {
-
-    #content,
-    #content.expanded {
-        margin-left: 0;
-        width: 100%;
-    }
-}
-
-/* --- OVERLAY (Móvil) --- */
+/* Capa overlay y responsive para móviles */
 .overlay {
     display: none;
     position: fixed;
@@ -231,7 +235,6 @@ body {
     opacity: 1;
 }
 
-/* --- MÓVIL (Responsive) --- */
 @media (max-width: 768px) {
     #sidebar {
         left: -100%;
@@ -251,77 +254,10 @@ body {
     }
 }
 
-/* --- SIDEBAR COLAPSADO: ESTILOS DETALLADOS --- */
-/* 1. Contenedor Principal: Evita desbordamientos y centra la lista */
-#sidebar.collapsed {
-    width: var(--sidebar-collapsed-width) !important;
-    overflow-x: hidden !important;
-}
+/* ==========================================================================
+   BOTÓN FLOTANTE (FAB) Y ANIMACIONES
+   ========================================================================== */
 
-#sidebar.collapsed .nav {
-    width: 100% !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    padding: 10px 0 !important;
-}
-
-/* 2. Items de la lista: Asegura que cada fila ocupe el ancho total para centrar */
-#sidebar.collapsed .nav-item {
-    width: 100% !important;
-    display: flex !important;
-    justify-content: center !important;
-    margin-bottom: 5px;
-}
-
-/* 3. Enlaces (Links)*/
-#sidebar.collapsed .nav-link {
-    width: 45px !important;
-    height: 45px !important;
-    padding: 0 !important;
-    display: flex !important;
-    justify-content: center !important;
-    align-items: center !important;
-    margin: 0 auto !important;
-    border-radius: 10px;
-}
-
-/* 4. Iconos: Elimina márgenes residuales */
-#sidebar.collapsed .nav-link i {
-    margin: 0 !important;
-    font-size: 1.2rem;
-}
-
-/* 5. Textos: Oculta absolutamente cualquier rastro de texto para que no estorben */
-#sidebar.collapsed .ms-3,
-#sidebar.collapsed span:not(.logo-text),
-#sidebar.collapsed .sidebar-text {
-    display: none !important;
-}
-
-/* 6. Logo Superior: Centrado y sin texto */
-#sidebar.collapsed>a {
-    justify-content: center !important;
-    padding: 0 !important;
-    height: 70px;
-    width: 100% !important;
-}
-
-#sidebar.collapsed>a .logo-text {
-    display: none !important;
-}
-
-#sidebar.collapsed>a i {
-    margin: 0 !important;
-}
-
-/* 7. Transición suave del contenido para evitar saltos bruscos */
-#content {
-    transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-        width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-}
-
-/* --- BOTÓN FLOTANTE (FAB) --- */
 .fab-container {
     position: fixed;
     bottom: 30px;
@@ -347,13 +283,11 @@ body {
     animation: slideUp 0.3s;
 }
 
-/* Animaciones Utilitarias */
 @keyframes slideUp {
     from {
         opacity: 0;
         transform: translateY(10px);
     }
-
     to {
         opacity: 1;
         transform: translateY(0);
@@ -365,7 +299,6 @@ body {
         opacity: 0;
         transform: translateY(10px);
     }
-
     to {
         opacity: 1;
         transform: translateY(0);
@@ -376,33 +309,19 @@ body {
     animation: fadeIn 0.4s ease-out;
 }
 
-/* Accesibilidad */
-body.font-lg {
-    font-size: 1.1rem;
-}
+/* Tipografías de accesibilidad */
+body.font-lg { font-size: 1.1rem; }
+body.font-xl { font-size: 1.25rem; }
 
-body.font-xl {
-    font-size: 1.25rem;
-}
-
-/* --- ESTILOS ESPECÍFICOS: VISTA TAREAS --- */
-
-/* Efecto Hover en tarjetas */
+/* Utilidades generales */
 .hover-shadow:hover {
     transform: translateY(-3px);
     box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .15) !important;
 }
 
-.transition-all {
-    transition: all 0.3s ease;
-}
+.transition-all { transition: all 0.3s ease; }
+.opacity-10 { opacity: 0.1; }
 
-/* Utilidades de Opacidad */
-.opacity-10 {
-    opacity: 0.1;
-}
-
-/* Área de carga de archivos (Dashed) */
 .border-dashed {
     border-style: dashed !important;
     border-width: 2px !important;
@@ -415,27 +334,16 @@ body.font-xl {
     background-color: rgba(13, 110, 253, 0.05);
 }
 
-
-/* --- BOTÓN DE REGRESO --- */
-.hover-back {
-    transition: color 0.2s ease;
-}
-
-.hover-back:hover {
-    color: var(--primary-color) !important;
-}
-
+.hover-back { transition: color 0.2s ease; }
+.hover-back:hover { color: var(--primary-color) !important; }
 .hover-back:hover i {
     transform: translateX(-3px);
     transition: transform 0.2s ease;
 }
 
-/* Efecto para los emojis de calificación */
-[data-bs-toggle="tooltip"]:hover {
-    transform: scale(1.15);
-}
+[data-bs-toggle="tooltip"]:hover { transform: scale(1.15); }
 
-/* --- EFECTO FLIP CARD (Giro 3D) --- */
+/* Flip Cards */
 .flip-card {
     background-color: transparent;
     width: 120px;
@@ -454,10 +362,7 @@ body.font-xl {
     transform-style: preserve-3d;
 }
 
-/* Al pasar el mouse, giramos */
-.flip-card:hover .flip-inner {
-    transform: rotateY(180deg);
-}
+.flip-card:hover .flip-inner { transform: rotateY(180deg); }
 
 .flip-front,
 .flip-back {
@@ -473,12 +378,7 @@ body.font-xl {
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
 
-/* La cara de enfrente (Emoji) */
-.flip-front {
-    background-color: #fff;
-}
-
-/* La cara de atrás (Texto) */
+.flip-front { background-color: #fff; }
 .flip-back {
     transform: rotateY(180deg);
     font-size: 0.8rem;
@@ -486,8 +386,10 @@ body.font-xl {
     padding: 0 10px;
 }
 
-/* --- ESTILOS ESPECÍFICOS: PERFIL --- */
-/* Efecto de Tarjeta de Identificación (Gafete) */
+/* ==========================================================================
+   COMPONENTES: PERFIL Y DASHBOARD
+   ========================================================================== */
+
 .id-card-container {
     background: #fff;
     border-radius: 15px;
@@ -496,18 +398,14 @@ body.font-xl {
     transition: transform 0.3s ease;
 }
 
-.id-card-container:hover {
-    transform: translateY(-5px);
-}
+.id-card-container:hover { transform: translateY(-5px); }
 
-/* Encabezado con degradado moderno */
 .profile-header-bg {
     height: 130px;
     background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
     position: relative;
 }
 
-/* Patrón de fondo opcional para el encabezado */
 .profile-header-bg::after {
     content: '';
     position: absolute;
@@ -517,217 +415,6 @@ body.font-xl {
     bottom: 0;
     background-image: radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
 }
-
-.profile-avatar {
-    width: 130px;
-    height: 130px;
-    object-fit: cover;
-    background-color: #fff;
-    margin-top: -65px;
-    position: relative;
-    z-index: 2;
-    padding: 4px;
-}
-
-/* Estilo para los contadores de logros */
-.achievement-card {
-    transition: all 0.3s ease;
-    border: 1px solid transparent;
-}
-
-.achievement-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
-}
-
-/* --- ESTILOS: DASHBOARD PROFESOR --- */
-/* Tarjeta de Grupo */
-.group-card {
-    border: none;
-    transition: all 0.3s ease;
-    overflow: hidden;
-}
-
-.group-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 1rem 3rem rgba(0, 0, 0, .175) !important;
-}
-
-/* Línea superior de color */
-.card-header-line {
-    height: 5px;
-    width: 100%;
-}
-
-/* Contenedor del icono */
-.icon-container {
-    width: 60px;
-    height: 60px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* Utilidad para elementos clickeables */
-.cursor-pointer {
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
-
-.cursor-pointer:hover {
-    background-color: #e9ecef !important;
-}
-
-/* Ajuste para el Dropdown de opciones (...) */
-.dropdown-menu {
-    border: none;
-    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
-}
-
-/* --- PALETA DE COLORES PERSONALIZADA (VIBRANTE) --- */
-/* 1. Púrpura Creativo */
-.bg-purple {
-    background-color: #8854d0 !important;
-}
-
-.text-purple {
-    color: #8854d0 !important;
-}
-
-.bg-purple-light {
-    background-color: #f3eafa !important;
-}
-
-/* 2. Coral Energético */
-.bg-coral {
-    background-color: #ff7675 !important;
-}
-
-.text-coral {
-    color: #ff7675 !important;
-}
-
-.bg-coral-light {
-    background-color: #ffeaea !important;
-}
-
-/* 3. Turquesa Fresco */
-.bg-teal {
-    background-color: #2bcbba !important;
-}
-
-.text-teal {
-    color: #2bcbba !important;
-}
-
-.bg-teal-light {
-    background-color: #e0fbf7 !important;
-}
-
-/* 4. Esmeralda Éxito */
-.bg-emerald {
-    background-color: #20bf6b !important;
-}
-
-.text-emerald {
-    color: #20bf6b !important;
-}
-
-.bg-emerald-light {
-    background-color: #e3f9eb !important;
-}
-
-/* 5. Mostaza Brillante */
-.bg-mustard {
-    background-color: #f7b731 !important;
-}
-
-.text-mustard {
-    color: #f7b731 !important;
-}
-
-.bg-mustard-light {
-    background-color: #fef8e3 !important;
-}
-
-/* 6. Rosa Juguetón */
-.bg-pink {
-    background-color: #ef5777 !important;
-}
-
-.text-pink {
-    color: #ef5777 !important;
-}
-
-.bg-pink-light {
-    background-color: #fde8ec !important;
-}
-
-/* Efecto suave para el botón de historial */
-.hover-scale {
-    transition: transform 0.2s ease, background-color 0.2s ease;
-}
-
-.hover-scale:hover {
-    transform: scale(1.05);
-    /* Crece ligeramente */
-    background-color: #6c757d !important;
-    /* Gris oscuro al pasar mouse */
-    color: white !important;
-}
-
-/* --- ESTILOS CALIFICACIÓN --- */
-
-/* Input de nota limpio */
-.input-nota {
-    width: 70px;
-    text-align: center;
-    font-weight: bold;
-    border: 1px solid #ced4da;
-    border-radius: 5px;
-}
-
-.input-nota:focus {
-    border-color: var(--primary-color);
-    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
-    outline: none;
-}
-
-/* Badges de estado específicos */
-.badge-entregada {
-    background-color: #d1e7dd;
-    color: #0f5132;
-}
-
-/* Verde suave */
-.badge-atrasada {
-    background-color: #fff3cd;
-    color: #664d03;
-}
-
-/* Rojo suave */
-.badge-pendiente {
-    background-color: #f8d7da;
-    color: #842029;
-}
-
-/* Switch de Asistencia personalizado */
-.form-switch .form-check-input {
-    transition: background-color 0.2s, border-color 0.2s;
-}
-
-.form-switch .form-check-input:checked {
-    background-color: #198754;
-    border-color: #198754;
-}
-
-.form-switch .form-check-input:not(:checked) {
-    background-color: #dc3545;
-    border-color: #dc3545;
-    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e");
-}
-
-/* --- CORRECCIÓN DE CÁMARA Y PERFIL --- */
 
 .avatar-wrapper {
     position: relative;
@@ -746,7 +433,6 @@ body.font-xl {
     z-index: 1;
 }
 
-/* Posicionamiento exacto del botón de cámara */
 .camera-btn-overlay {
     position: absolute;
     bottom: 5px;
@@ -754,13 +440,129 @@ body.font-xl {
     z-index: 20;
 }
 
-/* Hover effect para el botón de cámara */
 .camera-btn-overlay button:hover {
     transform: scale(1.1);
     transition: transform 0.2s;
 }
 
-/* --- ESTILOS: DASHBOARD ADMIN --- */
+.achievement-card {
+    transition: all 0.3s ease;
+    border: 1px solid transparent;
+}
+
+.achievement-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+}
+
+.group-card {
+    border: none;
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.group-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, .175) !important;
+}
+
+.card-header-line {
+    height: 5px;
+    width: 100%;
+}
+
+.icon-container {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cursor-pointer {
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.cursor-pointer:hover { background-color: #e9ecef !important; }
+
+.dropdown-menu {
+    border: none;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+/* ==========================================================================
+   PALETA DE COLORES VIBRANTES
+   ========================================================================== */
+
+.bg-purple { background-color: #8854d0 !important; }
+.text-purple { color: #8854d0 !important; }
+.bg-purple-light { background-color: #f3eafa !important; }
+
+.bg-coral { background-color: #ff7675 !important; }
+.text-coral { color: #ff7675 !important; }
+.bg-coral-light { background-color: #ffeaea !important; }
+
+.bg-teal { background-color: #2bcbba !important; }
+.text-teal { color: #2bcbba !important; }
+.bg-teal-light { background-color: #e0fbf7 !important; }
+
+.bg-emerald { background-color: #20bf6b !important; }
+.text-emerald { color: #20bf6b !important; }
+.bg-emerald-light { background-color: #e3f9eb !important; }
+
+.bg-mustard { background-color: #f7b731 !important; }
+.text-mustard { color: #f7b731 !important; }
+.bg-mustard-light { background-color: #fef8e3 !important; }
+
+.bg-pink { background-color: #ef5777 !important; }
+.text-pink { color: #ef5777 !important; }
+.bg-pink-light { background-color: #fde8ec !important; }
+
+.hover-scale {
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.hover-scale:hover {
+    transform: scale(1.05);
+    background-color: #6c757d !important;
+    color: white !important;
+}
+
+/* Calificaciones y Switches */
+.input-nota {
+    width: 70px;
+    text-align: center;
+    font-weight: bold;
+    border: 1px solid #ced4da;
+    border-radius: 5px;
+}
+
+.input-nota:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+    outline: none;
+}
+
+.badge-entregada { background-color: #d1e7dd; color: #0f5132; }
+.badge-atrasada { background-color: #fff3cd; color: #664d03; }
+.badge-pendiente { background-color: #f8d7da; color: #842029; }
+
+.form-switch .form-check-input {
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.form-switch .form-check-input:checked {
+    background-color: #198754;
+    border-color: #198754;
+}
+
+.form-switch .form-check-input:not(:checked) {
+    background-color: #dc3545;
+    border-color: #dc3545;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e");
+}
+
 .dashed-border {
     border-style: dashed !important;
     border-width: 2px !important;
@@ -771,7 +573,6 @@ body.font-xl {
     border-color: var(--primary-color) !important;
 }
 
-/* Ajuste para iconos en tarjetas de estadísticas */
 .card-body .rounded-circle {
     width: 60px;
     height: 60px;
@@ -780,37 +581,10 @@ body.font-xl {
     justify-content: center;
 }
 
-/* --- CAMPANA CON ICONO DEGRADADO (SIN FONDO) --- */
-.btn-bell-icon-gradient {
-    width: 45px;
-    height: 45px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
-    background: transparent;
-    border: none;
-    transition: transform 0.2s ease;
-}
+/* ==========================================================================
+   NAVBAR: BUSCADOR, CAMPANA Y CABECERA
+   ========================================================================== */
 
-/* El estilo del icono */
-.btn-bell-icon-gradient i {
-    font-size: 1.5rem;
-    background: linear-gradient(135deg, #0061ff, #60efff);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
-
-/* Efecto al pasar el mouse */
-.btn-bell-icon-gradient:hover {
-    transform: rotate(15deg) scale(1.1);
-    background-color: rgba(0, 0, 0, 0.03);
-    border-radius: 50%;
-}
-
-/* --- ESTILOS VISUALES ESPECÍFICOS PARA EL NAVBAR --- */
-/* 1. Buscador con Borde Azul Gradiente */
 .search-input-tricolor {
     border: 2px solid transparent;
     border-radius: 50px;
@@ -818,7 +592,6 @@ body.font-xl {
         linear-gradient(to right, #0061ff, #60efff);
     background-origin: border-box;
     background-clip: padding-box, border-box;
-
     padding-left: 45px;
     height: 40px;
     box-shadow: none !important;
@@ -830,28 +603,19 @@ body.font-xl {
     box-shadow: 0 4px 15px rgba(0, 97, 255, 0.2) !important;
 }
 
-/* Borde del buscador en Modo Oscuro */
 [data-bs-theme="dark"] .search-input-tricolor {
     background-image: linear-gradient(var(--card-bg-dark), var(--card-bg-dark)),
         linear-gradient(to right, #333333, #555555);
     transform: none;
+    background-color: var(--card-bg-dark);
 }
 
-/* Color del icono de lupa */
-[data-bs-theme="dark"] .search-icon-pos {
-    color: #aaaaaa;
-}
+[data-bs-theme="dark"] .search-icon-pos { color: #aaaaaa; }
 
-/* Foco del buscador en Dark Mode */
 [data-bs-theme="dark"] .search-input-tricolor:focus {
     box-shadow: 0 4px 15px rgba(255, 255, 255, 0.1) !important;
 }
 
-[data-bs-theme="dark"] .search-input-tricolor {
-    background-color: var(--card-bg-dark);
-}
-
-/* Icono de Lupa Flotante */
 .search-icon-pos {
     position: absolute;
     left: 15px;
@@ -862,7 +626,6 @@ body.font-xl {
     pointer-events: none;
 }
 
-/* 2. Campana con Icono Degradado Azul */
 .btn-bell-icon-gradient {
     width: 45px;
     height: 45px;
@@ -877,7 +640,6 @@ body.font-xl {
 
 .btn-bell-icon-gradient i {
     font-size: 1.5rem;
-
     background: linear-gradient(135deg, #0061ff, #60efff);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -890,7 +652,6 @@ body.font-xl {
     border-radius: 50%;
 }
 
-/* 3. Navbar con Sombra Flotante y Borde Inferior */
 .navbar-flotante {
     background-color: var(--bs-body-bg) !important;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1), 0 0 1px rgba(0, 0, 0, 0.1) !important;
@@ -910,7 +671,211 @@ body.font-xl {
 
 .btn-logout-pro:hover {
     background-color: #fee2e2 !important;
-    /* Rojo pastel muy suave */
     color: #b91c1c !important;
-    /* Rojo más oscuro */
+}
+
+/* ==========================================================================
+   AJUSTES GLOBALES PARA MODO OSCURO (TABLAS, TÍTULOS, TEXTOS Y MODALES)
+   ========================================================================== */
+
+/* 
+ * 1. TÍTULOS Y TEXTOS OSCUROS (.text-dark)
+ * Evita que los títulos principales h1-h6 y las etiquetas con .text-dark 
+ * queden en negro sobre fondo negro; les asigna un tono blanco limpio.
+ */
+[data-bs-theme="dark"] h1,
+[data-bs-theme="dark"] h2,
+[data-bs-theme="dark"] h3,
+[data-bs-theme="dark"] h4,
+[data-bs-theme="dark"] h5,
+[data-bs-theme="dark"] h6,
+[data-bs-theme="dark"] .text-dark {
+    color: #f8fafc !important; /* Blanco suave (#f8fafc) */
+}
+
+/* 
+ * 2. SUBTÍTULOS Y TEXTOS SECUNDARIOS (.text-muted, .text-secondary)
+ * Aclara los textos auxiliares para que no se pierdan en el fondo oscuro
+ * y mantengan buen contraste de lectura.
+ */
+[data-bs-theme="dark"] .text-muted,
+[data-bs-theme="dark"] .text-secondary {
+    color: #94a3b8 !important; /* Gris claro / pizarra (#94a3b8) */
+}
+
+/* 
+ * 3. ENCABEZADOS DE TABLAS (thead, .bg-light)
+ * Sobrescribe el fondo blanco predeterminado de Bootstrap (.bg-light) en tablas 
+ * y le asigna un gris grafito oscuro con bordes atenuados y texto legible.
+ */
+[data-bs-theme="dark"] .table thead,
+[data-bs-theme="dark"] .table thead tr,
+[data-bs-theme="dark"] .table thead th,
+[data-bs-theme="dark"] .table .bg-light {
+    background-color: #111111 !important; /* Fondo grafito oscuro */
+    color: #94a3b8 !important;            /* Texto gris claro */
+    border-color: #2d3748 !important;      /* Borde sutil de separación */
+}
+
+/* 
+ * 4. CELDAS Y FILAS DE TABLAS (tbody td, .table-hover)
+ * Establece el color de letra en las filas de las tablas (como nombres de grupo 1° A)
+ * y un efecto hover translúcido suave cuando el cursor pasa por encima.
+ */
+[data-bs-theme="dark"] .table tbody tr td {
+    color: #e2e8f0 !important;       /* Blanco atenuado legible */
+    border-color: #262626 !important; /* Borde de fila fino */
+}
+
+[data-bs-theme="dark"] .table-hover tbody tr:hover td {
+    background-color: rgba(255, 255, 255, 0.04) !important; /* Iluminación sutil al pasar mouse */
+}
+
+/* 
+ * 5. ENLACES DENTRO DE TABLAS (.table a)
+ * Permite que los links (como https://chat.whatsapp.com/...) no se pinten de negro
+ * y muestren un acento celeste al pasar el cursor.
+ */
+[data-bs-theme="dark"] .table a:not(.btn) {
+    color: #cbd5e1 !important; /* Gris plateado claro */
+}
+
+[data-bs-theme="dark"] .table a:not(.btn):hover {
+    color: #38bdf8 !important; /* Resalte celeste en hover */
+}
+
+/* 
+ * 6. BOTONES DE ACCIÓN (.btn-light)
+ * Transforma los botones circulares claros (editar, probar link, eliminar)
+ * a botones oscuros con bordes suaves, manteniendo sus iconos coloreados.
+ */
+[data-bs-theme="dark"] .btn-light {
+    background-color: #262626 !important;
+    border-color: #404040 !important;
+    color: #f8fafc !important;
+}
+
+[data-bs-theme="dark"] .btn-light:hover {
+    background-color: #333333 !important;
+}
+
+/* 
+ * 7. MODALES Y CAMPOS DE ENTRADA (.modal-content, .form-control, .form-select)
+ * Oscurece la ventana modal para que no deslumbre, ajustando los inputs y selects
+ * con bordes delimitados y textos en blanco.
+ */
+[data-bs-theme="dark"] .modal-content {
+    background-color: var(--card-bg-dark) !important;
+    border: 1px solid #333333 !important;
+    color: #f8fafc !important;
+}
+
+[data-bs-theme="dark"] .modal-header,
+[data-bs-theme="dark"] .modal-footer {
+    border-color: #262626 !important;
+}
+
+[data-bs-theme="dark"] .modal-content .form-control,
+[data-bs-theme="dark"] .modal-content .form-select,
+[data-bs-theme="dark"] .modal-content .input-group-text {
+    background-color: #121212 !important;
+    border-color: #333333 !important;
+    color: #f8fafc !important;
+}
+/* ==========================================================================
+   SWEETALERT2: ADAPTACIÓN AUTOMÁTICA A MODO OSCURO
+   ========================================================================== */
+
+/* 1. Fondo de la ventana modal y bordes */
+[data-bs-theme="dark"] .swal2-popup {
+    background-color: var(--card-bg-dark, #1a1a1a) !important;
+    border: 1px solid #333333 !important;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.7) !important;
+    border-radius: 18px !important;
+}
+
+/* 2. Título principal de la alerta */
+[data-bs-theme="dark"] .swal2-title {
+    color: #f8fafc !important; /* Blanco suave */
+}
+
+/* 3. Texto del cuerpo y subtítulos */
+[data-bs-theme="dark"] .swal2-html-container {
+    color: #cbd5e1 !important; /* Gris claro legible */
+}
+
+/* 4. Bloques de código o texto resaltado dentro de la alerta (ej. <code> o <strong>) */
+[data-bs-theme="dark"] .swal2-html-container code {
+    background-color: #111111 !important;
+    color: #38bdf8 !important; /* Azul celeste visible */
+    border: 1px solid #333333 !important;
+    border-radius: 6px;
+    padding: 2px 6px;
+}
+
+[data-bs-theme="dark"] .swal2-html-container strong {
+    color: #ffffff !important;
+}
+
+/* 5. Círculos de los Iconos de SweetAlert2 (Success, Error, Warning, Question) */
+[data-bs-theme="dark"] .swal2-icon.swal2-success {
+    border-color: #22c55e !important;
+    color: #22c55e !important;
+}
+
+[data-bs-theme="dark"] .swal2-icon.swal2-success [class^='swal2-success-line'] {
+    background-color: #22c55e !important;
+}
+
+[data-bs-theme="dark"] .swal2-icon.swal2-success .swal2-success-ring {
+    border-color: rgba(34, 197, 94, 0.3) !important;
+}
+
+[data-bs-theme="dark"] .swal2-icon.swal2-error {
+    border-color: #ef4444 !important;
+    color: #ef4444 !important;
+}
+
+[data-bs-theme="dark"] .swal2-icon.swal2-error [class^='swal2-x-mark-line'] {
+    background-color: #ef4444 !important;
+}
+
+[data-bs-theme="dark"] .swal2-icon.swal2-warning {
+    border-color: #f59e0b !important;
+    color: #f59e0b !important;
+}
+
+[data-bs-theme="dark"] .swal2-icon.swal2-question {
+    border-color: #3b82f6 !important;
+    color: #3b82f6 !important;
+}
+
+[data-bs-theme="dark"] .swal2-icon.swal2-info {
+    border-color: #06b6d4 !important;
+    color: #06b6d4 !important;
+}
+
+/* 6. Botones de Cancelar y Confirmar */
+[data-bs-theme="dark"] .swal2-cancel {
+    background-color: #2d3748 !important;
+    color: #e2e8f0 !important;
+    border: 1px solid #4a5568 !important;
+}
+
+[data-bs-theme="dark"] .swal2-cancel:hover {
+    background-color: #3e4c63 !important;
+}
+
+/* 7. Spinner animado de carga (Loading) */
+[data-bs-theme="dark"] .swal2-loader {
+    border-color: #38bdf8 transparent #38bdf8 transparent !important;
+}
+
+/* 8. Inputs internos si alguna vez usas Swal con prompt o inputs */
+[data-bs-theme="dark"] .swal2-input,
+[data-bs-theme="dark"] .swal2-textarea,
+[data-bs-theme="dark"] .swal2-select {
+    background-color: #111111 !important;
+    border-color: #333333 !important;
+    color: #f8fafc !important;
 }
