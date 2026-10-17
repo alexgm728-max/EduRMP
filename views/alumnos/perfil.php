@@ -6,71 +6,109 @@ require_once '../../controller/AlumnoPerfilController.php';
 include '../layouts/header.php';
 include '../layouts/sidebar.php';
 include '../layouts/navbar.php';
+
+$nombre_completo = trim(($datos_user['nombre'] ?? '') . ' ' . ($datos_user['apellido_paterno'] ?? '') . ' ' . ($datos_user['apellido_materno'] ?? ''));
+if (empty($nombre_completo)) {
+    $nombre_completo = $alumno['nombre'] ?? 'Estudiante';
+}
+$inicial = mb_substr($nombre_completo, 0, 1, "UTF-8");
 ?>
 
-<div class="container-fluid fade-in-anim">
+<style>
+    /* Efecto de resalte cuando viene redirigido a cambiar contraseña */
+    .tarjeta-cambio-destacada {
+        animation: resalteBorde 1.5s infinite alternate ease-in-out;
+    }
 
+    @keyframes resalteBorde {
+        from {
+            border-color: #0d6efd !important;
+            box-shadow: 0 0 15px rgba(13, 110, 253, 0.25);
+        }
+        to {
+            border-color: #ffc107 !important;
+            box-shadow: 0 0 25px rgba(255, 193, 7, 0.4);
+        }
+    }
+
+    /* Adaptación de textos para Modo Oscuro y Claro */
+    .texto-adaptable-primario { color: #1e293b; }
+    .texto-adaptable-secundario { color: #64748b; }
+    .tarjeta-perfil-bg { background-color: #ffffff; }
+
+    [data-bs-theme="dark"] .texto-adaptable-primario { color: #f8fafc !important; }
+    [data-bs-theme="dark"] .texto-adaptable-secundario { color: #94a3b8 !important; }
+    [data-bs-theme="dark"] .tarjeta-perfil-bg { 
+        background-color: var(--card-bg-dark, #1a1a1a) !important; 
+        border-color: #333333 !important;
+    }
+</style>
+
+<div class="container-fluid p-3 p-md-4 fade-in-anim">
+
+    <!-- ENCABEZADO -->
     <div class="d-flex align-items-center mb-4">
         <div class="bg-primary bg-opacity-10 p-3 rounded-circle me-3 text-primary">
             <i class="fa-regular fa-user fa-2x"></i>
         </div>
         <div>
-            <h2 class="fw-bold mb-0">Mi Información</h2>
-            <p class="text-muted mb-0">Datos escolares y resumen de logros.</p>
+            <h2 class="fw-bold mb-0 texto-adaptable-primario">Mi Perfil</h2>
+            <p class="texto-adaptable-secundario mb-0">Datos escolares, credencial digital y seguridad de cuenta.</p>
         </div>
     </div>
 
     <div class="row g-4 justify-content-center">
 
+        <!-- ================= COLUMNA IZQUIERDA: GAFETE ESCOLAR ================= -->
         <div class="col-md-5 col-lg-4">
-            <div class="id-card-container shadow-lg h-100 text-center border bg-white">
+            <div class="id-card-container shadow-sm h-100 text-center border tarjeta-perfil-bg rounded-4 overflow-hidden">
                 <div class="profile-header-bg d-flex align-items-start justify-content-center pt-3">
-                    <span class="badge bg-white bg-opacity-25 text-white border border-white border-opacity-50 backdrop-blur">
+                    <span class="badge bg-white bg-opacity-25 text-white border border-white border-opacity-50 rounded-pill px-3 py-1">
                         <i class="fa-solid fa-school me-1"></i> Secundaria Mariano Matamoros
                     </span>
                 </div>
 
-                <div class="card-body px-4 pb-5">
-
+                <div class="card-body px-4 pb-4">
                     <input type="file" id="inputFotoPerfil" class="d-none" accept="image/png, image/jpeg, image/jpg" onchange="subirFotoPerfil()">
 
-                    <div class="position-relative d-inline-block mb-3">
-
+                    <!-- AVATAR CON BOTÓN DE CÁMARA -->
+                    <div class="position-relative d-inline-block mb-3" style="margin-top: -65px;">
                         <?php if (!empty($alumno['foto'])): ?>
                             <img src="<?php echo $alumno['foto']; ?>" id="imgPerfilVisual" alt="Perfil"
-                                class="rounded-circle shadow-sm profile-avatar"
-                                style="width: 130px; height: 130px; object-fit: cover;">
+                                class="rounded-circle shadow profile-avatar"
+                                style="width: 130px; height: 130px; object-fit: cover; border: 4px solid #fff;">
                         <?php else: ?>
-                            <?php $inicial = mb_substr($datos_user['nombre'], 0, 1, "UTF-8"); ?>
-                            <div id="divInicialVisual" class="rounded-circle shadow-sm profile-avatar bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center fw-bold display-4 border border-white border-4"
-                                style="width: 130px; height: 130px;">
+                            <div id="divInicialVisual" class="rounded-circle shadow profile-avatar bg-primary text-white d-flex align-items-center justify-content-center fw-bold display-4"
+                                style="width: 130px; height: 130px; border: 4px solid #fff;">
                                 <?php echo $inicial; ?>
                             </div>
-                            <img src="" id="imgPerfilVisual" class="rounded-circle shadow-sm profile-avatar d-none"
-                                style="width: 130px; height: 130px; object-fit: cover;" alt="Perfil Nuevo">
+                            <img src="" id="imgPerfilVisual" class="rounded-circle shadow profile-avatar d-none"
+                                style="width: 130px; height: 130px; object-fit: cover; border: 4px solid #fff;" alt="Perfil Nuevo">
                         <?php endif; ?>
 
                         <button onclick="document.getElementById('inputFotoPerfil').click()"
-                            class="btn btn-primary btn-sm rounded-circle position-absolute bottom-0 end-0 border-white border-2 shadow-sm"
-                            style="width: 35px; height: 35px;"
+                            class="btn btn-primary btn-sm rounded-circle position-absolute bottom-0 end-0 border-white border-2 shadow"
+                            style="width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;"
                             data-bs-toggle="tooltip"
-                            title="Cambiar Foto">
+                            title="Cambiar Foto de Perfil">
                             <i class="fa-solid fa-camera"></i>
                         </button>
                     </div>
 
-                    <h3 class="fw-bold text-dark mb-1"><?php echo htmlspecialchars($alumno['nombre']); ?></h3>
-                    <p class="text-muted small mb-4">Estudiante Activo</p>
+                    <h4 class="fw-bold texto-adaptable-primario mb-1"><?php echo htmlspecialchars($nombre_completo); ?></h4>
+                    <span class="badge bg-success bg-opacity-10 text-success border border-success rounded-pill px-3 py-1 mb-4">
+                        <i class="fa-solid fa-circle-check me-1"></i> Estudiante Activo
+                    </span>
 
-                    <div class="bg-light p-4 rounded border">
-                        <div class="row g-3">
+                    <div class="p-3 rounded-4 border bg-light">
+                        <div class="row g-2 align-items-center">
                             <div class="col-6 border-end">
-                                <small class="text-muted text-uppercase fw-bold d-block mb-1" style="font-size: 0.7rem;">Grado / Grupo</small>
-                                <span class="fw-bold fs-4 text-primary"><?php echo htmlspecialchars($alumno['grado']); ?> "<?php echo htmlspecialchars($alumno['grupo']); ?>"</span>
+                                <small class="texto-adaptable-secundario text-uppercase fw-bold d-block mb-1" style="font-size: 0.72rem;">Grado / Grupo</small>
+                                <span class="fw-bold fs-4 text-primary"><?php echo htmlspecialchars($alumno['grado'] ?? '-'); ?> "<?php echo htmlspecialchars($alumno['grupo'] ?? '-'); ?>"</span>
                             </div>
                             <div class="col-6">
-                                <small class="text-muted text-uppercase fw-bold d-block mb-1" style="font-size: 0.7rem;">Matrícula</small>
-                                <span class="fw-bold fs-4 text-dark"><?php echo htmlspecialchars($alumno['matricula']); ?></span>
+                                <small class="texto-adaptable-secundario text-uppercase fw-bold d-block mb-1" style="font-size: 0.72rem;">Matrícula</small>
+                                <span class="fw-bold fs-5 texto-adaptable-primario font-monospace"><?php echo htmlspecialchars($alumno['matricula'] ?? 'S/M'); ?></span>
                             </div>
                         </div>
                     </div>
@@ -78,78 +116,106 @@ include '../layouts/navbar.php';
             </div>
         </div>
 
+        <!-- ================= COLUMNA DERECHA: LOGROS Y SEGURIDAD ================= -->
         <div class="col-md-7 col-lg-8">
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-header bg-white border-bottom py-3 d-flex align-items-center">
+
+            <!-- MIS LOGROS ACUMULADOS -->
+            <div class="card border-0 shadow-sm mb-4 tarjeta-perfil-bg rounded-4">
+                <div class="card-header bg-transparent border-bottom py-3 d-flex align-items-center">
                     <i class="fa-solid fa-trophy text-warning me-2 fs-5"></i>
-                    <h5 class="mb-0 fw-bold">Mis Logros Acumulados</h5>
+                    <h5 class="mb-0 fw-bold texto-adaptable-primario">Mis Logros Acumulados</h5>
                 </div>
                 <div class="card-body p-4">
                     <div class="row g-3">
-                        <div class="col-sm-12 col-xl-4">
-                            <div class="achievement-card p-3 rounded bg-warning bg-opacity-10 border-warning h-100 d-flex align-items-center">
-                                <div class="bg-white p-3 rounded-circle shadow-sm me-3 display-6">🏆</div>
+                        <div class="col-12 col-sm-4">
+                            <div class="achievement-card p-3 rounded-4 bg-warning bg-opacity-10 border border-warning h-100 d-flex align-items-center">
+                                <div class="bg-white p-2 rounded-circle shadow-sm me-3 display-6">🏆</div>
                                 <div>
-                                    <h2 class="fw-bold mb-0 text-warning"><?php echo $logros['excelente']; ?></h2>
-                                    <small class="text-muted fw-bold text-uppercase">Excelencia</small>
+                                    <h3 class="fw-bold mb-0 text-warning"><?php echo $logros['excelente'] ?? 0; ?></h3>
+                                    <small class="texto-adaptable-secundario fw-bold text-uppercase" style="font-size: 0.75rem;">Excelencia</small>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-sm-12 col-xl-4">
-                            <div class="achievement-card p-3 rounded bg-info bg-opacity-10 border-info h-100 d-flex align-items-center">
-                                <div class="bg-white p-3 rounded-circle shadow-sm me-3 display-6">📚</div>
+                        <div class="col-12 col-sm-4">
+                            <div class="achievement-card p-3 rounded-4 bg-info bg-opacity-10 border border-info h-100 d-flex align-items-center">
+                                <div class="bg-white p-2 rounded-circle shadow-sm me-3 display-6">📚</div>
                                 <div>
-                                    <h2 class="fw-bold mb-0 text-info"><?php echo $logros['bien']; ?></h2>
-                                    <small class="text-muted fw-bold text-uppercase">Buen Avance</small>
+                                    <h3 class="fw-bold mb-0 text-info"><?php echo $logros['bien'] ?? 0; ?></h3>
+                                    <small class="texto-adaptable-secundario fw-bold text-uppercase" style="font-size: 0.75rem;">Buen Avance</small>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-sm-12 col-xl-4">
-                            <div class="achievement-card p-3 rounded bg-primary bg-opacity-10 border-primary h-100 d-flex align-items-center">
-                                <div class="bg-white p-3 rounded-circle shadow-sm me-3 display-6">💪</div>
+                        <div class="col-12 col-sm-4">
+                            <div class="achievement-card p-3 rounded-4 bg-primary bg-opacity-10 border border-primary h-100 d-flex align-items-center">
+                                <div class="bg-white p-2 rounded-circle shadow-sm me-3 display-6">💪</div>
                                 <div>
-                                    <h2 class="fw-bold mb-0 text-primary"><?php echo $logros['esfuerzo']; ?></h2>
-                                    <small class="text-muted fw-bold text-uppercase">Esfuerzo</small>
+                                    <h3 class="fw-bold mb-0 text-primary"><?php echo $logros['esfuerzo'] ?? 0; ?></h3>
+                                    <small class="texto-adaptable-secundario fw-bold text-uppercase" style="font-size: 0.75rem;">Esfuerzo</small>
                                 </div>
                             </div>
-                        </div>
-                    </div>
-
-                    <div class="alert alert-light border mt-4 mb-0 d-flex align-items-center" role="alert">
-                        <i class="fa-solid fa-circle-info text-primary me-3 fa-lg"></i>
-                        <div>
-                            <strong>¿Cómo funciona?</strong>
-                            <div class="small text-muted">Cada tarea calificada te otorga una insignia según tu desempeño. ¡Sigue así!</div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-white py-3 border-bottom">
-                    <h5 class="mb-0 fw-bold"><i class="fa-regular fa-id-card me-2 text-primary"></i> Información de Cuenta</h5>
+            <!-- TARJETA: SEGURIDAD Y CAMBIO DE CONTRASEÑA -->
+            <div class="card border shadow-sm tarjeta-perfil-bg rounded-4" id="tarjetaSeguridadCuenta">
+                <div class="card-header bg-transparent py-3 border-bottom d-flex align-items-center justify-content-between">
+                    <h5 class="mb-0 fw-bold texto-adaptable-primario">
+                        <i class="fa-solid fa-lock text-primary me-2"></i> Seguridad y Contraseña
+                    </h5>
+                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary rounded-pill px-3 py-1">
+                        Acceso de Alumno
+                    </span>
                 </div>
                 <div class="card-body p-4">
-                    <form>
-                        <div class="mb-4">
-                            <label class="form-label text-muted small fw-bold text-uppercase">Nombre Completo</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light border-end-0"><i class="fa-regular fa-user text-muted"></i></span>
-                                <input type="text" class="form-control bg-light border-start-0 ps-0" value="<?php echo htmlspecialchars($datos_user['nombre'] . ' ' . $datos_user['apellido_paterno'] . ' ' . $datos_user['apellido_materno']); ?>" readonly>
+
+                    <form id="formCambiarPass" onsubmit="guardarPassword(event)">
+                        
+                        <div class="alert alert-info py-2 px-3 small rounded-3 mb-4 d-flex align-items-center" role="alert">
+                            <i class="fa-solid fa-shield-halved fa-lg me-2"></i>
+                            <div>Crea una contraseña segura que recuerdes fácilmente para tus próximos accesos.</div>
+                        </div>
+
+                        <!-- Nueva Contraseña y Confirmación -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-12 col-md-6">
+                                <label class="form-label texto-adaptable-secundario small fw-bold text-uppercase">
+                                    Nueva Contraseña *
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text border-end-0"><i class="fa-solid fa-lock text-muted"></i></span>
+                                    <input type="password" class="form-control border-start-0 border-end-0 shadow-none ps-0" 
+                                           id="passNueva" name="pass_nueva" placeholder="Mínimo 6 caracteres" required minlength="6" autocomplete="new-password">
+                                    <button class="btn btn-outline-secondary border-start-0" type="button" onclick="alternarVerPass('passNueva', this)">
+                                        <i class="fa-regular fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label class="form-label texto-adaptable-secundario small fw-bold text-uppercase">
+                                    Confirmar Nueva Contraseña *
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text border-end-0"><i class="fa-solid fa-check-double text-muted"></i></span>
+                                    <input type="password" class="form-control border-start-0 border-end-0 shadow-none ps-0" 
+                                           id="passConfirmar" name="pass_confirmar" placeholder="Repite la contraseña" required minlength="6" autocomplete="new-password">
+                                    <button class="btn btn-outline-secondary border-start-0" type="button" onclick="alternarVerPass('passConfirmar', this)">
+                                        <i class="fa-regular fa-eye"></i>
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="mb-4">
-                            <label class="form-label text-muted small fw-bold text-uppercase">Contraseña</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-lock text-muted"></i></span>
-                                <input type="password" class="form-control bg-light border-start-0 ps-0" value="********" readonly>
-                            </div>
-                            <div class="form-text text-muted mt-2">
-                                <i class="fa-solid fa-circle-info me-1"></i> Por seguridad, la contraseña no puede ser modificada por el alumno. Si necesitas recuperarla, contacta a la administración.
-                            </div>
+                        <!-- Botón de Guardar Contraseña -->
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" id="btnGuardarPass" class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow-sm">
+                                <i class="fa-solid fa-floppy-disk me-2"></i> Guardar Nueva Contraseña
+                            </button>
                         </div>
                     </form>
+
                 </div>
             </div>
 
@@ -157,71 +223,7 @@ include '../layouts/navbar.php';
     </div>
 </div>
 
-<script>
-    // Tooltips
-    document.addEventListener("DOMContentLoaded", function() {
-        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-        var tooltipList = tooltipTriggerList.map(function(tooltipTriggerEl) {
-            return new bootstrap.Tooltip(tooltipTriggerEl);
-        });
-    });
-
-    // Función de Subida
-    function subirFotoPerfil() {
-        const input = document.getElementById('inputFotoPerfil');
-        if (!input.files || !input.files[0]) return;
-
-        const formData = new FormData();
-        formData.append('accion', 'subir_foto');
-        formData.append('foto', input.files[0]);
-
-        // Alerta de Carga
-        Swal.fire({
-            title: 'Subiendo foto...',
-            text: 'Estamos guardando tu nueva imagen.',
-            allowOutsideClick: false,
-            didOpen: () => Swal.showLoading()
-        });
-
-        // Petición al Controlador
-        fetch('../../controller/AlumnoPerfilController.php', {
-                method: 'POST',
-                body: formData
-            })
-            .then(r => r.json())
-            .then(data => {
-                if (data.status === 'success') {
-
-                    // Actualizar imagen visualmente sin recargar
-                    const img = document.getElementById('imgPerfilVisual');
-                    const divInicial = document.getElementById('divInicialVisual');
-
-                    // Si había inicial, la ocultamos y mostramos la imagen
-                    if (divInicial) divInicial.classList.add('d-none');
-
-                    img.classList.remove('d-none');
-                    // Truco del timestamp para forzar que el navegador refresque la imagen
-                    img.src = data.url + '?t=' + new Date().getTime();
-
-                    Swal.fire({
-                        icon: 'success',
-                        title: '¡Foto Actualizada!',
-                        text: 'Te ves genial.',
-                        timer: 2000,
-                        showConfirmButton: false
-                    });
-                } else {
-                    Swal.fire('Error', data.message, 'error');
-                }
-            })
-            .catch(error => {
-                console.error(error);
-                Swal.fire('Error', 'No se pudo conectar con el servidor', 'error');
-            });
-
-        // Limpiar input
-        input.value = '';
-    }
-</script>
+<!-- ARCHIVO JAVASCRIPT EXTERNO -->
+<script src="../../assets/js/perfil.js"></script>
 
 <?php include '../layouts/footer.php'; ?>

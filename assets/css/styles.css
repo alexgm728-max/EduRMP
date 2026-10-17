@@ -879,3 +879,76 @@ body.font-xl { font-size: 1.25rem; }
     border-color: #333333 !important;
     color: #f8fafc !important;
 }
+
+
+
+
+
+/* Efecto interactivo sobre los promedios */
+    .badge-promedio-interactivo {
+        cursor: pointer;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 50rem;
+        user-select: none;
+    }
+
+    .badge-promedio-interactivo:hover {
+        transform: translateY(-2px) scale(1.08);
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.2);
+    }
+
+    .badge-promedio-interactivo .icono-trofeo {
+        opacity: 0;
+        transform: scale(0.5);
+        transition: all 0.2s ease;
+        display: inline-block;
+    }
+
+    .badge-promedio-interactivo:hover .icono-trofeo {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    /* Fila de materia clickeable para abrir el detalle */
+    .materia-clickeable {
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+    }
+
+    .materia-clickeable:hover .nombre-materia-celda {
+        color: var(--primary-color) !important;
+        text-decoration: underline;
+    }
+
+    /* Textos adaptables a Modo Claro y Modo Oscuro */
+    .texto-adaptable-primario {
+        color: #1e293b;
+    }
+
+    .texto-adaptable-secundario {
+        color: #64748b;
+    }
+
+    .tarjeta-resumen-bg {
+        background-color: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    /* Adaptación cuando Modo Oscuro está activo */
+    [data-bs-theme="dark"] .texto-adaptable-primario {
+        color: #f8fafc !important;
+    }
+
+    [data-bs-theme="dark"] .texto-adaptable-secundario {
+        color: #94a3b8 !important;
+    }
+
+    [data-bs-theme="dark"] .tarjeta-resumen-bg {
+        background-color: var(--card-bg-dark, #1a1a1a) !important;
+        border-color: #333333 !important;
+    }
