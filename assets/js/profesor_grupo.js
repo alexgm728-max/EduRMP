@@ -1,12 +1,12 @@
 /* assets/js/profesor_grupo.js */
 /* 1. JS encargado de la gestión del grupo por parte del profesor  
 incluye tareas, asistencia, historial y calificaciones */
-
 document.addEventListener('DOMContentLoaded', function () {
     if (document.querySelector('.switch-asistencia')) {
-        actualizarContadores();
+        cargarAsistenciaFecha(true); // true = carga silenciosa, sin Swal
     }
 });
+let ultimaConsulta = 0;
 
 function mostrarSeccion(seccion) {
     document.querySelectorAll('.seccion-contenido').forEach(el => el.classList.add('d-none'));
@@ -156,17 +156,18 @@ function actualizarContadores() {
     if (cPres) cPres.innerText = presentes;
     if (cFalt) cFalt.innerText = faltas;
 }
-
-function cargarAsistenciaFecha() {
+function cargarAsistenciaFecha(silencioso = false) {
+    // OJO: con onchange="cargarAsistenciaFecha()" no llega argumento, así que silencioso = false
     const idClase = document.getElementById('idClaseActual').value;
     const fecha = document.getElementById('fechaAsistencia').value;
     const labelFecha = document.getElementById('fecha-texto');
 
     const opcionesFecha = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
-    const fechaObj = new Date(fecha + 'T00:00:00');
-    labelFecha.innerText = fechaObj.toLocaleDateString('es-MX', opcionesFecha);
+    labelFecha.innerText = new Date(fecha + 'T00:00:00').toLocaleDateString('es-MX', opcionesFecha);
 
-    Swal.fire({ title: 'Cargando...', timer: 500, didOpen: () => Swal.showLoading() });
+    if (!silencioso) Swal.fire({ title: 'Cargando...', timer: 500, didOpen: () => Swal.showLoading() });
+
+    const miConsulta = ++ultimaConsulta; // evita que una respuesta vieja pise a una nueva
 
     const formData = new FormData();
     formData.append('accion', 'consultar_fecha');
@@ -176,18 +177,15 @@ function cargarAsistenciaFecha() {
     fetch('../../controller/AsistenciaAcciones.php', { method: 'POST', body: formData })
         .then(r => r.json())
         .then(data => {
-            const registros = data.data;
-            const checkboxes = document.querySelectorAll('.switch-asistencia');
-            checkboxes.forEach(chk => {
+            if (miConsulta !== ultimaConsulta) return;
+            const registros = data.data || {};
+            document.querySelectorAll('.switch-asistencia').forEach(chk => {
                 const idAlumno = chk.id.split('-')[1];
-                if (registros && registros[idAlumno]) {
-                    chk.checked = (registros[idAlumno] === 'Presente');
-                } else {
-                    chk.checked = true;
-                }
+                chk.checked = registros[idAlumno] ? registros[idAlumno] === 'Presente' : true;
             });
             actualizarContadores();
-        });
+        })
+        .catch(() => Swal.fire('Error', 'No se pudo cargar la asistencia.', 'error'));
 }
 
 function guardarAsistencia() {
@@ -614,3 +612,319 @@ function exportarExcel(tipo) {
         });
     }
 }
+/* assets/js/asistencia_rango.js
+   Vista de asistencia "Por rango": ver varias fechas a la vez, corregir, imprimir y exportar.
+   Requiere SweetAlert2 (Swal), #idClaseActual y la tabla #tablaAsistencia (para leer los alumnos).
+   Incluir DESPUÉS de profesor_grupo.js */
+
+const URL_ASISTENCIA = '../../controller/AsistenciaAcciones.php';
+const URL_EXPORTAR_ASISTENCIA = '../../controller/ExportarAsistencia.php';
+
+let rangoDatos = { fechas: [], mapa: {} };
+let rangoCambios = {};          // { 'YYYY-MM-DD|idAlumno': 'Presente' | 'Falta' }
+let rangoCargado = false;
+let rangoInicioCargado = '';
+let rangoFinCargado = '';
+
+document.addEventListener('DOMContentLoaded', () => {
+    const tabla = document.getElementById('tablaRango');
+    if (!tabla) return;
+    // Un solo listener para todas las celdas (aunque se vuelva a dibujar la tabla)
+    tabla.addEventListener('click', e => {
+        const td = e.target.closest('td.celda-asistencia');
+        if (td) alternarCeldaRango(td);
+    });
+});
+
+/* ---------- Utilidades ---------- */
+
+function escaparHtml(texto) {
+    return String(texto).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+}
+
+function formatearFechaLarga(fecha) {
+    return new Date(fecha + 'T00:00:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+// Los alumnos se leen de la tabla de la vista "Por día" (ya viene renderizada por PHP)
+function obtenerAlumnosPantalla() {
+    return Array.from(document.querySelectorAll('#tablaAsistencia tbody tr[data-id-alumno]')).map(tr => {
+        const nombreEl = tr.querySelector('.fw-bold.text-dark');
+        return {
+            id: tr.getAttribute('data-id-alumno'),
+            nombre: nombreEl ? nombreEl.innerText.trim() : 'Alumno ' + tr.getAttribute('data-id-alumno')
+        };
+    });
+}
+
+/* ---------- Cambio de modo ---------- */
+
+function cambiarModoAsistencia(modo) {
+    document.getElementById('vistaDia').classList.toggle('d-none', modo !== 'dia');
+    document.getElementById('vistaRango').classList.toggle('d-none', modo !== 'rango');
+    if (modo === 'rango' && !rangoCargado) cargarRangoAsistencia();
+}
+
+/* ---------- Cargar y dibujar ---------- */
+
+async function cargarRangoAsistencia() {
+    const idClase = document.getElementById('idClaseActual').value;
+    const inicio = document.getElementById('rangoInicio').value;
+    const fin = document.getElementById('rangoFin').value;
+
+    if (!inicio || !fin) {
+        Swal.fire('Atención', 'Selecciona la fecha inicial y la final.', 'warning');
+        return;
+    }
+    if (inicio > fin) {
+        Swal.fire('Atención', 'La fecha inicial no puede ser mayor que la final.', 'warning');
+        return;
+    }
+
+    if (Object.keys(rangoCambios).length > 0) {
+        const r = await Swal.fire({
+            title: 'Cambios sin guardar',
+            text: 'Si cargas otro rango perderás los cambios que no has guardado. ¿Continuar?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Sí, continuar',
+            cancelButtonText: 'Cancelar'
+        });
+        if (!r.isConfirmed) return;
+    }
+
+    Swal.fire({ title: 'Cargando...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+    const fd = new FormData();
+    fd.append('accion', 'consultar_rango');
+    fd.append('id_clase', idClase);
+    fd.append('fecha_inicio', inicio);
+    fd.append('fecha_fin', fin);
+
+    try {
+        const resp = await fetch(URL_ASISTENCIA, { method: 'POST', body: fd });
+        const data = await resp.json();
+
+        if (data.status !== 'success') {
+            Swal.fire('Error', data.message || 'No se pudo cargar la asistencia.', 'error');
+            return;
+        }
+
+        rangoDatos = { fechas: data.data.fechas || [], mapa: Object.assign({}, data.data.mapa) };
+        rangoCambios = {};
+        rangoCargado = true;
+        rangoInicioCargado = inicio;
+        rangoFinCargado = fin;
+
+        renderRangoAsistencia();
+        Swal.close();
+    } catch (err) {
+        console.error(err);
+        Swal.fire('Error', 'Error de red o del servidor.', 'error');
+    }
+}
+
+function renderRangoAsistencia() {
+    const alumnos = obtenerAlumnosPantalla();
+    const { fechas, mapa } = rangoDatos;
+    const thead = document.querySelector('#tablaRango thead');
+    const tbody = document.querySelector('#tablaRango tbody');
+
+    if (fechas.length === 0 || alumnos.length === 0) {
+        thead.innerHTML = '';
+        tbody.innerHTML = '<tr><td class="text-center text-muted py-5">' +
+            (alumnos.length === 0
+                ? 'No hay alumnos en este grupo.'
+                : 'No hay asistencias registradas en este rango. Toma asistencia en la vista "Por día" y vuelve a consultar.') +
+            '</td></tr>';
+        actualizarBotonesRango();
+        return;
+    }
+
+    let head = '<tr><th class="col-alumno text-start ps-3">Alumno</th>';
+    fechas.forEach(f => {
+        const d = new Date(f + 'T00:00:00');
+        const dia = d.getDate();
+        const mes = d.toLocaleDateString('es-MX', { month: 'short' }).replace('.', '');
+        const titulo = d.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        head += `<th class="text-center" title="${escaparHtml(titulo)}">${dia}<div class="text-muted" style="font-size:.65rem;font-weight:normal">${escaparHtml(mes)}</div></th>`;
+    });
+    head += '<th class="text-center">A</th><th class="text-center">%</th></tr>';
+    thead.innerHTML = head;
+
+    let body = '';
+    alumnos.forEach((al, i) => {
+        body += `<tr data-id-alumno="${escaparHtml(al.id)}">` +
+            `<td class="col-alumno text-start ps-3 fw-semibold">${i + 1}. ${escaparHtml(al.nombre)}</td>`;
+        fechas.forEach(f => {
+            const estado = (mapa[al.id] || {})[f] || '';
+            body += `<td class="celda-asistencia" data-fecha="${escaparHtml(f)}" data-id="${escaparHtml(al.id)}" data-estado="${escaparHtml(estado)}"></td>`;
+        });
+        body += '<td class="cell-a fw-bold"></td><td class="cell-pct fw-bold"></td></tr>';
+    });
+    tbody.innerHTML = body;
+
+    tbody.querySelectorAll('td.celda-asistencia').forEach(td => pintarCeldaRango(td, td.dataset.estado));
+    tbody.querySelectorAll('tr').forEach(recalcularFilaRango);
+    actualizarBotonesRango();
+}
+
+function pintarCeldaRango(td, estado) {
+    td.dataset.estado = estado || '';
+    if (estado === 'Presente') {
+        td.innerHTML = '<i class="fa-solid fa-check text-success"></i>';
+    } else if (estado === 'Falta') {
+        td.innerHTML = '<i class="fa-solid fa-xmark text-danger"></i>';
+    } else if (estado === 'Retardo') {
+        td.innerHTML = '<span class="fw-bold text-warning">R</span>';
+    } else {
+        td.innerHTML = '<span class="text-muted">·</span>';
+    }
+}
+
+/* ---------- Edición ---------- */
+
+function alternarCeldaRango(td) {
+    // Vacío o Falta -> Presente; Presente (o Retardo) -> Falta
+    const nuevo = td.dataset.estado === 'Presente' ? 'Falta' : 'Presente';
+    pintarCeldaRango(td, nuevo);
+
+    const { fecha, id } = td.dataset;
+    const original = (rangoDatos.mapa[id] || {})[fecha] || '';
+    const clave = fecha + '|' + id;
+
+    if (nuevo === original) delete rangoCambios[clave];
+    else rangoCambios[clave] = nuevo;
+
+    td.classList.toggle('celda-modificada', clave in rangoCambios);
+    recalcularFilaRango(td.closest('tr'));
+    actualizarBotonesRango();
+}
+
+// A = asistencias (Presente/Retardo). % = A sobre los días con registro de ese alumno
+function recalcularFilaRango(tr) {
+    let asistencias = 0;
+    let registrados = 0;
+    tr.querySelectorAll('td.celda-asistencia').forEach(td => {
+        const e = td.dataset.estado;
+        if (e) {
+            registrados++;
+            if (e === 'Presente' || e === 'Retardo') asistencias++;
+        }
+    });
+    tr.querySelector('.cell-a').textContent = asistencias;
+    tr.querySelector('.cell-pct').textContent = registrados ? Math.round((asistencias / registrados) * 100) : 0;
+}
+
+function actualizarBotonesRango() {
+    const hayFechas = rangoDatos.fechas.length > 0;
+    const nCambios = Object.keys(rangoCambios).length;
+
+    document.getElementById('btnImprimirRango').disabled = !hayFechas;
+    document.getElementById('btnExcelRango').disabled = !hayFechas;
+
+    const btnGuardar = document.getElementById('btnGuardarRango');
+    btnGuardar.disabled = nCambios === 0;
+    btnGuardar.innerHTML = '<i class="fa-solid fa-save me-2"></i> Guardar cambios' + (nCambios ? ` (${nCambios})` : '');
+}
+
+async function guardarRango() {
+    const idClase = document.getElementById('idClaseActual').value;
+    const cambios = Object.entries(rangoCambios).map(([clave, estado]) => {
+        const [fecha, id] = clave.split('|');
+        return { fecha, id, estado };
+    });
+    if (cambios.length === 0) return;
+
+    Swal.fire({ title: 'Guardando...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+    const fd = new FormData();
+    fd.append('accion', 'guardar_rango');
+    fd.append('id_clase', idClase);
+    fd.append('cambios', JSON.stringify(cambios));
+
+    try {
+        const resp = await fetch(URL_ASISTENCIA, { method: 'POST', body: fd });
+        const data = await resp.json();
+
+        if (data.status !== 'success') {
+            Swal.fire('Error', data.message || 'No se pudieron guardar los cambios.', 'error');
+            return;
+        }
+
+        // Lo guardado pasa a ser el nuevo "original"
+        cambios.forEach(c => {
+            if (!rangoDatos.mapa[c.id]) rangoDatos.mapa[c.id] = {};
+            rangoDatos.mapa[c.id][c.fecha] = c.estado;
+        });
+        rangoCambios = {};
+        document.querySelectorAll('#tablaRango .celda-modificada').forEach(td => td.classList.remove('celda-modificada'));
+        actualizarBotonesRango();
+
+        Swal.fire({ icon: 'success', title: '¡Guardado!', timer: 1500, showConfirmButton: false });
+    } catch (err) {
+        console.error(err);
+        Swal.fire('Error', 'Error de red o del servidor.', 'error');
+    }
+}
+
+/* ---------- Excel e impresión ---------- */
+
+function exportarExcelRango() {
+    if (Object.keys(rangoCambios).length > 0) {
+        Swal.fire('Guarda primero', 'El Excel se genera con lo que ya está guardado. Guarda tus cambios y vuelve a exportar.', 'info');
+        return;
+    }
+    const idClase = document.getElementById('idClaseActual').value;
+    window.location.href = `${URL_EXPORTAR_ASISTENCIA}?id_clase=${encodeURIComponent(idClase)}` +
+        `&inicio=${rangoInicioCargado}&fin=${rangoFinCargado}`;
+}
+
+// Imprime lo que se ve en pantalla (incluye cambios sin guardar) en una ventana limpia, con 1 / 0
+function imprimirRango() {
+    const tabla = document.getElementById('tablaRango').cloneNode(true);
+    tabla.removeAttribute('id');
+    tabla.querySelectorAll('td.celda-asistencia').forEach(td => {
+        const e = td.dataset.estado;
+        td.textContent = (e === 'Presente' || e === 'Retardo') ? '1' : (e === 'Falta' ? '0' : '');
+        td.className = 'dia';
+    });
+
+    const orientacion = rangoDatos.fechas.length > 12 ? 'landscape' : 'portrait';
+    const periodo = `${formatearFechaLarga(rangoInicioCargado)} al ${formatearFechaLarga(rangoFinCargado)}`;
+    const hoy = new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+
+    const w = window.open('', '_blank');
+    if (!w) {
+        Swal.fire('Aviso', 'Tu navegador bloqueó la ventana de impresión. Permite las ventanas emergentes e inténtalo de nuevo.', 'info');
+        return;
+    }
+
+    w.document.write(`<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Lista de asistencia</title>
+<style>
+  @page { size: letter ${orientacion}; margin: 10mm; }
+  body { font-family: Arial, sans-serif; font-size: 11px; color: #000; }
+  h2 { text-align: center; margin: 0 0 4px; font-size: 15px; }
+  .sub { text-align: center; margin: 0 0 10px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #000; padding: 3px 4px; text-align: center; }
+  th.col-alumno, td.col-alumno { text-align: left; white-space: nowrap; }
+  th div { font-size: 8px; font-weight: normal; }
+  thead { display: table-header-group; }
+  tr { page-break-inside: avoid; }
+  .pie { margin-top: 8px; font-size: 9px; }
+</style></head>
+<body>
+  <h2>LISTA DE ASISTENCIA</h2>
+  <p class="sub">Periodo: ${escaparHtml(periodo)}</p>
+  ${tabla.outerHTML}
+  <p class="pie">1 = Presente / Retardo &nbsp;|&nbsp; 0 = Falta &nbsp;|&nbsp; Vacío = sin registro &nbsp;|&nbsp; Impreso el ${escaparHtml(hoy)}</p>
+</body></html>`);
+    w.document.close();
+    w.focus();
+    setTimeout(() => w.print(), 300);
+}
+

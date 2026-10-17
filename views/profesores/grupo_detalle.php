@@ -243,104 +243,206 @@ $tema = !empty($info_clase['color']) ? $info_clase['color'] : 'primary';
             <!-- Seccion Asistencia -->
             <div id="sec-asistencia" class="seccion-contenido d-none">
 
-                <div class="card border-0 shadow-sm mb-4">
-                    <div class="card-body p-3">
-                        <div class="row align-items-center g-3">
-                            <div class="col-md-4">
-                                <h5 class="fw-bold mb-0">Registro de Asistencia</h5>
-                                <small class="text-muted" id="fecha-texto">Hoy, <?php echo date('d M Y'); ?></small>
-                            </div>
+                <!-- =====================================================
+     SECCIÓN ASISTENCIA (reemplaza el bloque que pegaste en grupo_detalle.php)
+     Desde la tarjeta "Registro de Asistencia" hasta el cierre de la tabla.
+     ===================================================== -->
 
-                            <div class="col-md-3">
-                                <div class="input-group">
-                                    <span class="input-group-text bg-white border-end-0"><i class="fa-regular fa-calendar text-primary"></i></span>
-                                    <input type="date" id="fechaAsistencia" class="form-control border-start-0" value="<?php echo date('Y-m-d'); ?>" onchange="cargarAsistenciaFecha()">
+                <style>
+                    /* Vista por rango */
+                    #tablaRango .celda-asistencia {
+                        cursor: pointer;
+                        user-select: none;
+                        min-width: 40px;
+                        text-align: center;
+                    }
+
+                    #tablaRango .celda-asistencia:hover {
+                        background-color: rgba(13, 110, 253, .08);
+                    }
+
+                    #tablaRango .celda-modificada {
+                        outline: 2px solid #ffc107;
+                        outline-offset: -2px;
+                    }
+
+                    #tablaRango .col-alumno {
+                        min-width: 230px;
+                        position: sticky;
+                        left: 0;
+                        background: #fff;
+                        z-index: 1;
+                    }
+
+                    #tablaRango thead .col-alumno {
+                        background: #f8f9fa;
+                        z-index: 2;
+                    }
+                </style>
+
+                <!-- Selector de modo -->
+                <div class="d-flex justify-content-end mb-3">
+                    <div class="btn-group" role="group" aria-label="Modo de asistencia">
+                        <input type="radio" class="btn-check" name="modoAsistencia" id="modoDia" autocomplete="off" checked onchange="cambiarModoAsistencia('dia')">
+                        <label class="btn btn-outline-primary" for="modoDia"><i class="fa-regular fa-calendar me-1"></i> Por día</label>
+
+                        <input type="radio" class="btn-check" name="modoAsistencia" id="modoRango" autocomplete="off" onchange="cambiarModoAsistencia('rango')">
+                        <label class="btn btn-outline-primary" for="modoRango"><i class="fa-regular fa-calendar-days me-1"></i> Por rango</label>
+                    </div>
+                </div>
+
+                <!-- ================= VISTA POR DÍA (tu bloque original, sin cambios) ================= -->
+                <div id="vistaDia">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body p-3">
+                            <div class="row align-items-center g-3">
+                                <div class="col-md-4">
+                                    <h5 class="fw-bold mb-0">Registro de Asistencia</h5>
+                                    <small class="text-muted" id="fecha-texto">Hoy, <?php echo date('d M Y'); ?></small>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-white border-end-0"><i class="fa-regular fa-calendar text-primary"></i></span>
+                                        <input type="date" id="fechaAsistencia" class="form-control border-start-0" value="<?php echo date('Y-m-d'); ?>" onchange="cargarAsistenciaFecha()">
+                                    </div>
+                                </div>
+
+                                <div class="col-md-5 text-end">
+                                    <button class="btn btn-success rounded-pill px-3 shadow-sm me-2" onclick="exportarExcel('Reporte de Asistencia')">
+                                        <i class="fa-solid fa-file-excel me-2"></i> Excel
+                                    </button>
+                                    <button class="btn btn-primary rounded-pill px-4 shadow-sm" onclick="guardarAsistencia()">
+                                        <i class="fa-solid fa-save me-2"></i> Guardar
+                                    </button>
                                 </div>
                             </div>
+                        </div>
+                    </div>
 
-                            <div class="col-md-5 text-end">
-                                <button class="btn btn-success rounded-pill px-3 shadow-sm me-2" onclick="exportarExcel('Reporte de Asistencia')">
-                                    <i class="fa-solid fa-file-excel me-2"></i> Excel
-                                </button>
-                                <button class="btn btn-primary rounded-pill px-4 shadow-sm" onclick="guardarAsistencia()">
-                                    <i class="fa-solid fa-save me-2"></i> Guardar
-                                </button>
+                    <div class="row g-3 mb-4">
+                        <div class="col-6">
+                            <div class="p-3 rounded bg-success bg-opacity-10 border border-success d-flex justify-content-between align-items-center">
+                                <div>
+                                    <small class="text-success text-uppercase fw-bold">Presentes</small>
+                                    <h3 class="mb-0 fw-bold text-success" id="count-presentes"><?php echo count($lista_alumnos); ?></h3>
+                                </div>
+                                <i class="fa-solid fa-user-check fa-2x text-success opacity-50"></i>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 rounded bg-danger bg-opacity-10 border border-danger d-flex justify-content-between align-items-center">
+                                <div>
+                                    <small class="text-danger text-uppercase fw-bold">Faltas</small>
+                                    <h3 class="mb-0 fw-bold text-danger" id="count-faltas">0</h3>
+                                </div>
+                                <i class="fa-solid fa-user-xmark fa-2x text-danger opacity-50"></i>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <div class="row g-3 mb-4">
-                    <div class="col-6">
-                        <div class="p-3 rounded bg-success bg-opacity-10 border border-success d-flex justify-content-between align-items-center">
-                            <div>
-                                <small class="text-success text-uppercase fw-bold">Presentes</small>
-                                <h3 class="mb-0 fw-bold text-success" id="count-presentes"><?php echo count($lista_alumnos); ?></h3>
-                            </div>
-                            <i class="fa-solid fa-user-check fa-2x text-success opacity-50"></i>
-                        </div>
-                    </div>
-                    <div class="col-6">
-                        <div class="p-3 rounded bg-danger bg-opacity-10 border border-danger d-flex justify-content-between align-items-center">
-                            <div>
-                                <small class="text-danger text-uppercase fw-bold">Faltas</small>
-                                <h3 class="mb-0 fw-bold text-danger" id="count-faltas">0</h3>
-                            </div>
-                            <i class="fa-solid fa-user-xmark fa-2x text-danger opacity-50"></i>
-                        </div>
-                    </div>
-                </div>
-                <!-- Tabla Asistencia -->
-
-                <div class="card border-0 shadow-sm">
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0" id="tablaAsistencia">
-                            <thead class="bg-light">
-                                <tr>
-                                    <th class="ps-4 py-3">Alumno</th>
-                                    <th class="text-center pe-4" style="width: 200px;">Estado</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php if (!empty($lista_alumnos)): ?>
-                                    <?php foreach ($lista_alumnos as $alumno): ?>
-                                        <tr data-id-alumno="<?php echo $alumno['id_usuario']; ?>">
-                                            <td class="ps-4">
-                                                <div class="d-flex align-items-center">
-                                                    <div class="bg-light rounded-circle border d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
-                                                        <i class="fa-solid fa-user text-secondary"></i>
-                                                    </div>
-                                                    <div class="fw-bold text-dark"><?php echo htmlspecialchars($alumno['nombre'] . ' ' . $alumno['apellido_paterno']); ?></div>
-                                                </div>
-                                            </td>
-                                            <td class="text-center pe-4">
-                                                <div class="form-check form-switch d-flex justify-content-center align-items-center gap-2">
-                                                    <input class="form-check-input switch-asistencia"
-                                                        type="checkbox"
-                                                        id="asist-<?php echo $alumno['id_usuario']; ?>"
-                                                        checked
-                                                        style="width: 3.5rem; height: 1.7rem; cursor: pointer;"
-                                                        onchange="actualizarContadores()">
-
-                                                    <label class="form-check-label fw-bold small text-success ms-2"
-                                                        for="asist-<?php echo $alumno['id_usuario']; ?>"
-                                                        id="label-<?php echo $alumno['id_usuario']; ?>"
-                                                        style="width: 60px; text-align: left;">
-                                                        Presente
-                                                    </label>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                <?php else: ?>
+                    <!-- Tabla Asistencia -->
+                    <div class="card border-0 shadow-sm">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0" id="tablaAsistencia">
+                                <thead class="bg-light">
                                     <tr>
-                                        <td colspan="2" class="text-center py-5">No hay alumnos.</td>
+                                        <th class="ps-4 py-3">Alumno</th>
+                                        <th class="text-center pe-4" style="width: 200px;">Estado</th>
                                     </tr>
-                                <?php endif; ?>
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    <?php if (!empty($lista_alumnos)): ?>
+                                        <?php foreach ($lista_alumnos as $alumno): ?>
+                                            <tr data-id-alumno="<?php echo $alumno['id_usuario']; ?>">
+                                                <td class="ps-4">
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="bg-light rounded-circle border d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                                            <i class="fa-solid fa-user text-secondary"></i>
+                                                        </div>
+                                                        <div class="fw-bold text-dark"><?php echo htmlspecialchars($alumno['nombre'] . ' ' . $alumno['apellido_paterno']); ?></div>
+                                                    </div>
+                                                </td>
+                                                <td class="text-center pe-4">
+                                                    <div class="form-check form-switch d-flex justify-content-center align-items-center gap-2">
+                                                        <input class="form-check-input switch-asistencia"
+                                                            type="checkbox"
+                                                            id="asist-<?php echo $alumno['id_usuario']; ?>"
+                                                            checked
+                                                            style="width: 3.5rem; height: 1.7rem; cursor: pointer;"
+                                                            onchange="actualizarContadores()">
+
+                                                        <label class="form-check-label fw-bold small text-success ms-2"
+                                                            for="asist-<?php echo $alumno['id_usuario']; ?>"
+                                                            id="label-<?php echo $alumno['id_usuario']; ?>"
+                                                            style="width: 60px; text-align: left;">
+                                                            Presente
+                                                        </label>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    <?php else: ?>
+                                        <tr>
+                                            <td colspan="2" class="text-center py-5">No hay alumnos.</td>
+                                        </tr>
+                                    <?php endif; ?>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
+
+                <!-- ================= VISTA POR RANGO ================= -->
+                <div id="vistaRango" class="d-none">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body p-3">
+                            <div class="row align-items-end g-3">
+                                <div class="col-6 col-md-2">
+                                    <label class="form-label small fw-bold mb-1" for="rangoInicio">Desde</label>
+                                    <input type="date" id="rangoInicio" class="form-control" value="<?php echo date('Y-m-01'); ?>">
+                                </div>
+                                <div class="col-6 col-md-2">
+                                    <label class="form-label small fw-bold mb-1" for="rangoFin">Hasta</label>
+                                    <input type="date" id="rangoFin" class="form-control" value="<?php echo date('Y-m-d'); ?>">
+                                </div>
+                                <div class="col-12 col-md-8 text-md-end">
+                                    <button class="btn btn-outline-primary rounded-pill px-3 me-1" onclick="cargarRangoAsistencia()">
+                                        <i class="fa-solid fa-magnifying-glass me-2"></i> Ver
+                                    </button>
+                                    <button id="btnImprimirRango" class="btn btn-outline-secondary rounded-pill px-3 me-1" onclick="imprimirRango()" disabled>
+                                        <i class="fa-solid fa-print me-2"></i> Imprimir
+                                    </button>
+                                    <button id="btnExcelRango" class="btn btn-success rounded-pill px-3 me-1" onclick="exportarExcelRango()" disabled>
+                                        <i class="fa-solid fa-file-excel me-2"></i> Excel
+                                    </button>
+                                    <button id="btnGuardarRango" class="btn btn-primary rounded-pill px-3" onclick="guardarRango()" disabled>
+                                        <i class="fa-solid fa-save me-2"></i> Guardar cambios
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="small text-muted mt-3">
+                                <i class="fa-solid fa-circle-info me-1"></i>
+                                Se muestran los días que tienen asistencia registrada. Haz clic en una celda para cambiarla entre
+                                <i class="fa-solid fa-check text-success"></i> presente y <i class="fa-solid fa-xmark text-danger"></i> falta.
+                                Para registrar un día nuevo usa la vista "Por día".
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-sm align-middle mb-0 text-center" id="tablaRango">
+                                <thead class="bg-light"></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Al final de grupo_detalle.php, justo después de profesor_grupo.js: -->
+                <!-- <script src="../../assets/js/asistencia_rango.js"></script> -->
+
             </div>
             <!-- Seccion Calificaciones -->
             <div id="sec-calificaciones" class="seccion-contenido d-none">
