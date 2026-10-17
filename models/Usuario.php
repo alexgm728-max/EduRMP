@@ -151,7 +151,8 @@ class Usuario
     }
 
     /**
-     * Actualiza la contraseña de un usuario.
+     * Actualiza la contraseña de un usuario (cambio hecho por él mismo).
+     * Al elegir su propia contraseña ya no tiene que cambiarla de nuevo (debe_cambiar_password = 0).
      * param int $id ID del usuario.
      * param string $password_nueva Nueva contraseña en texto plano.
      * return bool True si se actualizó correctamente, False si falló.
@@ -159,12 +160,40 @@ class Usuario
 
     public function actualizarPassword($id, $password_nueva)
     {
-        $query = "UPDATE " . $this->table . " SET password = :pass WHERE id_usuario = :id";
+        $query = "UPDATE " . $this->table . " SET password = :pass, debe_cambiar_password = 0 WHERE id_usuario = :id";
         $stmt = $this->conn->prepare($query);
         $password_hash = password_hash($password_nueva, PASSWORD_DEFAULT);
         $stmt->bindParam(':pass', $password_hash);
         $stmt->bindParam(':id', $id);
         return $stmt->execute();
+    }
+
+    /**
+     * Restablece la contraseña del usuario a su propio identificador (CURP / clave)
+     * y lo obliga a cambiarla en su próximo acceso (debe_cambiar_password = 1).
+     * El identificador se lee de la base de datos, nunca del navegador.
+     * param int $id ID del usuario.
+     * return bool False si el usuario no existe o no se pudo actualizar.
+     */
+    public function restablecerPasswordAIdentificador($id)
+    {
+        $stmt = $this->conn->prepare("SELECT identificador FROM " . $this->table . " WHERE id_usuario = :id LIMIT 1");
+        $stmt->bindParam(':id', $id);
+        $stmt->execute();
+        $identificador = $stmt->fetchColumn();
+
+        if ($identificador === false || $identificador === '') {
+            return false;
+        }
+
+        $password_hash = password_hash($identificador, PASSWORD_DEFAULT);
+
+        $upd = $this->conn->prepare(
+            "UPDATE " . $this->table . " SET password = :pass, debe_cambiar_password = 1 WHERE id_usuario = :id"
+        );
+        $upd->bindParam(':pass', $password_hash);
+        $upd->bindParam(':id', $id);
+        return $upd->execute();
     }
 
     /**

@@ -1,6 +1,25 @@
 /* assets/js/profesor_perfil.js */
 /* 1. JS encargado de la gestión del perfil del profesor
-incluye cambio de foto y actualización de contraseña */
+incluye cambio de foto y actualización de contraseña
+(el cambio de contraseña va a PasswordController, igual que el perfil del alumno;
+la foto sigue en ProfesorPerfilController) */
+
+// 0. Cambio obligatorio: llegó redirigido desde el login (?cambiar_pass=1)
+document.addEventListener('DOMContentLoaded', function () {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('cambiar_pass') === '1') {
+        const tarjeta = document.getElementById('tarjetaSeguridadCuenta');
+        const inputNueva = document.getElementById('passNew');
+
+        if (tarjeta) {
+            tarjeta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            tarjeta.classList.add('tarjeta-cambio-destacada');
+        }
+        if (inputNueva) {
+            inputNueva.focus();
+        }
+    }
+});
 
 // 1. Función para activar el input de archivo oculto
 function cambiarFoto() {
@@ -64,12 +83,16 @@ function previsualizarFoto(input) {
 
 // 3. Guardar cambio de contraseña
 function guardarCambiosPerfil() {
-    const passCurrent = document.getElementById('passCurrent').value;
+    // En el cambio obligatorio no se pide la contraseña actual (el campo ni se muestra)
+    const campoActual = document.getElementById('passCurrent');
+    const passCurrent = campoActual ? campoActual.value : '';
     const passNew = document.getElementById('passNew').value;
     const passConfirm = document.getElementById('passConfirm').value;
+    const btnGuardar = document.getElementById('btnGuardarPass');
+    const textoBtn = btnGuardar ? btnGuardar.innerHTML : '';
 
     // Validaciones básicas
-    if (!passCurrent || !passNew || !passConfirm) {
+    if ((campoActual && !passCurrent) || !passNew || !passConfirm) {
         Swal.fire('Atención', 'Por favor completa todos los campos de contraseña', 'warning');
         return;
     }
@@ -94,33 +117,55 @@ function guardarCambiosPerfil() {
         confirmButtonText: 'Sí, cambiar',
         cancelButtonText: 'Cancelar'
     }).then((result) => {
-        if (result.isConfirmed) {
+        if (!result.isConfirmed) return;
 
-            const formData = new FormData();
-            formData.append('accion', 'cambiar_password');
-            formData.append('passActual', passCurrent);
-            formData.append('passNueva', passNew);
-
-            fetch('../../controller/ProfesorPerfilController.php', {
-                method: 'POST',
-                body: formData
-            })
-                .then(r => r.json())
-                .then(data => {
-                    if (data.status === 'success') {
-                        Swal.fire('¡Listo!', data.message, 'success');
-                        // Limpiar campos
-                        document.getElementById('passCurrent').value = '';
-                        document.getElementById('passNew').value = '';
-                        document.getElementById('passConfirm').value = '';
-                    } else {
-                        Swal.fire('Error', data.message, 'error');
-                    }
-                })
-                .catch(error => {
-                    console.error(error);
-                    Swal.fire('Error', 'No se pudo conectar con el servidor', 'error');
-                });
+        if (btnGuardar) {
+            btnGuardar.disabled = true;
+            btnGuardar.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Guardando...';
         }
+
+        const formData = new FormData();
+        formData.append('accion', 'cambiar_password');
+        if (campoActual) formData.append('pass_actual', passCurrent);
+        formData.append('pass_nueva', passNew);
+        formData.append('pass_confirmar', passConfirm);
+
+        fetch('../../controller/PasswordController.php', {
+            method: 'POST',
+            body: formData
+        })
+            .then(r => r.json())
+            .then(data => {
+                if (btnGuardar) {
+                    btnGuardar.disabled = false;
+                    btnGuardar.innerHTML = textoBtn;
+                }
+
+                if (data.status === 'success') {
+                    // Limpiar campos y quitar el resalte
+                    if (campoActual) campoActual.value = '';
+                    document.getElementById('passNew').value = '';
+                    document.getElementById('passConfirm').value = '';
+                    const tarjeta = document.getElementById('tarjetaSeguridadCuenta');
+                    if (tarjeta) tarjeta.classList.remove('tarjeta-cambio-destacada');
+
+                    Swal.fire('¡Listo!', data.message, 'success').then(() => {
+                        const urlParams = new URLSearchParams(window.location.search);
+                        if (urlParams.get('cambiar_pass') === '1') {
+                            window.location.href = data.redirect || 'dashboard.php';
+                        }
+                    });
+                } else {
+                    Swal.fire('Error', data.message || 'No se pudo cambiar la contraseña.', 'error');
+                }
+            })
+            .catch(error => {
+                console.error(error);
+                if (btnGuardar) {
+                    btnGuardar.disabled = false;
+                    btnGuardar.innerHTML = textoBtn;
+                }
+                Swal.fire('Error', 'No se pudo conectar con el servidor', 'error');
+            });
     });
 }

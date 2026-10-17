@@ -1,17 +1,33 @@
 <?php
 session_start();
+require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../models/Usuario.php';
+
+// Roles que NO están obligados a cambiar su contraseña por defecto.
+// 1 = administrador y 4 = director
+// Profesores (2) y alumnos (3) sí deben cambiarla
+const ROLES_EXENTOS_CAMBIO_PASSWORD = [1, 4];
+
+// Pantalla de cambio obligatorio (relativa a /views/).
+// El alumno usa su perfil (ya trae el resalte de la tarjeta de seguridad);
+// el profesor usa la pantalla común, que no depende de su perfil.
+function pantallaCambioPassword(int $id_rol): string {
+    $propias = [3 => 'alumnos/perfil.php'];
+    return $propias[$id_rol] ?? 'profesores/perfil.php';
+}
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Recibimos 'identificador' (que puede ser CURP o Clave)
-    $identificador = $_POST['identificador'];
-    $password = $_POST['password'];
+    $identificador = $_POST['identificador'] ?? '';
+    $password = $_POST['password'] ?? '';
 
     $usuarioModel = new Usuario();
     // Llamamos al método login con el nuevo parámetro
     $usuario = $usuarioModel->login($identificador);
 
     if ($usuario && password_verify($password, $usuario['password'])) {
+        session_regenerate_id(true); // evita fijación de sesión
+
         $_SESSION['id_usuario'] = $usuario['id_usuario'];
         $_SESSION['nombre'] = $usuario['nombre'];
         $_SESSION['apellido'] = $usuario['apellido_paterno'];
@@ -21,6 +37,29 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $_SESSION['foto']       = $usuario['foto'];
 
         $_SESSION['permiso_admin'] = $usuario['permiso_admin'] ?? 0;
+
+        // ¿Todavía tiene la contraseña por defecto (o se la restableció el administrador)?
+        // Se consulta directo para no depender de qué columnas devuelve Usuario::login().
+        $debe_cambiar = false;
+        try {
+            $conn = (new Database())->getConnection();
+            $stmt = $conn->prepare("SELECT debe_cambiar_password FROM usuarios WHERE id_usuario = :id");
+            $stmt->execute([':id' => $usuario['id_usuario']]);
+            $debe_cambiar = ((int)$stmt->fetchColumn() === 1)
+                && !in_array((int)$usuario['id_rol'], ROLES_EXENTOS_CAMBIO_PASSWORD, true);
+        } catch (Throwable $e) {
+            // Si aún no se corrió la migración, no se bloquea el acceso a nadie
+            error_log('AuthController (debe_cambiar_password): ' . $e->getMessage());
+        }
+
+        $_SESSION['debe_cambiar_password'] = $debe_cambiar;
+
+        if ($debe_cambiar) {
+            $pantalla = pantallaCambioPassword((int)$usuario['id_rol']);
+            $_SESSION['url_cambio_password'] = $pantalla; // lo usa el bloqueo de header.php
+            header("Location: ../views/" . $pantalla . "?cambiar_pass=1");
+            exit();
+        }
 
         // Redirección según rol (Igual que antes)
         switch ($usuario['id_rol']) {

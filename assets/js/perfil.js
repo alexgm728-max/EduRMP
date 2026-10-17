@@ -173,8 +173,9 @@ function guardarPassword(e) {
             const formData = new FormData();
             formData.append('accion', 'cambiar_password');
             formData.append('pass_nueva', passNueva);
+            formData.append('pass_confirmar', passConfirmar);
 
-            fetch('../../controller/AlumnoPerfilController.php', {
+            fetch('../../controller/PasswordController.php', {
                 method: 'POST',
                 body: formData
             })
@@ -199,7 +200,7 @@ function guardarPassword(e) {
                     }).then(() => {
                         const urlParams = new URLSearchParams(window.location.search);
                         if (urlParams.get('cambiar_pass') === '1') {
-                            window.location.href = 'dashboard.php';
+                            window.location.href = data.redirect || 'dashboard.php';
                         }
                     });
                 } else {

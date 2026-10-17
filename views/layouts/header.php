@@ -1,3 +1,19 @@
+<?php
+// Bloqueo: mientras el usuario deba cambiar su contraseña, solo puede ver la pantalla de cambio.
+// (La pantalla y el destino los define AuthController en $_SESSION['url_cambio_password'].)
+if (session_status() === PHP_SESSION_NONE) session_start();
+if (!empty($_SESSION['debe_cambiar_password']) && !empty($_SESSION['url_cambio_password'])) {
+    if (basename($_SERVER['SCRIPT_NAME']) !== basename($_SESSION['url_cambio_password'])) {
+        $destino_cambio = '../' . $_SESSION['url_cambio_password'] . '?cambiar_pass=1';
+        if (!headers_sent()) {
+            header('Location: ' . $destino_cambio);
+        } else {
+            echo '<script>window.location.replace(' . json_encode($destino_cambio) . ');</script>';
+        }
+        exit();
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="es" data-bs-theme="light">
 <head>

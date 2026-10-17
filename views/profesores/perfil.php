@@ -6,7 +6,28 @@ require_once '../../controller/ProfesorPerfilController.php';
 include '../layouts/header.php';
 include '../layouts/sidebar.php';
 include '../layouts/navbar.php';
+
+// ¿Llegó aquí obligado a cambiar su contraseña por defecto?
+$debe_cambiar = !empty($_SESSION['debe_cambiar_password']);
 ?>
+
+<style>
+    /* Resalte de la tarjeta cuando viene redirigido a cambiar contraseña */
+    .tarjeta-cambio-destacada {
+        animation: resalteBorde 1.5s infinite alternate ease-in-out;
+    }
+
+    @keyframes resalteBorde {
+        from {
+            border-color: #0d6efd !important;
+            box-shadow: 0 0 15px rgba(13, 110, 253, 0.25);
+        }
+        to {
+            border-color: #ffc107 !important;
+            box-shadow: 0 0 25px rgba(255, 193, 7, 0.4);
+        }
+    }
+</style>
 
 <div class="container-fluid fade-in-anim">
     
@@ -92,30 +113,38 @@ include '../layouts/navbar.php';
                 </div>
             </div>
 
-            <div class="card border-0 shadow-sm">
+            <div class="card border shadow-sm" id="tarjetaSeguridadCuenta">
                 <div class="card-header bg-white border-bottom py-3">
                     <h5 class="mb-0 fw-bold"><i class="fa-solid fa-user-gear text-secondary me-2"></i> Configuración de Cuenta</h5>
                 </div>
                 <div class="card-body p-4">
                     <form>
+                        <?php if ($debe_cambiar): ?>
+                            <div class="alert alert-warning py-2 px-3 small rounded-3 mb-4 d-flex align-items-center" role="alert">
+                                <i class="fa-solid fa-shield-halved fa-lg me-2"></i>
+                                <div>Por seguridad, crea tu contraseña personal antes de continuar. No puede ser tu clave de trabajo.</div>
+                            </div>
+                        <?php endif; ?>
                         <h6 class="fw-bold text-danger mb-3"><i class="fa-solid fa-lock me-2"></i> Cambiar Contraseña</h6>
                         <div class="row g-3">
-                            <div class="col-md-4">
-                                <label class="form-label small text-muted">Contraseña Actual</label>
-                                <input type="password" id="passCurrent" class="form-control" placeholder="••••••••">
-                            </div>
-                            <div class="col-md-4">
+                            <?php if (!$debe_cambiar): ?>
+                                <div class="col-md-4">
+                                    <label class="form-label small text-muted">Contraseña Actual</label>
+                                    <input type="password" id="passCurrent" class="form-control" placeholder="••••••••" autocomplete="current-password">
+                                </div>
+                            <?php endif; ?>
+                            <div class="<?php echo $debe_cambiar ? 'col-md-6' : 'col-md-4'; ?>">
                                 <label class="form-label small text-muted">Nueva Contraseña</label>
-                                <input type="password" id="passNew" class="form-control" placeholder="Nueva Contraseña">
+                                <input type="password" id="passNew" class="form-control" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
                             </div>
-                            <div class="col-md-4">
+                            <div class="<?php echo $debe_cambiar ? 'col-md-6' : 'col-md-4'; ?>">
                                 <label class="form-label small text-muted">Confirmar Nueva</label>
-                                <input type="password" id="passConfirm" class="form-control" placeholder="Confirmar Nueva">
+                                <input type="password" id="passConfirm" class="form-control" placeholder="Confirmar Nueva" autocomplete="new-password">
                             </div>
                         </div>
 
                         <div class="text-end mt-4">
-                            <button type="button" class="btn btn-primary px-5 rounded-pill shadow-sm" onclick="guardarCambiosPerfil()">
+                            <button type="button" id="btnGuardarPass" class="btn btn-primary px-5 rounded-pill shadow-sm" onclick="guardarCambiosPerfil()">
                                 <i class="fa-solid fa-save me-2"></i> Guardar Cambios
                             </button>
                         </div>

@@ -83,6 +83,28 @@ try {
         }
     }
     
+    // --- ACCIÓN: RESTABLECER CONTRASEÑA AL IDENTIFICADOR (CURP / CLAVE) ---
+    // Solo se recibe el id del usuario. El 'curp' que manda el navegador se IGNORA a propósito:
+    // el identificador se lee de la base de datos para que nadie pueda fijar otra contraseña.
+    if ($accion == 'restablecer_password_curp') {
+        $id_reset = $_POST['id_usuario'] ?? '';
+
+        if ($id_reset === '' || !ctype_digit((string)$id_reset)) {
+            responder('error', 'No se indicó el usuario.');
+        }
+
+        try {
+            if ($model->restablecerPasswordAIdentificador((int)$id_reset)) {
+                error_log('Restablecimiento de contraseña: admin ' . $_SESSION['id_usuario'] . ' -> usuario ' . (int)$id_reset);
+                responder('success', 'Contraseña restablecida. El usuario deberá cambiarla al iniciar sesión.');
+            }
+            responder('error', 'No se encontró al usuario.');
+        } catch (Throwable $e) {
+            error_log('restablecer_password_curp: ' . $e->getMessage());
+            responder('error', 'No se pudo restablecer la contraseña.');
+        }
+    }
+
     // --- ACCIÓN 3: LISTAR ALUMNOS POR GRUPO ---
     if ($accion == 'listar_por_grupo') {
         $id_grupo = $_POST['id_grupo'] ?? null;

@@ -12,17 +12,20 @@ require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../models/Asistencia.php';
 require_once __DIR__ . '/../models/ProfesorModel.php';
 
-function responder(array $respuesta): void {
+function responder(array $respuesta): void
+{
     echo json_encode($respuesta);
     exit();
 }
 
-function fechaValida($fecha): bool {
+function fechaValida($fecha): bool
+{
     $d = DateTime::createFromFormat('Y-m-d', (string)$fecha);
     return $d && $d->format('Y-m-d') === $fecha;
 }
 
-function estadoValido($estado): bool {
+function estadoValido($estado): bool
+{
     return in_array($estado, ['Presente', 'Falta'], true);
 }
 
@@ -103,10 +106,12 @@ switch ($accion) {
             responder(['status' => 'error', 'message' => 'No hay cambios válidos para guardar']);
         }
         foreach ($cambios as $c) {
-            if (!isset($c['fecha'], $c['id'], $c['estado'])
+            if (
+                !isset($c['fecha'], $c['id'], $c['estado'])
                 || !fechaValida($c['fecha'])
                 || !ctype_digit((string)$c['id'])
-                || !estadoValido($c['estado'])) {
+                || !estadoValido($c['estado'])
+            ) {
                 responder(['status' => 'error', 'message' => 'Alguno de los cambios es inválido']);
             }
         }
