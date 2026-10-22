@@ -14,35 +14,6 @@ if (empty($nombre_completo)) {
 $inicial = mb_substr($nombre_completo, 0, 1, "UTF-8");
 ?>
 
-<style>
-    /* Efecto de resalte cuando viene redirigido a cambiar contraseña */
-    .tarjeta-cambio-destacada {
-        animation: resalteBorde 1.5s infinite alternate ease-in-out;
-    }
-
-    @keyframes resalteBorde {
-        from {
-            border-color: #0d6efd !important;
-            box-shadow: 0 0 15px rgba(13, 110, 253, 0.25);
-        }
-        to {
-            border-color: #ffc107 !important;
-            box-shadow: 0 0 25px rgba(255, 193, 7, 0.4);
-        }
-    }
-
-    /* Adaptación de textos para Modo Oscuro y Claro */
-    .texto-adaptable-primario { color: #1e293b; }
-    .texto-adaptable-secundario { color: #64748b; }
-    .tarjeta-perfil-bg { background-color: #ffffff; }
-
-    [data-bs-theme="dark"] .texto-adaptable-primario { color: #f8fafc !important; }
-    [data-bs-theme="dark"] .texto-adaptable-secundario { color: #94a3b8 !important; }
-    [data-bs-theme="dark"] .tarjeta-perfil-bg { 
-        background-color: var(--card-bg-dark, #1a1a1a) !important; 
-        border-color: #333333 !important;
-    }
-</style>
 
 <div class="container-fluid p-3 p-md-4 fade-in-anim">
 
@@ -178,7 +149,7 @@ $inicial = mb_substr($nombre_completo, 0, 1, "UTF-8");
                         </div>
 
                         <!-- Nueva Contraseña y Confirmación -->
-                        <div class="row g-3 mb-4">
+                        <div class="row g-3 mb-3">
                             <div class="col-12 col-md-6">
                                 <label class="form-label texto-adaptable-secundario small fw-bold text-uppercase">
                                     Nueva Contraseña *
@@ -186,7 +157,7 @@ $inicial = mb_substr($nombre_completo, 0, 1, "UTF-8");
                                 <div class="input-group">
                                     <span class="input-group-text border-end-0"><i class="fa-solid fa-lock text-muted"></i></span>
                                     <input type="password" class="form-control border-start-0 border-end-0 shadow-none ps-0" 
-                                           id="passNueva" name="pass_nueva" placeholder="Mínimo 6 caracteres" required minlength="6" autocomplete="new-password">
+                                           id="passNueva" name="pass_nueva" placeholder="Escribe tu nueva contraseña" required autocomplete="new-password">
                                     <button class="btn btn-outline-secondary border-start-0" type="button" onclick="alternarVerPass('passNueva', this)">
                                         <i class="fa-regular fa-eye"></i>
                                     </button>
@@ -200,10 +171,35 @@ $inicial = mb_substr($nombre_completo, 0, 1, "UTF-8");
                                 <div class="input-group">
                                     <span class="input-group-text border-end-0"><i class="fa-solid fa-check-double text-muted"></i></span>
                                     <input type="password" class="form-control border-start-0 border-end-0 shadow-none ps-0" 
-                                           id="passConfirmar" name="pass_confirmar" placeholder="Repite la contraseña" required minlength="6" autocomplete="new-password">
+                                           id="passConfirmar" name="pass_confirmar" placeholder="Repite la contraseña" required autocomplete="new-password">
                                     <button class="btn btn-outline-secondary border-start-0" type="button" onclick="alternarVerPass('passConfirmar', this)">
                                         <i class="fa-regular fa-eye"></i>
                                     </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CHECKLIST DINÁMICO DE REQUISITOS (SINCRONIZADO CON CONTROLADOR) -->
+                        <div class="caja-requisitos p-3 mb-4 bg-light border border-secondary-subtle">
+                            <small class="fw-bold texto-adaptable-secundario text-uppercase d-block mb-2">
+                                <i class="fa-solid fa-list-check text-primary me-1"></i> Requisitos de la contraseña:
+                            </small>
+                            <div class="row g-2">
+                                <div class="col-12 col-md-6 item-requisito text-secondary" id="req-longitud">
+                                    <i class="fa-regular fa-circle text-muted me-2"></i>
+                                    <span class="texto-requisito">Mínimo 6 caracteres (máx. 72)</span>
+                                </div>
+                                <div class="col-12 col-md-6 item-requisito text-secondary" id="req-espacios">
+                                    <i class="fa-regular fa-circle text-muted me-2"></i>
+                                    <span class="texto-requisito">Sin espacios al inicio o al final</span>
+                                </div>
+                                <div class="col-12 col-md-6 item-requisito text-secondary" id="req-segura">
+                                    <i class="fa-regular fa-circle text-muted me-2"></i>
+                                    <span class="texto-requisito">No usar claves obvias (ej. 123456, escuela)</span>
+                                </div>
+                                <div class="col-12 col-md-6 item-requisito text-secondary" id="req-coinciden">
+                                    <i class="fa-regular fa-circle text-muted me-2"></i>
+                                    <span class="texto-requisito">Las contraseñas deben coincidir</span>
                                 </div>
                             </div>
                         </div>

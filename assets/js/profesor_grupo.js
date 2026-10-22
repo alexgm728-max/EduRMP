@@ -928,3 +928,435 @@ function imprimirRango() {
     setTimeout(() => w.print(), 300);
 }
 
+// Si en tu JS tienes una lista fija de secciones, asegúrate de que incluya 'trimestres':
+function mostrarSeccion(seccion) {
+    // 1. Ocultar todas las secciones
+    const secciones = document.querySelectorAll('.seccion-contenido');
+    secciones.forEach(sec => sec.classList.add('d-none'));
+
+    // 2. Quitar clase active a todos los botones del menú
+    const botones = document.querySelectorAll('.list-group-item-action');
+    botones.forEach(btn => {
+        btn.classList.remove('active');
+        btn.classList.remove('border-start', 'border-5');
+    });
+
+    // 3. Mostrar la sección seleccionada y activar su botón
+    const seccionActiva = document.getElementById(`sec-${seccion}`);
+    const botonActivo = document.getElementById(`btn-${seccion}`);
+
+    if (seccionActiva) seccionActiva.classList.remove('d-none');
+    if (botonActivo) {
+        botonActivo.classList.add('active');
+        botonActivo.classList.add('border-start', 'border-5');
+    }
+}
+
+// =========================================================================
+// MÉTODOS DE LA NUEVA SECCIÓN TRIMESTRES DENTRO DEL GRUPO
+// =========================================================================
+
+// Recalcular promedio dinámico de la fila
+function calcularPromedioFilaInterna(idAlumno) {
+    const t1 = parseFloat(document.getElementById(`t1-${idAlumno}`)?.value) || 0;
+    const t2 = parseFloat(document.getElementById(`t2-${idAlumno}`)?.value) || 0;
+    const t3 = parseFloat(document.getElementById(`t3-${idAlumno}`)?.value) || 0;
+
+    let contador = 0;
+    let suma = 0;
+    [document.getElementById(`t1-${idAlumno}`), document.getElementById(`t2-${idAlumno}`), document.getElementById(`t3-${idAlumno}`)].forEach(input => {
+        if (input && input.value !== '' && !isNaN(input.value)) {
+            let val = parseFloat(input.value);
+            if (val > 10) { val = 10; input.value = 10; }
+            if (val < 0) { val = 0; input.value = 0; }
+            suma += val;
+            contador++;
+        }
+    });
+
+    const promedio = contador > 0 ? (suma / contador).toFixed(1) : '-';
+    const esAprobado = promedio !== '-' && parseFloat(promedio) >= 6.0;
+    const color = (parseFloat(promedio) >= 9.0) ? 'success' : (esAprobado ? 'primary' : 'danger');
+
+    const txtProm = document.getElementById(`prom-${idAlumno}`);
+    const badge = document.getElementById(`badge-${idAlumno}`);
+
+    if (txtProm) {
+        txtProm.innerText = promedio;
+        txtProm.className = `fw-bold fs-6 prom-val-txt text-${color}`;
+    }
+
+    if (badge) {
+        badge.className = `badge bg-${color} bg-opacity-10 text-${color} border border-${color} rounded-pill px-3 py-1`;
+        badge.innerText = esAprobado ? 'Aprobado' : 'En Riesgo';
+    }
+}
+
+// Buscador de alumnos en la tabla
+function filtrarAlumnosTrimestres(query) {
+    const filtro = query.toLowerCase().trim();
+    document.querySelectorAll('.fila-trimestre-alumno').forEach(fila => {
+        const nombre = fila.querySelector('.alumno-nombre-txt')?.innerText.toLowerCase() || '';
+        const matricula = fila.querySelector('.font-monospace')?.innerText.toLowerCase() || '';
+        if (nombre.includes(filtro) || matricula.includes(filtro)) {
+            fila.style.display = '';
+        } else {
+            fila.style.display = 'none';
+        }
+    });
+}
+
+// Guardar fila individual
+function guardarFilaTrimestre(idAlumno) {
+    const idClase = document.getElementById('idClaseActual').value;
+    const t1 = document.getElementById(`t1-${idAlumno}`)?.value || '';
+    const t2 = document.getElementById(`t2-${idAlumno}`)?.value || '';
+    const t3 = document.getElementById(`t3-${idAlumno}`)?.value || '';
+
+    const payload = new FormData();
+    payload.append('accion', 'guardar_calificacion_trimestral_individual');
+    payload.append('id_clase', idClase);
+    payload.append('id_alumno', idAlumno);
+    payload.append('trimestre_1', t1);
+    payload.append('trimestre_2', t2);
+    payload.append('trimestre_3', t3);
+
+    fetch('../../controller/ProfesorCalificacionesTrimestralesController.php', {
+        method: 'POST',
+        body: payload
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.status === 'success') {
+            Swal.fire({
+                icon: 'success',
+                title: '¡Guardado!',
+                text: 'Calificación actualizada con éxito.',
+                toast: true,
+                position: 'top-end',
+                timer: 1800,
+                showConfirmButton: false
+            });
+        } else {
+            Swal.fire('Error', data.message || 'No se pudo guardar.', 'error');
+        }
+    })
+    .catch(() => Swal.fire('Error', 'Fallo de conexión.', 'error'));
+}
+
+// Guardar todo el grupo
+function guardarTodoTrimestres() {
+    const idClase = document.getElementById('idClaseActual').value;
+    const filas = document.querySelectorAll('.fila-trimestre-alumno');
+    let paquete = [];
+
+    filas.forEach(f => {
+        const id = f.getAttribute('data-id');
+        paquete.push({
+            id_alumno: id,
+            trimestre_1: document.getElementById(`t1-${id}`)?.value || '',
+            trimestre_2: document.getElementById(`t2-${id}`)?.value || '',
+            trimestre_3: document.getElementById(`t3-${id}`)?.value || ''
+        });
+    });
+
+    const payload = new FormData();
+    payload.append('accion', 'guardar_calificaciones_masivas');
+    payload.append('id_clase', idClase);
+    payload.append('calificaciones', JSON.stringify(paquete));
+
+    fetch('../../controller/ProfesorCalificacionesTrimestralesController.php', {
+        method: 'POST',
+        body: payload
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.status === 'success') {
+            Swal.fire('¡Éxito!', 'Todas las calificaciones trimestrales fueron guardadas.', 'success');
+        } else {
+            Swal.fire('Error', data.message || 'Error al guardar.', 'error');
+        }
+    })
+    .catch(() => Swal.fire('Error', 'Error de conexión con el servidor.', 'error'));
+}
+
+// Exportar a Excel
+function exportarExcelTrimestres() {
+    let csvContent = '\uFEFFMatrícula,Alumno,1er Trimestre,2do Trimestre,3er Trimestre,Promedio,Estatus\r\n';
+    document.querySelectorAll('.fila-trimestre-alumno').forEach(f => {
+        const id = f.getAttribute('data-id');
+        const nombre = f.querySelector('.alumno-nombre-txt')?.innerText.replace(/"/g, '""') || '';
+        const matricula = f.querySelector('.font-monospace')?.innerText.trim() || '';
+        const t1 = document.getElementById(`t1-${id}`)?.value || '';
+        const t2 = document.getElementById(`t2-${id}`)?.value || '';
+        const t3 = document.getElementById(`t3-${id}`)?.value || '';
+        const prom = document.getElementById(`prom-${id}`)?.innerText || '';
+        const estatus = (parseFloat(prom) >= 6.0) ? 'Aprobado' : 'En Riesgo';
+
+        csvContent += `"${matricula}","${nombre}","${t1}","${t2}","${t3}","${prom}","${estatus}"\r\n`;
+    });
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Boleta_Trimestral_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+// Reporte Visual
+function generarReporteVisualTrimestres() {
+    const tablaOriginal = document.getElementById('tablaTrimestresInterna');
+    if (!tablaOriginal) { 
+        Swal.fire('Error', 'No hay datos para generar el reporte', 'error'); 
+        return; 
+    }
+
+    if (window.chartTrimestral1) window.chartTrimestral1.destroy();
+    if (window.chartTrimestral2) window.chartTrimestral2.destroy();
+
+    const filas = tablaOriginal.querySelectorAll('tbody tr');
+    let nombres = [];
+    let promedios = [];
+    let aprobados = 0;
+    let reprobados = 0;
+    let sumaPromedios = 0;
+    let mejorAlumno = { nombre: 'N/A', calif: 0 };
+
+    const theadOriginal = tablaOriginal.querySelector('thead tr');
+    const tbodyPreview = document.getElementById('tbody-trimestral-clone');
+    const theadPreview = document.getElementById('thead-trimestral-clone');
+
+    // Clonar encabezados excluyendo la última columna de acción
+    theadPreview.innerHTML = theadOriginal.innerHTML;
+    if (theadPreview.lastElementChild) {
+        theadPreview.removeChild(theadPreview.lastElementChild);
+    }
+    tbodyPreview.innerHTML = '';
+
+    filas.forEach(fila => {
+        // Ignorar fila de aviso si no hay alumnos
+        if (fila.children.length <= 1) return;
+
+        const nuevaFila = document.createElement('tr');
+        const celdas = fila.querySelectorAll('td');
+        let nombreAlumno = '';
+        let promedioValor = 0;
+
+        celdas.forEach((celda, index) => {
+            // Omitir la última columna (botón guardar)
+            if (index === celdas.length - 1) return;
+
+            const nuevaCelda = document.createElement('td');
+            const input = celda.querySelector('input');
+
+            if (input) {
+                nuevaCelda.innerText = input.value !== '' ? input.value : '-';
+            } else {
+                nuevaCelda.innerText = celda.innerText.trim();
+
+                // Extraer nombre en la primera celda
+                if (index === 0) {
+                    const txtNombre = celda.querySelector('.alumno-nombre-txt') || celda;
+                    nombreAlumno = txtNombre.innerText.trim().split(' ')[0];
+                }
+
+                // Extraer promedio de la celda correspondiente
+                const promElem = celda.querySelector('.prom-val-txt');
+                if (promElem) {
+                    promedioValor = parseFloat(promElem.innerText.trim());
+                    if (promedioValor < 6) nuevaCelda.classList.add('text-danger', 'fw-bold');
+                }
+            }
+            nuevaFila.appendChild(nuevaCelda);
+        });
+
+        tbodyPreview.appendChild(nuevaFila);
+
+        if (!isNaN(promedioValor) && promedioValor > 0) {
+            nombres.push(nombreAlumno);
+            promedios.push(promedioValor);
+            sumaPromedios += promedioValor;
+
+            if (promedioValor >= 6) aprobados++; else reprobados++;
+
+            if (promedioValor > mejorAlumno.calif) {
+                const nombreCompleto = fila.querySelector('.alumno-nombre-txt')?.innerText.trim() || nombreAlumno;
+                mejorAlumno = { nombre: nombreCompleto, calif: promedioValor };
+            }
+        }
+    });
+
+    // Calcular y actualizar valores de las 3 tarjetas superiores
+    const totalConNota = nombres.length;
+    const promGrupal = totalConNota > 0 ? (sumaPromedios / totalConNota).toFixed(1) : '0.0';
+    const pctAprob = totalConNota > 0 ? Math.round((aprobados / totalConNota) * 100) : 0;
+
+    document.getElementById('repPromedioGrupal').innerText = promGrupal;
+    document.getElementById('repPorcentajeAprobados').innerText = `${pctAprob}%`;
+    document.getElementById('repAlumnosAprobadosTxt').innerText = `${aprobados} de ${totalConNota} alumnos`;
+    document.getElementById('repMejorAlumno').innerText = mejorAlumno.nombre;
+    document.getElementById('repMejorNota').innerText = `Promedio: ${mejorAlumno.calif.toFixed(1)}`;
+
+    // Construcción de Gráficas Chart.js
+    const ctx1 = document.getElementById('chartPromediosTrimestral').getContext('2d');
+    window.chartTrimestral1 = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+            labels: nombres,
+            datasets: [{
+                label: 'Promedio',
+                data: promedios,
+                backgroundColor: '#0d6efd',
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, max: 10 } }
+        }
+    });
+
+    const ctx2 = document.getElementById('chartAprobacionTrimestral').getContext('2d');
+    window.chartTrimestral2 = new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+            labels: ['Aprobados', 'Reprobados'],
+            datasets: [{
+                data: [aprobados, reprobados],
+                backgroundColor: ['#198754', '#dc3545']
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+
+    const modalReporte = new bootstrap.Modal(document.getElementById('modalReporteTrimestral'));
+    modalReporte.show();
+}
+
+function descargarPDFTrimestralModal() {
+    const elemento = document.getElementById('area-impresion-trimestral');
+
+    const opt = {
+        margin: 0.3,
+        filename: 'Reporte_Trimestral_Completo.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'in', format: 'letter', orientation: 'landscape' }
+    };
+
+    const btn = document.querySelector('#modalReporteTrimestral .btn-primary');
+    const textoOriginal = btn.innerHTML;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generando...';
+    btn.disabled = true;
+
+    html2pdf().set(opt).from(elemento).save().then(() => {
+        btn.innerHTML = textoOriginal;
+        btn.disabled = false;
+
+        Swal.fire({
+            icon: 'success',
+            title: 'PDF Descargado',
+            timer: 1500,
+            showConfirmButton: false
+        });
+    }).catch(err => {
+        console.error(err);
+        btn.innerHTML = textoOriginal;
+        btn.disabled = false;
+        Swal.fire('Error', 'No se pudo generar el PDF', 'error');
+    });
+}
+
+// Alternar entre modo "Todo el grupo" y "Alumnos específicos"
+function toggleAlcanceAviso(esEspecifico) {
+    const panel = document.getElementById('panelListaAlumnos');
+    const txt = document.getElementById('txtAlcanceAviso');
+
+    if (esEspecifico) {
+        panel.classList.remove('d-none');
+        txt.innerText = 'Selecciona quiénes recibirán el aviso:';
+        txt.classList.add('text-primary');
+    } else {
+        panel.classList.add('d-none');
+        txt.innerText = 'Se enviará a todos los alumnos';
+        txt.classList.remove('text-primary');
+        marcarTodosAlumnosAviso(false);
+    }
+}
+
+// Filtro en vivo por nombre o CURP
+function filtrarListaAlumnosAviso(filtro) {
+    const query = filtro.toLowerCase().trim();
+    const items = document.querySelectorAll('.item-check-alumno');
+
+    items.forEach(item => {
+        const nombre = item.querySelector('.nombre-alumno-label')?.innerText.toLowerCase() || '';
+        const matricula = item.querySelector('.badge-curp-alumno')?.innerText.toLowerCase() || '';
+
+        if (nombre.includes(query) || matricula.includes(query)) {
+            item.style.setProperty('display', 'flex', 'important');
+        } else {
+            item.style.setProperty('display', 'none', 'important');
+        }
+    });
+}
+
+// Marcar / Desmarcar todos los visibles
+function marcarTodosAlumnosAviso(marcar) {
+    document.querySelectorAll('.check-alumno-aviso').forEach(chk => {
+        const contenedor = chk.closest('.item-check-alumno');
+        if (contenedor && contenedor.style.display !== 'none') {
+            chk.checked = marcar;
+        }
+    });
+}
+// Alternar entre modo "Todo el grupo" y "Alumnos específicos"
+function toggleAlcanceAviso(esEspecifico) {
+    const panel = document.getElementById('panelListaAlumnos');
+    const txt = document.getElementById('txtAlcanceAviso');
+
+    if (esEspecifico) {
+        panel.classList.remove('d-none');
+        txt.innerText = 'Selecciona quiénes recibirán el aviso:';
+        txt.classList.add('text-primary');
+    } else {
+        panel.classList.add('d-none');
+        txt.innerText = 'Se enviará a todos los alumnos';
+        txt.classList.remove('text-primary');
+        marcarTodosAlumnosAviso(false);
+    }
+}
+
+// Filtro en vivo por nombre o CURP
+function filtrarListaAlumnosAviso(filtro) {
+    const query = filtro.toLowerCase().trim();
+    const items = document.querySelectorAll('.item-check-alumno');
+
+    items.forEach(item => {
+        const nombre = item.querySelector('.nombre-alumno-label')?.innerText.toLowerCase() || '';
+        const matricula = item.querySelector('.badge-curp-alumno')?.innerText.toLowerCase() || '';
+
+        if (nombre.includes(query) || matricula.includes(query)) {
+            item.style.setProperty('display', 'flex', 'important');
+        } else {
+            item.style.setProperty('display', 'none', 'important');
+        }
+    });
+}
+
+// Marcar / Desmarcar todos los visibles
+function marcarTodosAlumnosAviso(marcar) {
+    document.querySelectorAll('.check-alumno-aviso').forEach(chk => {
+        const contenedor = chk.closest('.item-check-alumno');
+        if (contenedor && contenedor.style.display !== 'none') {
+            chk.checked = marcar;
+        }
+    });
+}

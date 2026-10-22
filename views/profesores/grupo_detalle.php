@@ -48,7 +48,9 @@ $tema = !empty($info_clase['color']) ? $info_clase['color'] : 'primary';
             </div>
         </div>
     </div>
-
+    <!---------------------------------------------------------------
+    ----------------------   MENU    --------------------------------
+    ----------------------------------------------------------------->
     <div class="row g-4">
         <div class="col-lg-3">
             <div class="list-group shadow-sm sticky-top" style="top: 90px; z-index: 1;">
@@ -68,6 +70,10 @@ $tema = !empty($info_clase['color']) ? $info_clase['color'] : 'primary';
                 <button onclick="mostrarSeccion('calificaciones')" id="btn-calificaciones" class="list-group-item list-group-item-action py-3">
                     <i class="fa-solid fa-chart-line me-2 fa-fw"></i> Calificaciones
                 </button>
+                <button onclick="mostrarSeccion('trimestres')" id="btn-trimestres" class="list-group-item list-group-item-action py-3">
+                    <i class="fa-solid fa-file-signature me-2 fa-fw"></i> Boleta Trimestral
+                </button>
+
                 <button onclick="mostrarSeccion('anuncios')" id="btn-anuncios" class="list-group-item list-group-item-action py-3">
                     <i class="fa-solid fa-bullhorn me-2 fa-fw"></i> Anuncios
                 </button>
@@ -81,7 +87,9 @@ $tema = !empty($info_clase['color']) ? $info_clase['color'] : 'primary';
 
         <div class="col-lg-9">
             <!-- Secciones -->
-            <!-- Seccion Alumnos -->
+            <!---------------------------------------------------------------
+    ----------------------LISTA DE ALUMNOS---------------------------
+    ----------------------------------------------------------------->
             <div id="sec-alumnos" class="seccion-contenido">
                 <div class="card border-0 shadow-sm">
                     <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
@@ -149,7 +157,9 @@ $tema = !empty($info_clase['color']) ? $info_clase['color'] : 'primary';
                     </div>
                 </div>
             </div>
-            <!-- Seccion Tareas -->
+            <!---------------------------------------------------------------
+    ----------------------TAREAS Y ACTIVIDADES------------------------
+    ----------------------------------------------------------------->
             <div id="sec-tareas" class="seccion-contenido d-none">
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h5 class="fw-bold mb-0">Actividades Asignadas</h5>
@@ -240,211 +250,236 @@ $tema = !empty($info_clase['color']) ? $info_clase['color'] : 'primary';
                     <?php endif; ?>
                 </div>
             </div>
-            <!-- Seccion Asistencia -->
-            <div id="sec-asistencia" class="seccion-contenido d-none">
+            <!---------------------------------------------------------------
+    ----------------------ASISTENCIA---------------------------
+    ----------------------------------------------------------------->
+            <!-- ================= SECCIÓN ASISTENCIA RESPONSIVA ================= -->
+<div id="sec-asistencia" class="seccion-contenido d-none">
 
-                <!-- =====================================================
-     SECCIÓN ASISTENCIA (reemplaza el bloque que pegaste en grupo_detalle.php)
-     Desde la tarjeta "Registro de Asistencia" hasta el cierre de la tabla.
-     ===================================================== -->
+    <style>
+        /* Vista por rango */
+        #tablaRango .celda-asistencia {
+            cursor: pointer;
+            user-select: none;
+            min-width: 40px;
+            text-align: center;
+        }
 
-                <style>
-                    /* Vista por rango */
-                    #tablaRango .celda-asistencia {
-                        cursor: pointer;
-                        user-select: none;
-                        min-width: 40px;
-                        text-align: center;
-                    }
+        #tablaRango .celda-asistencia:hover {
+            background-color: rgba(13, 110, 253, .08);
+        }
 
-                    #tablaRango .celda-asistencia:hover {
-                        background-color: rgba(13, 110, 253, .08);
-                    }
+        #tablaRango .celda-modificada {
+            outline: 2px solid #ffc107;
+            outline-offset: -2px;
+        }
 
-                    #tablaRango .celda-modificada {
-                        outline: 2px solid #ffc107;
-                        outline-offset: -2px;
-                    }
+        #tablaRango .col-alumno {
+            min-width: 230px;
+            position: sticky;
+            left: 0;
+            background: #fff;
+            z-index: 1;
+        }
 
-                    #tablaRango .col-alumno {
-                        min-width: 230px;
-                        position: sticky;
-                        left: 0;
-                        background: #fff;
-                        z-index: 1;
-                    }
+        #tablaRango thead .col-alumno {
+            background: #f8f9fa;
+            z-index: 2;
+        }
 
-                    #tablaRango thead .col-alumno {
-                        background: #f8f9fa;
-                        z-index: 2;
-                    }
-                </style>
+        /* Ajustes responsivos para botones */
+        @media (max-width: 767.98px) {
+            .btn-responsive-group {
+                display: flex;
+                flex-direction: column;
+                gap: 0.5rem;
+                width: 100%;
+            }
+            .btn-responsive-group .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
 
-                <!-- Selector de modo -->
-                <div class="d-flex justify-content-end mb-3">
-                    <div class="btn-group" role="group" aria-label="Modo de asistencia">
-                        <input type="radio" class="btn-check" name="modoAsistencia" id="modoDia" autocomplete="off" checked onchange="cambiarModoAsistencia('dia')">
-                        <label class="btn btn-outline-primary" for="modoDia"><i class="fa-regular fa-calendar me-1"></i> Por día</label>
+    <!-- Selector de modo (100% ancho en móvil, centrado/a la derecha en desktop) -->
+    <div class="d-flex justify-content-center justify-content-md-end mb-3">
+        <div class="btn-group shadow-sm w-100 w-md-auto" role="group" aria-label="Modo de asistencia">
+            <input type="radio" class="btn-check" name="modoAsistencia" id="modoDia" autocomplete="off" checked onchange="cambiarModoAsistencia('dia')">
+            <label class="btn btn-outline-primary py-2 px-3 fw-semibold" for="modoDia">
+                <i class="fa-regular fa-calendar me-1"></i> Por día
+            </label>
 
-                        <input type="radio" class="btn-check" name="modoAsistencia" id="modoRango" autocomplete="off" onchange="cambiarModoAsistencia('rango')">
-                        <label class="btn btn-outline-primary" for="modoRango"><i class="fa-regular fa-calendar-days me-1"></i> Por rango</label>
+            <input type="radio" class="btn-check" name="modoAsistencia" id="modoRango" autocomplete="off" onchange="cambiarModoAsistencia('rango')">
+            <label class="btn btn-outline-primary py-2 px-3 fw-semibold" for="modoRango">
+                <i class="fa-regular fa-calendar-days me-1"></i> Por rango
+            </label>
+        </div>
+    </div>
+
+    <!-- ================= VISTA POR DÍA ================= -->
+    <div id="vistaDia">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-3 p-md-4">
+                <div class="row align-items-center g-3">
+                    <!-- Título -->
+                    <div class="col-12 col-md-4 text-center text-md-start">
+                        <h5 class="fw-bold mb-0">Registro de Asistencia</h5>
+                        <small class="text-muted" id="fecha-texto">Hoy, <?php echo date('d M Y'); ?></small>
                     </div>
-                </div>
 
-                <!-- ================= VISTA POR DÍA (tu bloque original, sin cambios) ================= -->
-                <div id="vistaDia">
-                    <div class="card border-0 shadow-sm mb-4">
-                        <div class="card-body p-3">
-                            <div class="row align-items-center g-3">
-                                <div class="col-md-4">
-                                    <h5 class="fw-bold mb-0">Registro de Asistencia</h5>
-                                    <small class="text-muted" id="fecha-texto">Hoy, <?php echo date('d M Y'); ?></small>
-                                </div>
-
-                                <div class="col-md-3">
-                                    <div class="input-group">
-                                        <span class="input-group-text bg-white border-end-0"><i class="fa-regular fa-calendar text-primary"></i></span>
-                                        <input type="date" id="fechaAsistencia" class="form-control border-start-0" value="<?php echo date('Y-m-d'); ?>" onchange="cargarAsistenciaFecha()">
-                                    </div>
-                                </div>
-
-                                <div class="col-md-5 text-end">
-                                    <button class="btn btn-success rounded-pill px-3 shadow-sm me-2" onclick="exportarExcel('Reporte de Asistencia')">
-                                        <i class="fa-solid fa-file-excel me-2"></i> Excel
-                                    </button>
-                                    <button class="btn btn-primary rounded-pill px-4 shadow-sm" onclick="guardarAsistencia()">
-                                        <i class="fa-solid fa-save me-2"></i> Guardar
-                                    </button>
-                                </div>
-                            </div>
+                    <!-- Input Fecha -->
+                    <div class="col-12 col-md-3">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0"><i class="fa-regular fa-calendar text-primary"></i></span>
+                            <input type="date" id="fechaAsistencia" class="form-control border-start-0" value="<?php echo date('Y-m-d'); ?>" onchange="cargarAsistenciaFecha()">
                         </div>
                     </div>
 
-                    <div class="row g-3 mb-4">
-                        <div class="col-6">
-                            <div class="p-3 rounded bg-success bg-opacity-10 border border-success d-flex justify-content-between align-items-center">
-                                <div>
-                                    <small class="text-success text-uppercase fw-bold">Presentes</small>
-                                    <h3 class="mb-0 fw-bold text-success" id="count-presentes"><?php echo count($lista_alumnos); ?></h3>
-                                </div>
-                                <i class="fa-solid fa-user-check fa-2x text-success opacity-50"></i>
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="p-3 rounded bg-danger bg-opacity-10 border border-danger d-flex justify-content-between align-items-center">
-                                <div>
-                                    <small class="text-danger text-uppercase fw-bold">Faltas</small>
-                                    <h3 class="mb-0 fw-bold text-danger" id="count-faltas">0</h3>
-                                </div>
-                                <i class="fa-solid fa-user-xmark fa-2x text-danger opacity-50"></i>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Tabla Asistencia -->
-                    <div class="card border-0 shadow-sm">
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0" id="tablaAsistencia">
-                                <thead class="bg-light">
-                                    <tr>
-                                        <th class="ps-4 py-3">Alumno</th>
-                                        <th class="text-center pe-4" style="width: 200px;">Estado</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <?php if (!empty($lista_alumnos)): ?>
-                                        <?php foreach ($lista_alumnos as $alumno): ?>
-                                            <tr data-id-alumno="<?php echo $alumno['id_usuario']; ?>">
-                                                <td class="ps-4">
-                                                    <div class="d-flex align-items-center">
-                                                        <div class="bg-light rounded-circle border d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
-                                                            <i class="fa-solid fa-user text-secondary"></i>
-                                                        </div>
-                                                        <div class="fw-bold text-dark"><?php echo htmlspecialchars($alumno['nombre'] . ' ' . $alumno['apellido_paterno']); ?></div>
-                                                    </div>
-                                                </td>
-                                                <td class="text-center pe-4">
-                                                    <div class="form-check form-switch d-flex justify-content-center align-items-center gap-2">
-                                                        <input class="form-check-input switch-asistencia"
-                                                            type="checkbox"
-                                                            id="asist-<?php echo $alumno['id_usuario']; ?>"
-                                                            checked
-                                                            style="width: 3.5rem; height: 1.7rem; cursor: pointer;"
-                                                            onchange="actualizarContadores()">
-
-                                                        <label class="form-check-label fw-bold small text-success ms-2"
-                                                            for="asist-<?php echo $alumno['id_usuario']; ?>"
-                                                            id="label-<?php echo $alumno['id_usuario']; ?>"
-                                                            style="width: 60px; text-align: left;">
-                                                            Presente
-                                                        </label>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        <?php endforeach; ?>
-                                    <?php else: ?>
-                                        <tr>
-                                            <td colspan="2" class="text-center py-5">No hay alumnos.</td>
-                                        </tr>
-                                    <?php endif; ?>
-                                </tbody>
-                            </table>
+                    <!-- Botones de Acción (Excel y Guardar) -->
+                    <div class="col-12 col-md-5">
+                        <div class="d-flex flex-column flex-sm-row justify-content-md-end gap-2">
+                            <button class="btn btn-success text-white rounded-pill px-3 py-2 shadow-sm fw-semibold" onclick="exportarExcel('Reporte de Asistencia')">
+                                <i class="fa-solid fa-file-excel me-1 text-white"></i> Excel
+                            </button>
+                            <button class="btn btn-primary text-white rounded-pill px-4 py-2 shadow-sm fw-bold" onclick="guardarAsistencia()">
+                                <i class="fa-solid fa-save me-1 text-white"></i> Guardar
+                            </button>
                         </div>
                     </div>
                 </div>
-
-                <!-- ================= VISTA POR RANGO ================= -->
-                <div id="vistaRango" class="d-none">
-                    <div class="card border-0 shadow-sm mb-4">
-                        <div class="card-body p-3">
-                            <div class="row align-items-end g-3">
-                                <div class="col-6 col-md-2">
-                                    <label class="form-label small fw-bold mb-1" for="rangoInicio">Desde</label>
-                                    <input type="date" id="rangoInicio" class="form-control" value="<?php echo date('Y-m-01'); ?>">
-                                </div>
-                                <div class="col-6 col-md-2">
-                                    <label class="form-label small fw-bold mb-1" for="rangoFin">Hasta</label>
-                                    <input type="date" id="rangoFin" class="form-control" value="<?php echo date('Y-m-d'); ?>">
-                                </div>
-                                <div class="col-12 col-md-8 text-md-end">
-                                    <button class="btn btn-outline-primary rounded-pill px-3 me-1" onclick="cargarRangoAsistencia()">
-                                        <i class="fa-solid fa-magnifying-glass me-2"></i> Ver
-                                    </button>
-                                    <button id="btnImprimirRango" class="btn btn-outline-secondary rounded-pill px-3 me-1" onclick="imprimirRango()" disabled>
-                                        <i class="fa-solid fa-print me-2"></i> Imprimir
-                                    </button>
-                                    <button id="btnExcelRango" class="btn btn-success rounded-pill px-3 me-1" onclick="exportarExcelRango()" disabled>
-                                        <i class="fa-solid fa-file-excel me-2"></i> Excel
-                                    </button>
-                                    <button id="btnGuardarRango" class="btn btn-primary rounded-pill px-3" onclick="guardarRango()" disabled>
-                                        <i class="fa-solid fa-save me-2"></i> Guardar cambios
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="small text-muted mt-3">
-                                <i class="fa-solid fa-circle-info me-1"></i>
-                                Se muestran los días que tienen asistencia registrada. Haz clic en una celda para cambiarla entre
-                                <i class="fa-solid fa-check text-success"></i> presente y <i class="fa-solid fa-xmark text-danger"></i> falta.
-                                Para registrar un día nuevo usa la vista "Por día".
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="card border-0 shadow-sm">
-                        <div class="table-responsive">
-                            <table class="table table-bordered table-sm align-middle mb-0 text-center" id="tablaRango">
-                                <thead class="bg-light"></thead>
-                                <tbody></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Al final de grupo_detalle.php, justo después de profesor_grupo.js: -->
-                <!-- <script src="../../assets/js/asistencia_rango.js"></script> -->
-
             </div>
-            <!-- Seccion Calificaciones -->
+        </div>
+
+        <!-- Indicadores Rápidos -->
+        <div class="row g-3 mb-4">
+            <div class="col-6">
+                <div class="p-3 rounded bg-success bg-opacity-10 border border-success d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="text-success text-uppercase fw-bold d-block" style="font-size: 0.72rem;">Presentes</small>
+                        <h3 class="mb-0 fw-bold text-success" id="count-presentes"><?php echo count($lista_alumnos); ?></h3>
+                    </div>
+                    <i class="fa-solid fa-user-check fa-2x text-success opacity-50"></i>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="p-3 rounded bg-danger bg-opacity-10 border border-danger d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="text-danger text-uppercase fw-bold d-block" style="font-size: 0.72rem;">Faltas</small>
+                        <h3 class="mb-0 fw-bold text-danger" id="count-faltas">0</h3>
+                    </div>
+                    <i class="fa-solid fa-user-xmark fa-2x text-danger opacity-50"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla Asistencia -->
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="tablaAsistencia">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4 py-3">Alumno</th>
+                            <th class="text-center pe-4" style="width: 180px;">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (!empty($lista_alumnos)): ?>
+                            <?php foreach ($lista_alumnos as $alumno): ?>
+                                <tr data-id-alumno="<?php echo $alumno['id_usuario']; ?>">
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-light rounded-circle border d-flex align-items-center justify-content-center me-3 shadow-sm" style="width: 38px; height: 38px;">
+                                                <i class="fa-solid fa-user text-secondary"></i>
+                                            </div>
+                                            <div class="fw-bold text-dark"><?php echo htmlspecialchars($alumno['nombre'] . ' ' . $alumno['apellido_paterno']); ?></div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center pe-4">
+                                        <div class="form-check form-switch d-flex justify-content-center align-items-center gap-2">
+                                            <input class="form-check-input switch-asistencia"
+                                                type="checkbox"
+                                                id="asist-<?php echo $alumno['id_usuario']; ?>"
+                                                checked
+                                                style="width: 3.2rem; height: 1.6rem; cursor: pointer;"
+                                                onchange="actualizarContadores()">
+
+                                            <label class="form-check-label fw-bold small text-success ms-2"
+                                                for="asist-<?php echo $alumno['id_usuario']; ?>"
+                                                id="label-<?php echo $alumno['id_usuario']; ?>"
+                                                style="width: 60px; text-align: left;">
+                                                Presente
+                                            </label>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <tr>
+                                <td colspan="2" class="text-center py-5 text-muted">No hay alumnos registrados.</td>
+                            </tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= VISTA POR RANGO ================= -->
+    <div id="vistaRango" class="d-none">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-3 p-md-4">
+                <div class="row align-items-end g-3">
+                    <div class="col-12 col-sm-6 col-lg-2">
+                        <label class="form-label small fw-bold mb-1" for="rangoInicio">Desde</label>
+                        <input type="date" id="rangoInicio" class="form-control" value="<?php echo date('Y-m-01'); ?>">
+                    </div>
+                    <div class="col-12 col-sm-6 col-lg-2">
+                        <label class="form-label small fw-bold mb-1" for="rangoFin">Hasta</label>
+                        <input type="date" id="rangoFin" class="form-control" value="<?php echo date('Y-m-d'); ?>">
+                    </div>
+                    
+                    <!-- Botones de la vista rango -->
+                    <div class="col-12 col-lg-8">
+                        <div class="d-flex flex-wrap gap-2 justify-content-start justify-content-lg-end">
+                            <button class="btn btn-outline-primary rounded-pill px-3 py-2 fw-semibold flex-fill flex-lg-grow-0" onclick="cargarRangoAsistencia()">
+                                <i class="fa-solid fa-magnifying-glass me-1"></i> Ver
+                            </button>
+                            <button id="btnImprimirRango" class="btn btn-secondary text-white rounded-pill px-3 py-2 fw-semibold flex-fill flex-lg-grow-0" onclick="imprimirRango()" disabled>
+                                <i class="fa-solid fa-print me-1 text-white"></i> Imprimir
+                            </button>
+                            <button id="btnExcelRango" class="btn btn-success text-white rounded-pill px-3 py-2 fw-semibold flex-fill flex-lg-grow-0" onclick="exportarExcelRango()" disabled>
+                                <i class="fa-solid fa-file-excel me-1 text-white"></i> Excel
+                            </button>
+                            <button id="btnGuardarRango" class="btn btn-primary text-white rounded-pill px-4 py-2 fw-bold flex-fill flex-lg-grow-0" onclick="guardarRango()" disabled>
+                                <i class="fa-solid fa-save me-1 text-white"></i> Guardar cambios
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="small text-muted mt-3">
+                    <i class="fa-solid fa-circle-info me-1"></i>
+                    Se muestran los días que tienen asistencia registrada. Haz clic en una celda para alternar entre
+                    <i class="fa-solid fa-check text-success"></i> presente y <i class="fa-solid fa-xmark text-danger"></i> falta.
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-bordered table-sm align-middle mb-0 text-center" id="tablaRango">
+                    <thead class="bg-light"></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+            <!---------------------------------------------------------------
+    ----------------------CALIFICAIONES/TAREAS------------------------
+    ----------------------------------------------------------------->
             <div id="sec-calificaciones" class="seccion-contenido d-none">
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-body p-3 d-flex justify-content-between align-items-center">
@@ -554,11 +589,148 @@ $tema = !empty($info_clase['color']) ? $info_clase['color'] : 'primary';
                     </div>
                 </div>
             </div>
-            <!-- Seccion anuncios -->
+
+            <!---------------------------------------------------------------
+    ----------------------CALIFICACIONES/TRIMESTRALES-----------------
+    ----------------------------------------------------------------->
+            <div id="sec-trimestres" class="seccion-contenido d-none">
+
+                <!-- Encabezado y Botones de la Sección -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body p-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div>
+                            <h5 class="fw-bold mb-0">Evaluación Trimestral Oficial</h5>
+                            <small class="text-muted">Captura de calificaciones por trimestre SEP</small>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-danger btn-sm rounded-pill px-3 shadow-sm fw-semibold text-white" onclick="generarReporteVisualTrimestres()">
+                                <i class="fa-solid fa-file-pdf me-1 text-white"></i> Reporte Visual
+                            </button>
+
+                            <button class="btn btn-success btn-sm rounded-pill px-3 shadow-sm fw-semibold text-white" onclick="exportarExcelTrimestres()">
+                                <i class="fa-solid fa-file-excel me-1 text-white"></i> Excel
+                            </button>
+
+                            <button class="btn btn-primary btn-sm rounded-pill px-4 shadow-sm fw-bold text-white" onclick="guardarTodoTrimestres()">
+                                <i class="fa-solid fa-floppy-disk me-1 text-white"></i> Guardar Todo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabla de Captura Trimestral -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <div class="row align-items-center g-2">
+                            <div class="col-md-6">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                                    <input type="text" class="form-control bg-light border-start-0 ps-0 shadow-none"
+                                        id="buscarAlumnoTrimestre"
+                                        placeholder="Buscar por nombre o matrícula..."
+                                        oninput="filtrarAlumnosTrimestres(this.value)">
+                                </div>
+                            </div>
+                            <div class="col-md-6 text-md-end">
+                                <small class="text-muted"><i class="fa-solid fa-circle-info me-1"></i> Escala del 0 al 10 con un decimal.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0" id="tablaTrimestresInterna">
+                            <thead class="bg-light text-secondary small text-uppercase">
+                                <tr>
+                                    <th class="ps-4 py-3">Alumno</th>
+                                    <th class="text-center py-3" style="width: 105px;">1er Trim</th>
+                                    <th class="text-center py-3" style="width: 105px;">2do Trim</th>
+                                    <th class="text-center py-3" style="width: 105px;">3er Trim</th>
+                                    <th class="text-center py-3" style="width: 100px;">Promedio</th>
+                                    <th class="text-center py-3" style="width: 120px;">Estatus</th>
+                                    <th class="text-end pe-4 py-3" style="width: 80px;">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php if (!empty($lista_alumnos)): ?>
+                                    <?php foreach ($lista_alumnos as $alumno):
+                                        $id_a = $alumno['id_usuario'];
+                                        // Si tienes las notas guardadas en $sabana_trimestral o similar, las tomas aquí:
+                                        $t1 = $sabana_trimestral[$id_a]['trimestre_1'] ?? '';
+                                        $t2 = $sabana_trimestral[$id_a]['trimestre_2'] ?? '';
+                                        $t3 = $sabana_trimestral[$id_a]['trimestre_3'] ?? '';
+
+                                        // Calcular promedio inicial
+                                        $vals = array_filter([$t1, $t2, $t3], fn($v) => $v !== '' && is_numeric($v));
+                                        $prom_init = count($vals) > 0 ? round(array_sum($vals) / count($vals), 1) : 0;
+                                        $es_aprobado = ($prom_init >= 6.0);
+                                        $color_badge = ($prom_init >= 9.0) ? 'success' : ($es_aprobado ? 'primary' : 'danger');
+                                    ?>
+                                        <tr class="fila-trimestre-alumno" id="fila-trim-<?php echo $id_a; ?>" data-id="<?php echo $id_a; ?>">
+                                            <td class="ps-4">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="bg-light rounded-circle border d-flex align-items-center justify-content-center me-3 shadow-sm" style="width: 38px; height: 38px;">
+                                                        <i class="fa-solid fa-user text-secondary"></i>
+                                                    </div>
+                                                    <div>
+                                                        <div class="fw-bold text-dark alumno-nombre-txt"><?php echo htmlspecialchars($alumno['nombre'] . ' ' . $alumno['apellido_paterno']); ?></div>
+                                                        <small class="text-muted font-monospace"><?php echo htmlspecialchars($alumno['identificador']); ?></small>
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            <td class="text-center">
+                                                <input type="number" class="form-control form-control-sm text-center mx-auto input-trim"
+                                                    id="t1-<?php echo $id_a; ?>" min="0" max="10" step="0.1" value="<?php echo $t1; ?>" placeholder="-"
+                                                    oninput="calcularPromedioFilaInterna(<?php echo $id_a; ?>)">
+                                            </td>
+                                            <td class="text-center">
+                                                <input type="number" class="form-control form-control-sm text-center mx-auto input-trim"
+                                                    id="t2-<?php echo $id_a; ?>" min="0" max="10" step="0.1" value="<?php echo $t2; ?>" placeholder="-"
+                                                    oninput="calcularPromedioFilaInterna(<?php echo $id_a; ?>)">
+                                            </td>
+                                            <td class="text-center">
+                                                <input type="number" class="form-control form-control-sm text-center mx-auto input-trim"
+                                                    id="t3-<?php echo $id_a; ?>" min="0" max="10" step="0.1" value="<?php echo $t3; ?>" placeholder="-"
+                                                    oninput="calcularPromedioFilaInterna(<?php echo $id_a; ?>)">
+                                            </td>
+
+                                            <td class="text-center">
+                                                <span class="fw-bold fs-6 prom-val-txt text-<?php echo $color_badge; ?>" id="prom-<?php echo $id_a; ?>">
+                                                    <?php echo ($prom_init > 0) ? $prom_init : '-'; ?>
+                                                </span>
+                                            </td>
+
+                                            <td class="text-center">
+                                                <span class="badge bg-<?php echo $color_badge; ?> bg-opacity-10 text-<?php echo $color_badge; ?> border border-<?php echo $color_badge; ?> rounded-pill px-3 py-1" id="badge-<?php echo $id_a; ?>">
+                                                    <?php echo $es_aprobado ? 'Aprobado' : 'En Riesgo'; ?>
+                                                </span>
+                                            </td>
+
+                                            <td class="text-end pe-4">
+                                                <button class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm" onclick="guardarFilaTrimestre(<?php echo $id_a; ?>)" title="Guardar calificación">
+                                                    <i class="fa-solid fa-save"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <tr>
+                                        <td colspan="7" class="text-center py-5 text-muted">No hay alumnos inscritos en este grupo.</td>
+                                    </tr>
+                                <?php endif; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+            <!---------------------------------------------------------------
+    ----------------------ANUNCIOS-----------------------------------
+    ----------------------------------------------------------------->
             <div id="sec-anuncios" class="seccion-contenido d-none">
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h5 class="fw-bold mb-0">Tablón de Anuncios</h5>
-                    <button class="btn btn-info text-white rounded-pill px-4 shadow-sm" onclick="abrirModalAnuncio()">
+                    <button class="btn btn-primary text-white rounded-pill px-4 shadow-sm" onclick="abrirModalAnuncio()">
                         <i class="fa-solid fa-plus me-2"></i> Nuevo Aviso
                     </button>
                 </div>
@@ -602,6 +774,11 @@ $tema = !empty($info_clase['color']) ? $info_clase['color'] : 'primary';
     </div>
 </div>
 
+<!---------------------------------------------------------------
+    ----------------------MODALES---------------------------
+    ----------------------------------------------------------------->
+
+<!-- Modal de Historial Academico -->
 <div class="modal fade" id="modalHistorial" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg">
@@ -653,7 +830,7 @@ $tema = !empty($info_clase['color']) ? $info_clase['color'] : 'primary';
     </div>
 </div>
 
-
+<!-- Modal de Nuevas Traeas -->
 <div class="modal fade" id="modalTarea" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg">
@@ -732,7 +909,7 @@ $tema = !empty($info_clase['color']) ? $info_clase['color'] : 'primary';
         </div>
     </div>
 </div>
-
+<!-- Modal De Reporte Calificacines/Tareas -->
 <div class="modal fade" id="modalReporteGrupal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
@@ -788,37 +965,227 @@ $tema = !empty($info_clase['color']) ? $info_clase['color'] : 'primary';
     </div>
 </div>
 
-<div class="modal fade" id="modalAnuncioClase" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+<!-- Modal De Reporte Calificaciones/Trimestrales -->
+<div class="modal fade" id="modalReporteTrimestral" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header border-bottom-0 pb-0">
-                <h5 class="modal-title fw-bold text-info"><i class="fa-solid fa-bullhorn me-2"></i> Nuevo Aviso</h5>
+                <h5 class="modal-title fw-bold">Vista Previa del Reporte Trimestral</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <div class="modal-body">
-                <form id="formAnuncioClase">
-                    <input type="hidden" name="accion" value="crear">
-                    <input type="hidden" name="id_clase" value="<?php echo $id_clase; ?>">
 
-                    <div class="mb-3">
-                        <label class="form-label fw-bold small text-muted">Título del Aviso</label>
-                        <input type="text" class="form-control bg-light" name="titulo" placeholder="Ej. Material para mañana..." required>
+            <div class="modal-body bg-light pt-3">
+                <div id="area-impresion-trimestral" class="bg-white p-4 shadow-sm mx-auto rounded-3" style="max-width: 1000px;">
+
+                    <h2 class="text-center fw-bold text-primary mb-4">Reporte de Desempeño Trimestral</h2>
+
+                    <!-- 3 TARJETAS SUPERIORES DE INDICADORES -->
+                    <div class="row g-3 mb-4 text-center">
+                        <div class="col-12 col-md-4">
+                            <div class="p-3 rounded-4 bg-primary bg-opacity-10 border border-primary h-100">
+                                <span class="text-muted small text-uppercase fw-bold d-block">Promedio Grupal</span>
+                                <h2 class="fw-bold mb-0 text-primary" id="repPromedioGrupal">0.0</h2>
+                                <small class="text-secondary">Escala oficial 0 - 10</small>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="p-3 rounded-4 bg-success bg-opacity-10 border border-success h-100">
+                                <span class="text-muted small text-uppercase fw-bold d-block">Índice de Acreditación</span>
+                                <h2 class="fw-bold mb-0 text-success" id="repPorcentajeAprobados">0%</h2>
+                                <small class="text-secondary" id="repAlumnosAprobadosTxt">0 de 0 alumnos</small>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="p-3 rounded-4 bg-warning bg-opacity-10 border border-warning h-100">
+                                <span class="text-muted small text-uppercase fw-bold d-block">Mejor Promedio</span>
+                                <h3 class="fw-bold mb-0 text-warning text-truncate" id="repMejorAlumno">N/A</h3>
+                                <small class="text-secondary" id="repMejorNota">Calificación: 0.0</small>
+                            </div>
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-bold small text-muted">Mensaje</label>
-                        <textarea class="form-control bg-light" name="mensaje" rows="4" placeholder="Escribe el mensaje para el grupo..." required></textarea>
+
+                    <!-- GRÁFICAS -->
+                    <div class="row mb-5 align-items-center">
+                        <div class="col-md-7">
+                            <h6 class="text-center text-secondary mb-3 fw-bold">Promedio por Alumno</h6>
+                            <div style="height: 300px;">
+                                <canvas id="chartPromediosTrimestral"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <h6 class="text-center text-secondary mb-3 fw-bold">Índice de Aprobación</h6>
+                            <div style="height: 250px; width: 250px; margin: 0 auto;">
+                                <canvas id="chartAprobacionTrimestral"></canvas>
+                            </div>
+                        </div>
                     </div>
-                </form>
+
+                    <!-- DETALLE DE CALIFICACIONES -->
+                    <div>
+                        <h5 class="border-bottom pb-2 mb-3 fw-bold">Detalle de Calificaciones</h5>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered text-center align-middle" style="font-size: 0.85rem;">
+                                <thead class="bg-light text-secondary">
+                                    <tr id="thead-trimestral-clone">
+                                        <th class="text-start ps-3 py-2">Alumno</th>
+                                        <th>1° Trim</th>
+                                        <th>2° Trim</th>
+                                        <th>3° Trim</th>
+                                        <th>Promedio</th>
+                                        <th>Estatus</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-trimestral-clone">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
             </div>
+
             <div class="modal-footer border-top-0 pt-0">
-                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancelar</button>
-                <button type="button" class="btn btn-info text-white rounded-pill px-4 shadow-sm" onclick="guardarAnuncioClase()">
-                    <i class="fa-solid fa-paper-plane me-2"></i> Publicar
+                <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-primary rounded-pill px-4" onclick="descargarPDFTrimestralModal()">
+                    <i class="fa-solid fa-download me-2"></i> Descargar PDF
                 </button>
             </div>
         </div>
     </div>
 </div>
+<!-- Modal Nuevo Aviso -->
+
+<div class="modal fade" id="modalAnuncioClase" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 580px;">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            
+            <!-- Encabezado -->
+            <div class="modal-header border-0 pb-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                <h5 class="modal-title fw-bold text-primary d-flex align-items-center gap-2 mb-0 fs-5">
+                    <i class="fa-solid fa-bullhorn"></i> Nuevo Aviso
+                </h5>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <!-- Cuerpo del Modal -->
+            <div class="modal-body px-4 py-3">
+                
+                <!-- 1. Título del Aviso -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-dark mb-1">Título del Aviso</label>
+                    <input type="text" class="form-control rounded-3 py-2 px-3 bg-light border-0 shadow-none" 
+                           id="tituloAviso" placeholder="Ej. Material para mañana..." style="font-size: 0.92rem;">
+                </div>
+
+                <!-- 2. Mensaje -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-dark mb-1">Mensaje</label>
+                    <textarea class="form-control rounded-3 p-3 bg-light border-0 shadow-none" 
+                              id="mensajeAviso" rows="4" placeholder="Escribe el mensaje para el grupo..." 
+                              style="font-size: 0.92rem; resize: none;"></textarea>
+                </div>
+
+                <!-- 3. Tarjeta de Destinatarios y Selección de Alumnos -->
+                <div class=" rounded-4 p-3" style="background-color: #ecf3f9;">
+                    
+                    <!-- Switch / Selector de alcance -->
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <span class="fw-bold small text-dark d-block">Destinatarios</span>
+                            <small class="text-muted" id="txtAlcanceAviso" style="font-size: 0.78rem;">Se enviará a todos los alumnos</small>
+                        </div>
+                        <div class="form-check form-switch m-0">
+                            <input class="form-check-input shadow-none" type="checkbox" id="switchEspecificos" 
+                                   style="width: 2.8rem; height: 1.4rem; cursor: pointer;" 
+                                   onchange="toggleAlcanceAviso(this.checked)">
+                        </div>
+                    </div>
+
+                    <!-- Panel Desplegable de Selección de Alumnos (Oculto por defecto) -->
+                    <div id="panelListaAlumnos" class="d-none mt-3 pt-3 border-top" style="border-color: #e2e8f0 !important;">
+                        
+                        <!-- Buscador integrado con botones Todos y Ninguno -->
+                        <div class="input-group mb-2 shadow-sm rounded-3 overflow-hidden border bg-white">
+                            <span class="input-group-text bg-white border-0 text-muted ps-3 pe-2">
+                                <i class="fa-solid fa-magnifying-glass small"></i>
+                            </span>
+                            <input type="text" class="form-control border-0 shadow-none ps-0" 
+                                   id="buscarAlumnoAviso" placeholder="Filtrar por nombre o matrícula..." 
+                                   oninput="filtrarListaAlumnosAviso(this.value)" style="font-size: 0.88rem;">
+                            
+                            <button class="btn bg-primary-subtle text-primary-emphasis border-start  px-3 py-1 small fw-semibold" 
+                                    type="button" onclick="marcarTodosAlumnosAviso(true)" style="font-size: 0.8rem;">
+                                Todos
+                            </button>
+                            <button class="btn bg-success-subtle text-success-emphasis border-start  px-3 py-1 small fw-semibold" 
+                                    type="button" onclick="marcarTodosAlumnosAviso(false)" style="font-size: 0.8rem;">
+                                Ninguno
+                            </button>
+                        </div>
+
+                        <span class="text-muted d-block mb-2" style="font-size: 0.75rem;">
+                            Marca las casillas de los alumnos que recibirán esta notificación:
+                        </span>
+
+                        <!-- Lista scrolleable de alumnos -->
+                        <div class="lista-alumnos-scroll border rounded-3 bg-white overflow-hidden shadow-sm" 
+                             style="max-height: 190px; overflow-y: auto;">
+                            <?php if (!empty($lista_alumnos)): ?>
+                                <?php foreach ($lista_alumnos as $alumno): 
+                                    $id_al = $alumno['id_usuario'];
+                                    $nombreCompleto = htmlspecialchars($alumno['nombre'] . ' ' . $alumno['apellido_paterno'] . ' ' . ($alumno['apellido_materno'] ?? ''));
+                                    $curpMatricula = htmlspecialchars($alumno['curp'] ?? $alumno['identificador'] ?? 'MATRICULA');
+                                ?>
+                                    <div class="d-flex align-items-center justify-content-between p-2 px-3 border-bottom item-check-alumno" 
+                                         style="transition: background-color 0.15s ease;">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <input class="form-check-input check-alumno-aviso m-0 shadow-none" 
+                                                   type="checkbox" value="<?php echo $id_al; ?>" 
+                                                   id="chk_al_<?php echo $id_al; ?>" 
+                                                   style="cursor: pointer; width: 1.1rem; height: 1.1rem;">
+                                            <label class="form-check-label fw-bold text-dark mb-0 ms-1 cursor-pointer nombre-alumno-label" 
+                                                   for="chk_al_<?php echo $id_al; ?>" 
+                                                   style="cursor: pointer; font-size: 0.88rem;">
+                                                <?php echo $nombreCompleto; ?>
+                                            </label>
+                                        </div>
+
+                                        <!-- Badge de Matrícula / CURP -->
+                                        <span class="badge rounded-2 font-monospace px-2 py-1 badge-curp-alumno" 
+                                              style="background-color: #e0f2fe; color: #0369a1; font-size: 0.75rem; letter-spacing: 0.5px;">
+                                            <?php echo $curpMatricula; ?>
+                                        </span>
+                                    </div>
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <div class="text-center text-muted small py-3">No hay alumnos disponibles.</div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Footer con Botones estilizados como en la captura -->
+            <div class="modal-footer border-0 pt-0 pb-4 px-4 d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-light rounded-pill px-4 py-2 fw-semibold text-secondary" 
+                        data-bs-dismiss="modal" style="font-size: 0.9rem; background-color: #f1f5f9;">
+                    Cancelar
+                </button>
+                <button type="button" class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow-sm d-flex align-items-center gap-2" 
+                        id="btnPublicarAviso" onclick="guardarAnuncioClase()" style="font-size: 0.9rem;">
+                    <i class="fa-solid fa-paper-plane"></i> Publicar
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
 
 <script src="../../assets/js/profesor_grupo.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <?php include '../layouts/footer.php'; ?>

@@ -952,3 +952,100 @@ body.font-xl { font-size: 1.25rem; }
         background-color: var(--card-bg-dark, #1a1a1a) !important;
         border-color: #333333 !important;
     }
+
+
+    /* Efecto de resalte cuando viene redirigido a cambiar contraseña */
+    .tarjeta-cambio-destacada {
+        animation: resalteBorde 1.5s infinite alternate ease-in-out;
+    }
+
+    @keyframes resalteBorde {
+        from {
+            border-color: #0d6efd !important;
+            box-shadow: 0 0 15px rgba(13, 110, 253, 0.25);
+        }
+        to {
+            border-color: #ffc107 !important;
+            box-shadow: 0 0 25px rgba(255, 193, 7, 0.4);
+        }
+    }
+
+    /* Adaptación de textos para Modo Oscuro y Claro */
+    .texto-adaptable-primario { color: #1e293b; }
+    .texto-adaptable-secundario { color: #64748b; }
+    .tarjeta-perfil-bg { background-color: #ffffff; }
+
+    [data-bs-theme="dark"] .texto-adaptable-primario { color: #f8fafc !important; }
+    [data-bs-theme="dark"] .texto-adaptable-secundario { color: #94a3b8 !important; }
+    [data-bs-theme="dark"] .tarjeta-perfil-bg { 
+        background-color: var(--card-bg-dark, #1a1a1a) !important; 
+        border-color: #333333 !important;
+    }
+
+    /* Caja y elementos del checklist de requisitos */
+    .caja-requisitos {
+        border-radius: 12px;
+        transition: all 0.3s ease;
+    }
+
+    .item-requisito {
+        transition: all 0.2s ease;
+        font-size: 0.82rem;
+    }
+
+     /* Resalte de la tarjeta cuando viene redirigido a cambiar contraseña */
+    .tarjeta-cambio-destacada {
+        animation: resalteBorde 1.5s infinite alternate ease-in-out;
+    }
+
+    @keyframes resalteBorde {
+        from {
+            border-color: #0d6efd !important;
+            box-shadow: 0 0 15px rgba(13, 110, 253, 0.25);
+        }
+        to {
+            border-color: #ffc107 !important;
+            box-shadow: 0 0 25px rgba(255, 193, 7, 0.4);
+        }
+    }
+
+    /* Lista vertical limpia sin círculos */
+    .contenedor-requisitos-vertical {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .item-requisito-vertical {
+        font-size: 0.82rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+    }
+
+    .item-requisito-vertical .icono-check {
+        display: none;
+        font-size: 0.85rem;
+    }
+
+    /* Cuando se cumple: se muestra la palomita y se tacha */
+    .item-requisito-vertical.cumplido {
+        color: #198754 !important;
+        font-weight: 500;
+    }
+
+    .item-requisito-vertical.cumplido .icono-check {
+        display: inline-block;
+        animation: zoomCheck 0.2s ease-in-out;
+    }
+
+    .item-requisito-vertical.cumplido span {
+        text-decoration: line-through;
+        opacity: 0.8;
+    }
+
+    @keyframes zoomCheck {
+        0% { transform: scale(0); opacity: 0; }
+        100% { transform: scale(1); opacity: 1; }
+    }

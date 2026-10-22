@@ -11,23 +11,6 @@ include '../layouts/navbar.php';
 $debe_cambiar = !empty($_SESSION['debe_cambiar_password']);
 ?>
 
-<style>
-    /* Resalte de la tarjeta cuando viene redirigido a cambiar contraseña */
-    .tarjeta-cambio-destacada {
-        animation: resalteBorde 1.5s infinite alternate ease-in-out;
-    }
-
-    @keyframes resalteBorde {
-        from {
-            border-color: #0d6efd !important;
-            box-shadow: 0 0 15px rgba(13, 110, 253, 0.25);
-        }
-        to {
-            border-color: #ffc107 !important;
-            box-shadow: 0 0 25px rgba(255, 193, 7, 0.4);
-        }
-    }
-</style>
 
 <div class="container-fluid fade-in-anim">
     
@@ -89,7 +72,7 @@ $debe_cambiar = !empty($_SESSION['debe_cambiar_password']);
                             <small class="text-muted text-uppercase fw-bold d-block mb-1" style="font-size: 0.7rem;">ID Empleado</small>
                             <span class="fw-bold text-dark fs-5 font-monospace"><?php echo $perfil_profesor['id_empleado']; ?></span>
                         </div>
-                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -115,17 +98,19 @@ $debe_cambiar = !empty($_SESSION['debe_cambiar_password']);
 
             <div class="card border shadow-sm" id="tarjetaSeguridadCuenta">
                 <div class="card-header bg-white border-bottom py-3">
-                    <h5 class="mb-0 fw-bold"><i class="fa-solid fa-user-gear text-secondary me-2"></i> Configuración de Cuenta</h5>
+                    <h5 class="mb-0 text-primary fw-bold"><i class="fa-solid fa-user-gear text-primary me-2"></i> Configuración de Cuenta</h5>
                 </div>
                 <div class="card-body p-4">
-                    <form>
+                    <form id="formPasswordProfesor" onsubmit="guardarCambiosPerfil(event)">
                         <?php if ($debe_cambiar): ?>
-                            <div class="alert alert-warning py-2 px-3 small rounded-3 mb-4 d-flex align-items-center" role="alert">
+                            <div class="alert alert-info py-2 px-3 small rounded-3 mb-4 d-flex align-items-center" role="alert">
                                 <i class="fa-solid fa-shield-halved fa-lg me-2"></i>
                                 <div>Por seguridad, crea tu contraseña personal antes de continuar. No puede ser tu clave de trabajo.</div>
                             </div>
                         <?php endif; ?>
+                        
                         <h6 class="fw-bold text-danger mb-3"><i class="fa-solid fa-lock me-2"></i> Cambiar Contraseña</h6>
+                        
                         <div class="row g-3">
                             <?php if (!$debe_cambiar): ?>
                                 <div class="col-md-4">
@@ -143,8 +128,28 @@ $debe_cambiar = !empty($_SESSION['debe_cambiar_password']);
                             </div>
                         </div>
 
+                        <!-- LISTA VERTICAL LIMPIA (SIN CÍRCULOS, SOLO PALOMITA AL CUMPLIR) -->
+                        <div class="contenedor-requisitos-vertical mt-3 pt-2">
+                            <div class="item-requisito-vertical text-muted" id="req-longitud">
+                                <i class="fa-solid fa-check text-success icono-check"></i>
+                                <span>Mínimo 6 caracteres (máx. 72)</span>
+                            </div>
+                            <div class="item-requisito-vertical text-muted" id="req-espacios">
+                                <i class="fa-solid fa-check text-success icono-check"></i>
+                                <span>Sin espacios al inicio o al final</span>
+                            </div>
+                            <div class="item-requisito-vertical text-muted" id="req-segura">
+                                <i class="fa-solid fa-check text-success icono-check"></i>
+                                <span>No usar contraseñas obvias (ej. 123456, escuela)</span>
+                            </div>
+                            <div class="item-requisito-vertical text-muted" id="req-coinciden">
+                                <i class="fa-solid fa-check text-success icono-check"></i>
+                                <span>Las contraseñas deben coincidir</span>
+                            </div>
+                        </div>
+
                         <div class="text-end mt-4">
-                            <button type="button" id="btnGuardarPass" class="btn btn-primary px-5 rounded-pill shadow-sm" onclick="guardarCambiosPerfil()">
+                            <button type="submit" id="btnGuardarPass" class="btn btn-primary px-5 rounded-pill shadow-sm">
                                 <i class="fa-solid fa-save me-2"></i> Guardar Cambios
                             </button>
                         </div>
