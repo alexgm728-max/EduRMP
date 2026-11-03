@@ -68,7 +68,7 @@
         <span class="input-group-text">
             <img width="30" height="30" src="https://img.icons8.com/metro/26/22C3E6/password.png" alt="password" />
         </span>
-        <input type="password" class="form-control text-uppercase" id="password" name="password" placeholder="Ingresa tu contraseña" required>
+        <input type="password" class="form-control" id="password" name="password" placeholder="Ingresa tu contraseña" required>
         <span class="password-toggle" id="togglePassword">
             <i class="fas fa-eye"></i>
         </span>

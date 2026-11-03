@@ -48,6 +48,18 @@ $lista_tareas = $tareaModel->obtenerPorClase($id_clase);
 $periodo_actual = 'Trimestre 1';
 $sabana = $profesorModel->obtenerSabana($id_clase, $periodo_actual);
 
+// Calificaciones de la BOLETA trimestral ya capturadas (sección "Boleta Trimestral"):
+// [id_alumno => ['trimestre_1' => '8.5', 'trimestre_2' => '9.0', ...]]
+$sabana_trimestral = [];
+try {
+    require_once __DIR__ . '/../models/Boleta.php';
+    $boletaModel = new Boleta();
+    $sabana_trimestral = $boletaModel->obtenerPorClase((int)$id_clase, $boletaModel->cicloActual());
+} catch (Throwable $e) {
+    // Si aún no existe la tabla (falta correr la migración), la página sigue funcionando
+    error_log('ProfesorGrupoController (boleta): ' . $e->getMessage());
+}
+
 // Datos de sesión
 $rol = 'profesor';
 $nombre_usuario = $_SESSION['nombre'];

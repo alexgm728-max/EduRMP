@@ -2,6 +2,25 @@
 // Bloqueo: mientras el usuario deba cambiar su contraseña, solo puede ver la pantalla de cambio.
 // (La pantalla y el destino los define AuthController en $_SESSION['url_cambio_password'].)
 if (session_status() === PHP_SESSION_NONE) session_start();
+
+// Revalidar contra la BD mientras la sesión diga "pendiente": si ya cambió su contraseña por
+// cualquier vía (aunque no haya sido PasswordController), se libera aquí mismo y no vuelve a rebotar.
+if (!empty($_SESSION['debe_cambiar_password']) && !empty($_SESSION['id_usuario'])) {
+    try {
+        require_once __DIR__ . '/../../config/db.php';
+        $conn_guard = (new Database())->getConnection();
+        $stmt_guard = $conn_guard->prepare("SELECT debe_cambiar_password FROM usuarios WHERE id_usuario = :id");
+        $stmt_guard->execute([':id' => $_SESSION['id_usuario']]);
+        $valor_guard = $stmt_guard->fetchColumn();
+        if ($valor_guard !== false && (int)$valor_guard === 0) {
+            $_SESSION['debe_cambiar_password'] = false;
+            unset($_SESSION['url_cambio_password']);
+        }
+    } catch (Throwable $e) {
+        error_log('header.php (guard contraseña): ' . $e->getMessage());
+    }
+}
+
 if (!empty($_SESSION['debe_cambiar_password']) && !empty($_SESSION['url_cambio_password'])) {
     if (basename($_SERVER['SCRIPT_NAME']) !== basename($_SESSION['url_cambio_password'])) {
         $destino_cambio = '../' . $_SESSION['url_cambio_password'] . '?cambiar_pass=1';

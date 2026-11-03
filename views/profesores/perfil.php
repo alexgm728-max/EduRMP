@@ -161,5 +161,9 @@ $debe_cambiar = !empty($_SESSION['debe_cambiar_password']);
     </div>
 </div>
 
+<script>
+    // Lo decide el servidor (no la URL): true solo si el cambio de contraseña sigue pendiente
+    window.DEBE_CAMBIAR_PASSWORD = <?php echo $debe_cambiar ? 'true' : 'false'; ?>;
+</script>
 <script src="../../assets/js/profesor_perfil.js"></script>
 <?php include '../layouts/footer.php'; ?>

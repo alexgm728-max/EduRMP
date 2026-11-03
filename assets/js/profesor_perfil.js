@@ -5,11 +5,15 @@ incluye cambio de foto y actualización de contraseña
 la foto sigue en ProfesorPerfilController) */
 
 // 0. Cambio obligatorio: llegó redirigido desde el login (?cambiar_pass=1)
+
 document.addEventListener('DOMContentLoaded', function () {
+    const tarjeta = document.getElementById('tarjetaSeguridadCuenta');
+    const inputNueva = document.getElementById('passNew');
+    const inputConfirm = document.getElementById('passConfirm');
     const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('cambiar_pass') === '1') {
-        const tarjeta = document.getElementById('tarjetaSeguridadCuenta');
-        const inputNueva = document.getElementById('passNew');
+
+    // 1. El modal solo sale si el SERVIDOR dice que el cambio sigue pendiente
+    if (urlParams.get('cambiar_pass') === '1' && window.DEBE_CAMBIAR_PASSWORD === true) {
         Swal.fire({
             title: 'Actualización Requerida',
             html: `
@@ -33,18 +37,21 @@ document.addEventListener('DOMContentLoaded', function () {
                 tarjeta.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 tarjeta.classList.add('tarjeta-cambio-destacada');
             }
-            if (inputNueva) {
-                inputNueva.focus();
-            }
+            if (inputNueva) inputNueva.focus();
         });
+    } else if (urlParams.has('cambiar_pass')) {
+        // Ya la cambió: se quita el parámetro para que recargar no vuelva a pedirla
+        urlParams.delete('cambiar_pass');
+        const qs = urlParams.toString();
+        history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : ''));
     }
-// 2. Escuchadores para actualizar la lista vertical en tiempo real
-    const inputNueva = document.getElementById('passNew');
-    const inputConfirm = document.getElementById('passConfirm');
 
+    // 2. Lista vertical de requisitos en tiempo real
     if (inputNueva) inputNueva.addEventListener('input', verificarPalomitasVerticales);
     if (inputConfirm) inputConfirm.addEventListener('input', verificarPalomitasVerticales);
 });
+
+
 
 // =========================================================================
 // 1. EVALUACIÓN Y PALOMITAS VERTICALES EN VIVO
@@ -150,7 +157,11 @@ function actualizarItemVertical(idElemento, cumplido) {
     }
 
     // 3. Guardar cambio de contraseña
-    function guardarCambiosPerfil() {
+    function guardarCambiosPerfil(e) {
+        // El formulario tiene botón "submit": sin esto el navegador recarga la página
+        // en cuanto sale el modal de confirmación, y por eso desaparecía al instante.
+        if (e && typeof e.preventDefault === 'function') e.preventDefault();
+
         // En el cambio obligatorio no se pide la contraseña actual (el campo ni se muestra)
         const campoActual = document.getElementById('passCurrent');
         const passCurrent = campoActual ? campoActual.value : '';
@@ -217,7 +228,13 @@ function actualizarItemVertical(idElemento, cumplido) {
                         const tarjeta = document.getElementById('tarjetaSeguridadCuenta');
                         if (tarjeta) tarjeta.classList.remove('tarjeta-cambio-destacada');
 
-                        Swal.fire('¡Listo!', data.message, 'success').then(() => {
+                        Swal.fire({
+                            icon: 'success',
+                            title: '¡Listo!',
+                            text: data.message,
+                            confirmButtonText: 'Continuar',
+                            allowOutsideClick: false
+                        }).then(() => {
                             const urlParams = new URLSearchParams(window.location.search);
                             if (urlParams.get('cambiar_pass') === '1') {
                                 window.location.href = data.redirect || 'dashboard.php';
