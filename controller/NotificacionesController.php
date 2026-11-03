@@ -65,25 +65,42 @@ try {
             ];
         }
 
-        // 2. ANUNCIOS (Usamos fecha_publicacion)
-        // Nota: Asegúrate de que id_anuncio_clase sea correcto según tu DB
-        $sql2 = "SELECT a.id_anuncio_clase, a.titulo, m.nombre_materia, a.fecha_publicacion
+        // 2. ANUNCIOS DE CLASE (Usamos fecha_publicacion)
+        // Los avisos "para todo el grupo" + los dirigidos a ESTE alumno.
+        // Un aviso para alumnos específicos NO debe notificar a los demás compañeros del grupo.
+        $sql2 = "SELECT a.id_anuncio_clase, a.titulo, a.alcance, m.nombre_materia, a.fecha_publicacion
                  FROM anuncios_clase a
                  INNER JOIN clases c ON a.id_clase = c.id_clase
                  INNER JOIN materias m ON c.id_materia = m.id_materia
                  INNER JOIN usuarios u ON c.id_grupo = u.id_grupo
                  WHERE u.id_usuario = :id
+                   AND (a.alcance = 'grupo'
+                        OR EXISTS (SELECT 1 FROM anuncios_clase_destinatarios d
+                                    WHERE d.id_anuncio_clase = a.id_anuncio_clase AND d.id_alumno = :id_dest))
                  ORDER BY a.fecha_publicacion DESC LIMIT 5";
 
-        $stmt2 = $conn->prepare($sql2);
-        $stmt2->execute([':id' => $id_usuario]);
+        try {
+            $stmt2 = $conn->prepare($sql2);
+            $stmt2->execute([':id' => $id_usuario, ':id_dest' => $id_usuario]);
+        } catch (Exception $e) {
+            // Respaldo: si aún no se corrió la migración de anuncios, todos los avisos son de grupo (como antes)
+            $stmt2 = $conn->prepare("SELECT a.id_anuncio_clase, a.titulo, m.nombre_materia, a.fecha_publicacion
+                 FROM anuncios_clase a
+                 INNER JOIN clases c ON a.id_clase = c.id_clase
+                 INNER JOIN materias m ON c.id_materia = m.id_materia
+                 INNER JOIN usuarios u ON c.id_grupo = u.id_grupo
+                 WHERE u.id_usuario = :id
+                 ORDER BY a.fecha_publicacion DESC LIMIT 5");
+            $stmt2->execute([':id' => $id_usuario]);
+        }
         $anuncios = $stmt2->fetchAll(PDO::FETCH_ASSOC);
 
         foreach ($anuncios as $a) {
+            $es_para_el = (($a['alcance'] ?? 'grupo') === 'alumnos');
             $notificaciones[] = [
                 'id' => 'anuncio_' . $a['id_anuncio_clase'],
                 'titulo' => 'Aviso: ' . $a['titulo'],
-                'texto' => $a['nombre_materia'],
+                'texto' => $a['nombre_materia'] . ($es_para_el ? ' • Para ti' : ''),
                 'fecha_raw' => $a['fecha_publicacion'],
                 'fecha_texto' => formatearFechaRelativa($a['fecha_publicacion']),
                 'icono' => 'fa-bullhorn',

@@ -754,6 +754,15 @@ $tema = !empty($info_clase['color']) ? $info_clase['color'] : 'primary';
                                         </div>
                                         <small class="text-muted d-block mb-3">
                                             <i class="fa-regular fa-clock me-1"></i> Publicado: <?php echo date('d M Y, h:i A', strtotime($anuncio['fecha_publicacion'])); ?>
+                                            <?php if (($anuncio['alcance'] ?? 'grupo') === 'alumnos'): $n_dest = (int)($anuncio['total_destinatarios'] ?? 0); ?>
+                                                <span class="badge bg-primary-subtle text-primary-emphasis rounded-pill ms-2">
+                                                    <i class="fa-solid fa-user-group me-1"></i> Para <?php echo $n_dest; ?> alumno<?php echo $n_dest === 1 ? '' : 's'; ?>
+                                                </span>
+                                            <?php else: ?>
+                                                <span class="badge bg-success-subtle text-success-emphasis rounded-pill ms-2">
+                                                    <i class="fa-solid fa-users me-1"></i> Todo el grupo
+                                                </span>
+                                            <?php endif; ?>
                                         </small>
                                         <p class="text-secondary mb-0" style="white-space: pre-line;">
                                             <?php echo htmlspecialchars($anuncio['descripcion']); ?>

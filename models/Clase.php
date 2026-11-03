@@ -103,22 +103,117 @@ class Clase {
         $res = $stmt->fetch(PDO::FETCH_ASSOC);
         return $res ? $res['id_usuario'] : false;
     }
-    // --- NUEVO: ANUNCIOS DE CLASE ---
+    // --- ANUNCIOS DE CLASE ---
+    // Dos tipos: 'grupo' (lo ve todo el grupo) y 'alumnos' (solo los alumnos elegidos,
+    // guardados en anuncios_clase_destinatarios).
 
-    public function crearAnuncio($id_clase, $titulo, $mensaje) {
-        $sql = "INSERT INTO anuncios_clase (id_clase, titulo, mensaje) VALUES (:id, :tit, :msg)";
-        $stmt = $this->conn->prepare($sql);
-        return $stmt->execute([':id'=>$id_clase, ':tit'=>$titulo, ':msg'=>$mensaje]);
+    // ¿La clase pertenece a este profesor?
+    public function esDelProfesor($id_clase, $id_profesor) {
+        $stmt = $this->conn->prepare("SELECT 1 FROM clases WHERE id_clase = :c AND id_profesor = :p LIMIT 1");
+        $stmt->execute([':c' => $id_clase, ':p' => $id_profesor]);
+        return (bool)$stmt->fetchColumn();
     }
 
+    // Ids de los alumnos que pertenecen al grupo de la clase
+    public function obtenerIdsAlumnos($id_clase) {
+        $stmt = $this->conn->prepare(
+            "SELECT u.id_usuario
+             FROM usuarios u
+             INNER JOIN clases c ON c.id_grupo = u.id_grupo
+             WHERE c.id_clase = :c AND u.id_rol = 3"
+        );
+        $stmt->execute([':c' => $id_clase]);
+        return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+    }
+
+    // Publica un anuncio. $alcance = 'grupo' o 'alumnos'; con 'alumnos' hay que mandar los ids.
+    // Todo ocurre en una transacción: o se guarda el anuncio completo con sus destinatarios, o nada.
+    public function crearAnuncio($id_clase, $titulo, $mensaje, $alcance = 'grupo', array $ids_alumnos = []) {
+        try {
+            $this->conn->beginTransaction();
+
+            $stmt = $this->conn->prepare(
+                "INSERT INTO anuncios_clase (id_clase, titulo, mensaje, alcance) VALUES (:id, :tit, :msg, :alc)"
+            );
+            $stmt->execute([':id' => $id_clase, ':tit' => $titulo, ':msg' => $mensaje, ':alc' => $alcance]);
+            $id_anuncio = (int)$this->conn->lastInsertId();
+
+            if ($alcance === 'alumnos') {
+                $dest = $this->conn->prepare(
+                    "INSERT INTO anuncios_clase_destinatarios (id_anuncio_clase, id_alumno) VALUES (:a, :al)"
+                );
+                foreach ($ids_alumnos as $id_alumno) {
+                    $dest->execute([':a' => $id_anuncio, ':al' => $id_alumno]);
+                }
+            }
+
+            $this->conn->commit();
+            return true;
+        } catch (Throwable $e) {
+            if ($this->conn->inTransaction()) {
+                $this->conn->rollBack();
+            }
+            error_log('Clase::crearAnuncio -> ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    // Anuncios de una clase (vista del profesor). Incluye el tipo y, si es para alumnos, cuántos son.
     public function obtenerAnuncios($id_clase) {
         // Seleccionamos columnas similares a las tareas para facilitar la mezcla
-        $sql = "SELECT id_anuncio_clase as id, titulo, mensaje as descripcion, fecha_publicacion, 'anuncio' as tipo 
-                FROM anuncios_clase 
-                WHERE id_clase = :id 
-                ORDER BY fecha_publicacion DESC";
+        try {
+            $sql = "SELECT ac.id_anuncio_clase AS id, ac.titulo, ac.mensaje AS descripcion,
+                           ac.fecha_publicacion, 'anuncio' AS tipo, ac.alcance,
+                           (SELECT COUNT(*) FROM anuncios_clase_destinatarios d
+                             WHERE d.id_anuncio_clase = ac.id_anuncio_clase) AS total_destinatarios
+                    FROM anuncios_clase ac
+                    WHERE ac.id_clase = :id
+                    ORDER BY ac.fecha_publicacion DESC";
+            $stmt = $this->conn->prepare($sql);
+            $stmt->execute([':id' => $id_clase]);
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch (Throwable $e) {
+            // Respaldo si aún no se corrió la migración: se ven como anuncios de grupo
+            error_log('Clase::obtenerAnuncios (respaldo) -> ' . $e->getMessage());
+            $sql = "SELECT id_anuncio_clase AS id, titulo, mensaje AS descripcion, fecha_publicacion,
+                           'anuncio' AS tipo, 'grupo' AS alcance, 0 AS total_destinatarios
+                    FROM anuncios_clase
+                    WHERE id_clase = :id
+                    ORDER BY fecha_publicacion DESC";
+            $stmt = $this->conn->prepare($sql);
+            $stmt->execute([':id' => $id_clase]);
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        }
+    }
+
+    // Elimina un anuncio de ESA clase (los destinatarios se borran en cascada). True si existía.
+    public function eliminarAnuncio($id_anuncio, $id_clase) {
+        $stmt = $this->conn->prepare("DELETE FROM anuncios_clase WHERE id_anuncio_clase = :a AND id_clase = :c");
+        $stmt->execute([':a' => $id_anuncio, ':c' => $id_clase]);
+        return $stmt->rowCount() > 0;
+    }
+
+    // Anuncios que ve UN alumno: los de grupo de las clases de su grupo + los dirigidos a él.
+    // (Para alumnos/anuncios.php y las notificaciones; todavía no está conectado a ninguna vista.)
+    public function obtenerAnunciosAlumno($id_alumno, $limite = 50) {
+        $sql = "SELECT ac.id_anuncio_clase AS id, ac.titulo, ac.mensaje, ac.fecha_publicacion, ac.alcance,
+                       m.nombre_materia, c.icono, c.color,
+                       p.nombre AS profesor_nombre, p.apellido_paterno AS profesor_apellido
+                FROM anuncios_clase ac
+                INNER JOIN clases c ON c.id_clase = ac.id_clase
+                INNER JOIN materias m ON m.id_materia = c.id_materia
+                INNER JOIN usuarios p ON p.id_usuario = c.id_profesor
+                INNER JOIN usuarios a ON a.id_usuario = :alumno AND a.id_grupo = c.id_grupo
+                WHERE ac.alcance = 'grupo'
+                   OR EXISTS (SELECT 1 FROM anuncios_clase_destinatarios d
+                               WHERE d.id_anuncio_clase = ac.id_anuncio_clase AND d.id_alumno = :alumno_dest)
+                ORDER BY ac.fecha_publicacion DESC
+                LIMIT :limite";
         $stmt = $this->conn->prepare($sql);
-        $stmt->execute([':id' => $id_clase]);
+        $stmt->bindValue(':alumno', (int)$id_alumno, PDO::PARAM_INT);
+        $stmt->bindValue(':alumno_dest', (int)$id_alumno, PDO::PARAM_INT);
+        $stmt->bindValue(':limite', (int)$limite, PDO::PARAM_INT);
+        $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }

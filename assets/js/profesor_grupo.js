@@ -488,8 +488,47 @@ function abrirModalAnuncio() {
 }
 
 function guardarAnuncioClase() {
-    const form = document.getElementById('formAnuncioClase');
-    const formData = new FormData(form);
+    // El modal no es un <form>: se leen los campos por su id
+    const idClase = document.getElementById('idClaseActual').value;
+    const titulo = document.getElementById('tituloAviso').value.trim();
+    const mensaje = document.getElementById('mensajeAviso').value.trim();
+    const especificos = document.getElementById('switchEspecificos').checked;
+    const btn = document.getElementById('btnPublicarAviso');
+
+    if (!titulo || !mensaje) {
+        Swal.fire('Atención', 'Escribe el título y el mensaje del aviso.', 'warning');
+        return;
+    }
+
+    // Tipo 1: todo el grupo. Tipo 2: solo los alumnos marcados
+    let idsAlumnos = [];
+    if (especificos) {
+        idsAlumnos = Array.from(document.querySelectorAll('.check-alumno-aviso:checked')).map(c => c.value);
+        if (idsAlumnos.length === 0) {
+            Swal.fire('Atención', 'Marca al menos un alumno, o desactiva "alumnos específicos" para enviarlo a todo el grupo.', 'warning');
+            return;
+        }
+    }
+
+    const formData = new FormData();
+    formData.append('accion', 'crear');
+    formData.append('id_clase', idClase);
+    formData.append('titulo', titulo);
+    formData.append('mensaje', mensaje);
+    formData.append('alcance', especificos ? 'alumnos' : 'grupo');
+    if (especificos) formData.append('ids_alumnos', JSON.stringify(idsAlumnos));
+
+    const textoBtn = btn ? btn.innerHTML : '';
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Publicando...';
+    }
+    const restaurarBtn = () => {
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = textoBtn;
+        }
+    };
 
     fetch('../../controller/AnuncioClaseAcciones.php', {
         method: 'POST',
@@ -505,14 +544,16 @@ function guardarAnuncioClase() {
                     showConfirmButton: false,
                     timer: 1500
                 }).then(() => {
-                    location.reload(); 
+                    recargarEnSeccion('anuncios');
                 });
             } else {
-                Swal.fire('Error', data.message, 'error');
+                restaurarBtn();
+                Swal.fire('Error', data.message || 'No se pudo publicar el aviso.', 'error');
             }
         })
         .catch(error => {
             console.error(error);
+            restaurarBtn();
             Swal.fire('Error', 'Hubo un problema de conexión', 'error');
         });
 }
@@ -525,13 +566,53 @@ function eliminarAnuncio(id) {
         showCancelButton: true,
         confirmButtonColor: '#d33',
         cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Sí, eliminar'
+        confirmButtonText: 'Sí, eliminar',
+        cancelButtonText: 'Cancelar'
     }).then((result) => {
-        if (result.isConfirmed) {
-            Swal.fire('Eliminado', 'El aviso ha sido borrado.', 'success');
-        }
-    })
+        if (!result.isConfirmed) return;
+
+        const formData = new FormData();
+        formData.append('accion', 'eliminar');
+        formData.append('id_clase', document.getElementById('idClaseActual').value);
+        formData.append('id_anuncio', id);
+
+        fetch('../../controller/AnuncioClaseAcciones.php', {
+            method: 'POST',
+            body: formData
+        })
+            .then(r => r.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    Swal.fire({ icon: 'success', title: 'Eliminado', text: data.message, showConfirmButton: false, timer: 1200 })
+                        .then(() => recargarEnSeccion('anuncios'));
+                } else {
+                    Swal.fire('Error', data.message || 'No se pudo eliminar el aviso.', 'error');
+                }
+            })
+            .catch(error => {
+                console.error(error);
+                Swal.fire('Error', 'Hubo un problema de conexión', 'error');
+            });
+    });
 }
+
+// Recarga la página y vuelve a abrir la misma sección (si no, regresaría a la primera)
+function recargarEnSeccion(seccion) {
+    try { sessionStorage.setItem('seccionAlRecargar', seccion); } catch (e) { /* sin storage: solo recarga */ }
+    location.reload();
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    let seccion = null;
+    try {
+        seccion = sessionStorage.getItem('seccionAlRecargar');
+        sessionStorage.removeItem('seccionAlRecargar');
+    } catch (e) { /* sin storage */ }
+
+    if (seccion && typeof mostrarSeccion === 'function') {
+        mostrarSeccion(seccion);
+    }
+});
 
 // ============================================
 // FUNCIÓN UNIFICADA DE EXPORTACIÓN
