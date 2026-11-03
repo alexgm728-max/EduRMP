@@ -1,5 +1,7 @@
 <?php
 // views/admin/enlaces_whatsapp.php
+require_once '../../controller/AdminEnlacesWhatsappController.php';
+
 include '../layouts/header.php';
 include '../layouts/sidebar.php';
 include '../layouts/navbar.php';
@@ -116,84 +118,93 @@ include '../layouts/navbar.php';
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr class="fila-grupo">
-                                    <td class="ps-4">
-                                        <div class="d-flex align-items-center">
-                                            <div class="rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; background-color: #fef9c3; color: #ca8a04;">
-                                                <i class="fa-solid fa-users"></i>
-                                            </div>
-                                            <div>
-                                                <span class="fw-bold nombre-grupo-texto d-block nombre-grupo">1° "A"</span>
-                                                <small class="text-secondary">Turno Matutino</small>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="d-flex align-items-center text-truncate" style="max-width: 380px;">
-                                            <i class="fa-brands fa-whatsapp text-success fs-5 me-2"></i>
-                                            <a href="https://chat.whatsapp.com/EjemploGrupo1A" target="_blank" class="text-decoration-none font-monospace small enlace-whatsapp-texto enlace-texto">
-                                                https://chat.whatsapp.com/EjemploGrupo1A
-                                            </a>
-                                        </div>
-                                    </td>
-                                    <td class="text-center">
-                                        <span class="badge bg-success bg-opacity-10 text-success border border-success rounded-pill px-3 py-1">
-                                            <i class="fa-solid fa-circle-check me-1"></i> Asignado
-                                        </span>
-                                    </td>
-                                    <td class="text-center align-middle">
-                                        <div class="d-flex justify-content-center align-items-center gap-1">
-                                            <button class="btn btn-light text-primary btn-sm rounded-circle shadow-sm" 
-                                                    onclick="abrirModalEditar(1, '1° A', 'Matutino', 'https://chat.whatsapp.com/EjemploGrupo1A')" 
-                                                    title="Modificar Enlace" style="width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;">
-                                                <i class="fa-solid fa-pen-to-square"></i>
-                                            </button>
-                                            <button class="btn btn-light text-success btn-sm rounded-circle shadow-sm" 
-                                                    onclick="probarEnlace('https://chat.whatsapp.com/EjemploGrupo1A')" 
-                                                    title="Probar / Abrir Link" style="width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;">
-                                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                                            </button>
-                                            <button class="btn btn-light text-danger btn-sm rounded-circle shadow-sm" 
-                                                    onclick="confirmarEliminarEnlace(1, '1° A')" 
-                                                    title="Quitar Enlace" style="width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;">
-                                                <i class="fa-solid fa-trash"></i>
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
+                                <?php if (empty($grupos_matutino)): ?>
+                                    <tr>
+                                        <td colspan="4" class="text-center text-secondary py-4">
+                                            <?php echo $error_enlaces ? 'No se pudieron cargar los grupos. Revisa que se haya corrido la migración.' : 'No hay grupos registrados en este turno.'; ?>
+                                        </td>
+                                    </tr>
+                                <?php endif; ?>
 
+                                <?php foreach ($grupos_matutino as $g):
+                                    $tiene_enlace = !empty($g['enlace_whatsapp']);
+                                    $nombre_corto = $g['nombre_grado'] . '° ' . $g['nombre_grupo'];
+                                    $js_nombre = htmlspecialchars(json_encode($nombre_corto, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8');
+                                    $js_turno = htmlspecialchars(json_encode($g['turno']), ENT_QUOTES, 'UTF-8');
+                                    $js_url = htmlspecialchars(json_encode((string)$g['enlace_whatsapp']), ENT_QUOTES, 'UTF-8');
+                                ?>
                                 <tr class="fila-grupo">
                                     <td class="ps-4">
                                         <div class="d-flex align-items-center">
-                                            <div class="bg-secondary bg-opacity-10 text-secondary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
-                                                <i class="fa-solid fa-users"></i>
-                                            </div>
+                                            <?php if ($tiene_enlace): ?>
+                                                <div class="rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; background-color: #fef9c3; color: #ca8a04;">
+                                                    <i class="fa-solid fa-users"></i>
+                                                </div>
+                                            <?php else: ?>
+                                                <div class="bg-secondary bg-opacity-10 text-secondary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                                    <i class="fa-solid fa-users"></i>
+                                                </div>
+                                            <?php endif; ?>
                                             <div>
-                                                <span class="fw-bold nombre-grupo-texto d-block nombre-grupo">1° "B"</span>
-                                                <small class="text-secondary">Turno Matutino</small>
+                                                <span class="fw-bold nombre-grupo-texto d-block nombre-grupo"><?php echo htmlspecialchars($g['nombre_grado']); ?>° "<?php echo htmlspecialchars($g['nombre_grupo']); ?>"</span>
+                                                <small class="text-secondary">Turno <?php echo htmlspecialchars($g['turno']); ?></small>
                                             </div>
                                         </div>
                                     </td>
                                     <td>
-                                        <span class="text-secondary small fst-italic">
-                                            <i class="fa-solid fa-link-slash me-1"></i> Sin enlace registrado
-                                        </span>
+                                        <?php if ($tiene_enlace): ?>
+                                            <div class="d-flex align-items-center text-truncate" style="max-width: 380px;">
+                                                <i class="fa-brands fa-whatsapp text-success fs-5 me-2"></i>
+                                                <a href="<?php echo htmlspecialchars($g['enlace_whatsapp']); ?>" target="_blank" rel="noopener noreferrer" class="text-decoration-none font-monospace small enlace-whatsapp-texto enlace-texto">
+                                                    <?php echo htmlspecialchars($g['enlace_whatsapp']); ?>
+                                                </a>
+                                            </div>
+                                        <?php else: ?>
+                                            <span class="text-secondary small fst-italic">
+                                                <i class="fa-solid fa-link-slash me-1"></i> Sin enlace registrado
+                                            </span>
+                                        <?php endif; ?>
                                     </td>
                                     <td class="text-center">
-                                        <span class="badge bg-secondary bg-opacity-10 text-secondary border rounded-pill px-3 py-1">
-                                            Pendiente
-                                        </span>
+                                        <?php if ($tiene_enlace): ?>
+                                            <span class="badge bg-success bg-opacity-10 text-success border border-success rounded-pill px-3 py-1">
+                                                <i class="fa-solid fa-circle-check me-1"></i> Asignado
+                                            </span>
+                                        <?php else: ?>
+                                            <span class="badge bg-secondary bg-opacity-10 text-secondary border rounded-pill px-3 py-1">
+                                                Pendiente
+                                            </span>
+                                        <?php endif; ?>
                                     </td>
                                     <td class="text-center align-middle">
                                         <div class="d-flex justify-content-center align-items-center gap-1">
-                                            <button class="btn btn-warning text-dark btn-sm rounded-pill px-3 shadow-sm fw-semibold" 
-                                                    onclick="abrirModalEditar(2, '1° B', 'Matutino', '')" 
-                                                    style="font-size: 0.78rem;">
-                                                <i class="fa-solid fa-plus me-1"></i> Asignar
-                                            </button>
+                                            <?php if ($tiene_enlace): ?>
+                                                <button class="btn btn-light text-primary btn-sm rounded-circle shadow-sm" 
+                                                        onclick="abrirModalEditar(<?php echo (int)$g['id_grupo']; ?>, <?php echo $js_nombre; ?>, <?php echo $js_turno; ?>, <?php echo $js_url; ?>)" 
+                                                        title="Modificar Enlace" style="width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;">
+                                                    <i class="fa-solid fa-pen-to-square"></i>
+                                                </button>
+                                                <button class="btn btn-light text-success btn-sm rounded-circle shadow-sm" 
+                                                        onclick="probarEnlace(<?php echo $js_url; ?>)" 
+                                                        title="Probar / Abrir Link" style="width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;">
+                                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                                </button>
+                                                <button class="btn btn-light text-danger btn-sm rounded-circle shadow-sm" 
+                                                        onclick="confirmarEliminarEnlace(<?php echo (int)$g['id_grupo']; ?>, <?php echo $js_nombre; ?>)" 
+                                                        title="Quitar Enlace" style="width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                </button>
+                                            <?php else: ?>
+                                                <button class="btn btn-warning text-dark btn-sm rounded-pill px-3 shadow-sm fw-semibold" 
+                                                        onclick="abrirModalEditar(<?php echo (int)$g['id_grupo']; ?>, <?php echo $js_nombre; ?>, <?php echo $js_turno; ?>, '')" 
+                                                        style="font-size: 0.78rem;">
+                                                    <i class="fa-solid fa-plus me-1"></i> Asignar
+                                                </button>
+                                            <?php endif; ?>
                                         </div>
                                     </td>
                                 </tr>
+                                <?php endforeach; ?>
                             </tbody>
                         </table>
                     </div>
@@ -257,51 +268,93 @@ include '../layouts/navbar.php';
                                 </tr>
                             </thead>
                             <tbody>
+                                <?php if (empty($grupos_vespertino)): ?>
+                                    <tr>
+                                        <td colspan="4" class="text-center text-secondary py-4">
+                                            <?php echo $error_enlaces ? 'No se pudieron cargar los grupos. Revisa que se haya corrido la migración.' : 'No hay grupos registrados en este turno.'; ?>
+                                        </td>
+                                    </tr>
+                                <?php endif; ?>
+
+                                <?php foreach ($grupos_vespertino as $g):
+                                    $tiene_enlace = !empty($g['enlace_whatsapp']);
+                                    $nombre_corto = $g['nombre_grado'] . '° ' . $g['nombre_grupo'];
+                                    $js_nombre = htmlspecialchars(json_encode($nombre_corto, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8');
+                                    $js_turno = htmlspecialchars(json_encode($g['turno']), ENT_QUOTES, 'UTF-8');
+                                    $js_url = htmlspecialchars(json_encode((string)$g['enlace_whatsapp']), ENT_QUOTES, 'UTF-8');
+                                ?>
                                 <tr class="fila-grupo">
                                     <td class="ps-4">
                                         <div class="d-flex align-items-center">
-                                            <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
-                                                <i class="fa-solid fa-users"></i>
-                                            </div>
+                                            <?php if ($tiene_enlace): ?>
+                                                <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                                    <i class="fa-solid fa-users"></i>
+                                                </div>
+                                            <?php else: ?>
+                                                <div class="bg-secondary bg-opacity-10 text-secondary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                                    <i class="fa-solid fa-users"></i>
+                                                </div>
+                                            <?php endif; ?>
                                             <div>
-                                                <span class="fw-bold nombre-grupo-texto d-block nombre-grupo">1° "A"</span>
-                                                <small class="text-secondary">Turno Vespertino</small>
+                                                <span class="fw-bold nombre-grupo-texto d-block nombre-grupo"><?php echo htmlspecialchars($g['nombre_grado']); ?>° "<?php echo htmlspecialchars($g['nombre_grupo']); ?>"</span>
+                                                <small class="text-secondary">Turno <?php echo htmlspecialchars($g['turno']); ?></small>
                                             </div>
                                         </div>
                                     </td>
                                     <td>
-                                        <div class="d-flex align-items-center text-truncate" style="max-width: 380px;">
-                                            <i class="fa-brands fa-whatsapp text-success fs-5 me-2"></i>
-                                            <a href="https://chat.whatsapp.com/EjemploVesp1A" target="_blank" class="text-decoration-none font-monospace small enlace-whatsapp-texto enlace-texto">
-                                                https://chat.whatsapp.com/EjemploVesp1A
-                                            </a>
-                                        </div>
+                                        <?php if ($tiene_enlace): ?>
+                                            <div class="d-flex align-items-center text-truncate" style="max-width: 380px;">
+                                                <i class="fa-brands fa-whatsapp text-success fs-5 me-2"></i>
+                                                <a href="<?php echo htmlspecialchars($g['enlace_whatsapp']); ?>" target="_blank" rel="noopener noreferrer" class="text-decoration-none font-monospace small enlace-whatsapp-texto enlace-texto">
+                                                    <?php echo htmlspecialchars($g['enlace_whatsapp']); ?>
+                                                </a>
+                                            </div>
+                                        <?php else: ?>
+                                            <span class="text-secondary small fst-italic">
+                                                <i class="fa-solid fa-link-slash me-1"></i> Sin enlace registrado
+                                            </span>
+                                        <?php endif; ?>
                                     </td>
                                     <td class="text-center">
-                                        <span class="badge bg-success bg-opacity-10 text-success border border-success rounded-pill px-3 py-1">
-                                            <i class="fa-solid fa-circle-check me-1"></i> Asignado
-                                        </span>
+                                        <?php if ($tiene_enlace): ?>
+                                            <span class="badge bg-success bg-opacity-10 text-success border border-success rounded-pill px-3 py-1">
+                                                <i class="fa-solid fa-circle-check me-1"></i> Asignado
+                                            </span>
+                                        <?php else: ?>
+                                            <span class="badge bg-secondary bg-opacity-10 text-secondary border rounded-pill px-3 py-1">
+                                                Pendiente
+                                            </span>
+                                        <?php endif; ?>
                                     </td>
                                     <td class="text-center align-middle">
                                         <div class="d-flex justify-content-center align-items-center gap-1">
-                                            <button class="btn btn-light text-primary btn-sm rounded-circle shadow-sm" 
-                                                    onclick="abrirModalEditar(3, '1° A', 'Vespertino', 'https://chat.whatsapp.com/EjemploVesp1A')" 
-                                                    title="Modificar Enlace" style="width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;">
-                                                <i class="fa-solid fa-pen-to-square"></i>
-                                            </button>
-                                            <button class="btn btn-light text-success btn-sm rounded-circle shadow-sm" 
-                                                    onclick="probarEnlace('https://chat.whatsapp.com/EjemploVesp1A')" 
-                                                    title="Probar / Abrir Link" style="width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;">
-                                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                                            </button>
-                                            <button class="btn btn-light text-danger btn-sm rounded-circle shadow-sm" 
-                                                    onclick="confirmarEliminarEnlace(3, '1° A')" 
-                                                    title="Quitar Enlace" style="width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;">
-                                                <i class="fa-solid fa-trash"></i>
-                                            </button>
+                                            <?php if ($tiene_enlace): ?>
+                                                <button class="btn btn-light text-primary btn-sm rounded-circle shadow-sm" 
+                                                        onclick="abrirModalEditar(<?php echo (int)$g['id_grupo']; ?>, <?php echo $js_nombre; ?>, <?php echo $js_turno; ?>, <?php echo $js_url; ?>)" 
+                                                        title="Modificar Enlace" style="width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;">
+                                                    <i class="fa-solid fa-pen-to-square"></i>
+                                                </button>
+                                                <button class="btn btn-light text-success btn-sm rounded-circle shadow-sm" 
+                                                        onclick="probarEnlace(<?php echo $js_url; ?>)" 
+                                                        title="Probar / Abrir Link" style="width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;">
+                                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                                </button>
+                                                <button class="btn btn-light text-danger btn-sm rounded-circle shadow-sm" 
+                                                        onclick="confirmarEliminarEnlace(<?php echo (int)$g['id_grupo']; ?>, <?php echo $js_nombre; ?>)" 
+                                                        title="Quitar Enlace" style="width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                </button>
+                                            <?php else: ?>
+                                                <button class="btn btn-warning text-dark btn-sm rounded-pill px-3 shadow-sm fw-semibold" 
+                                                        onclick="abrirModalEditar(<?php echo (int)$g['id_grupo']; ?>, <?php echo $js_nombre; ?>, <?php echo $js_turno; ?>, '')" 
+                                                        style="font-size: 0.78rem;">
+                                                    <i class="fa-solid fa-plus me-1"></i> Asignar
+                                                </button>
+                                            <?php endif; ?>
                                         </div>
                                     </td>
                                 </tr>
+                                <?php endforeach; ?>
                             </tbody>
                         </table>
                     </div>

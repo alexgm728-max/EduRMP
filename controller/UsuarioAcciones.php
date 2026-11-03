@@ -277,3 +277,44 @@ try {
     echo json_encode(['status' => 'error', 'message' => 'Error Crítico: ' . $e->getMessage()]);
     exit();
 }
+
+// --- ACCIÓN 5: CAMBIAR GRUPO DE UN ALUMNO ---
+if ($accion === 'cambiar_grupo_alumno') {
+    $id_alumno = $_POST['id_alumno'] ?? '';
+    $id_nuevo_grupo = $_POST['id_grupo'] ?? '';
+
+    if (empty($id_alumno) || empty($id_nuevo_grupo)) {
+        echo json_encode(['status' => 'error', 'message' => 'Faltan datos para la transferencia.']);
+        exit();
+    }
+
+    try {
+        $db = new Database();
+        $conn = $db->getConnection();
+
+        $stmtCheck = $conn->prepare("SELECT id_grupo FROM usuarios WHERE id_usuario = :id_usuario AND id_rol = 3 LIMIT 1");
+        $stmtCheck->execute([':id_usuario' => $id_alumno]);
+        $alumno = $stmtCheck->fetch(PDO::FETCH_ASSOC);
+
+        if (!$alumno) {
+            echo json_encode(['status' => 'error', 'message' => 'Alumno no encontrado.']);
+            exit();
+        }
+
+        if ($alumno['id_grupo'] == $id_nuevo_grupo) {
+            echo json_encode(['status' => 'error', 'message' => 'El alumno ya pertenece a ese grupo y turno.']);
+            exit();
+        }
+
+        $stmtUpdate = $conn->prepare("UPDATE usuarios SET id_grupo = :nuevo_grupo WHERE id_usuario = :id_usuario");
+        $stmtUpdate->execute([
+            ':nuevo_grupo' => $id_nuevo_grupo,
+            ':id_usuario' => $id_alumno
+        ]);
+
+        echo json_encode(['status' => 'success', 'message' => 'Grupo actualizado correctamente.']);
+    } catch (PDOException $e) {
+        echo json_encode(['status' => 'error', 'message' => 'Error de BD: ' . $e->getMessage()]);
+    }
+    exit();
+}

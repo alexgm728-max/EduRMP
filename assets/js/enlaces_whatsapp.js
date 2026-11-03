@@ -115,79 +115,72 @@ function probarEnlace(url) {
     }
     window.open(url, '_blank');
 }
-
 // =========================================================================
-// 5. GUARDAR ENLACE (VALIDACIÓN Y MENSAJES DE ERROR / ÉXITO)
+// 5. GUARDAR ENLACE (CONEXIÓN AL BACKEND)
 // =========================================================================
 function guardarEnlace() {
     const idGrupo = document.getElementById('modalIdGrupo').value;
     const inputUrl = document.getElementById('inputUrlWhatsapp');
     const url = inputUrl.value.trim();
+    
+    let turno = '', grado = '', grupo = '';
 
-    // Si viene del botón superior (no tiene idGrupo aún), validamos que haya seleccionado los filtros
     if (!idGrupo) {
-        const turno = document.getElementById('modalSelectTurno').value;
-        const grado = document.getElementById('modalSelectGrado').value;
-        const grupo = document.getElementById('modalSelectGrupo').value;
+        turno = document.getElementById('modalSelectTurno').value;
+        grado = document.getElementById('modalSelectGrado').value;
+        grupo = document.getElementById('modalSelectGrupo').value;
 
         if (!turno || !grado || !grupo) {
-            Swal.fire({
-                icon: 'error',
-                title: 'Selección Incompleta',
-                text: 'Debes seleccionar el turno, grado y grupo correspondiente.',
-                confirmButtonColor: '#dc3545'
-            });
+            Swal.fire({ icon: 'error', title: 'Selección Incompleta', text: 'Debes seleccionar el turno, grado y grupo.', confirmButtonColor: '#dc3545' });
             return;
         }
     }
 
-    // ERROR 1: CAMPO VACÍO
     if (!url) {
-        Swal.fire({
-            icon: 'error',
-            title: 'Campo Requerido',
-            text: 'Por favor, ingresa el enlace de invitación de WhatsApp.',
-            confirmButtonColor: '#dc3545'
-        });
+        Swal.fire({ icon: 'error', title: 'Campo Requerido', text: 'Por favor, ingresa el enlace.', confirmButtonColor: '#dc3545' });
         inputUrl.focus();
         return;
     }
 
-    // ERROR 2: FORMATO INCORRECTO
     if (!url.startsWith('https://chat.whatsapp.com/')) {
-        Swal.fire({
-            icon: 'warning',
-            title: 'Formato no válido',
-            html: 'El enlace debe iniciar con:<br><code class="text-success fw-bold">https://chat.whatsapp.com/...</code>',
-            confirmButtonColor: '#ffc107'
-        });
+        Swal.fire({ icon: 'warning', title: 'Formato no válido', html: 'El enlace debe iniciar con:<br><code class="text-success fw-bold">https://chat.whatsapp.com/...</code>', confirmButtonColor: '#ffc107' });
         return;
     }
 
-    // MENSAJE DE PROCESO
-    Swal.fire({
-        title: 'Guardando enlace...',
-        text: 'Actualizando información del grupo escolar',
-        allowOutsideClick: false,
-        didOpen: () => Swal.showLoading()
+    Swal.fire({ title: 'Guardando enlace...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+    const formData = new FormData();
+    formData.append('accion', 'guardar_enlace');
+    formData.append('url_whatsapp', url);
+    if (idGrupo) formData.append('id_grupo', idGrupo);
+    else {
+        formData.append('turno', turno);
+        formData.append('grado', grado);
+        formData.append('grupo', grupo);
+    }
+
+    // Asegúrate de que la ruta apunte correctamente a tu controlador
+    fetch('../../controller/EnlacesWhatsappAcciones.php', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            if (modalEditarEnlaceObj) modalEditarEnlaceObj.hide();
+            Swal.fire({ icon: 'success', title: '¡Enlace Actualizado!', text: data.message, timer: 1600, showConfirmButton: false })
+            .then(() => location.reload()); 
+        } else {
+            Swal.fire({ icon: 'error', title: 'Error', text: data.message });
+        }
+    })
+    .catch(error => {
+        Swal.fire({ icon: 'error', title: 'Error del servidor', text: 'No se pudo procesar la solicitud.' });
     });
-
-    // SIMULACIÓN DE FEEDBACK VISUAL
-    setTimeout(() => {
-        if (modalEditarEnlaceObj) modalEditarEnlaceObj.hide();
-
-        Swal.fire({
-            icon: 'success',
-            title: '¡Enlace Actualizado!',
-            text: 'El enlace del grupo se configuró correctamente.',
-            timer: 1600,
-            showConfirmButton: false
-        });
-    }, 700);
 }
 
 // =========================================================================
-// 6. ELIMINAR ENLACE (CONFIRMACIÓN DOBLE VISUAL)
+// 6. ELIMINAR ENLACE (CONEXIÓN AL BACKEND)
 // =========================================================================
 function confirmarEliminarEnlace(idGrupo, nombreGrupo) {
     Swal.fire({
@@ -201,43 +194,28 @@ function confirmarEliminarEnlace(idGrupo, nombreGrupo) {
         cancelButtonText: 'Cancelar'
     }).then((result) => {
         if (result.isConfirmed) {
-            Swal.fire({
-                title: 'Eliminando...',
-                allowOutsideClick: false,
-                didOpen: () => Swal.showLoading()
+            Swal.fire({ title: 'Eliminando...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+            const formData = new FormData();
+            formData.append('accion', 'eliminar_enlace');
+            formData.append('id_grupo', idGrupo);
+
+            fetch('../../controller/EnlacesWhatsappAcciones.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    Swal.fire({ icon: 'success', title: 'Enlace Removido', text: data.message, timer: 1500, showConfirmButton: false })
+                    .then(() => location.reload());
+                } else {
+                    Swal.fire({ icon: 'error', title: 'Error', text: data.message });
+                }
+            })
+            .catch(error => {
+                Swal.fire({ icon: 'error', title: 'Error del servidor', text: 'No se pudo procesar la solicitud.' });
             });
-
-            setTimeout(() => {
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Enlace Removido',
-                    text: 'El grupo ahora figura sin enlace asignado.',
-                    timer: 1500,
-                    showConfirmButton: false
-                });
-            }, 600);
-        }
-    });
-}
-
-// =========================================================================
-// 7. FILTRAR TABLA POR SELECTOR DE GRADO Y GRUPO
-// =========================================================================
-function filtrarPorOpciones(idTabla, idSelectGrado, idSelectGrupo) {
-    const gradoSeleccionado = document.getElementById(idSelectGrado).value.trim();
-    const grupoSeleccionado = document.getElementById(idSelectGrupo).value.trim();
-    const filas = document.querySelectorAll(`#${idTabla} tbody tr.fila-grupo`);
-
-    filas.forEach(fila => {
-        const textoNombre = fila.querySelector('.nombre-grupo')?.innerText || '';
-
-        const coincideGrado = !gradoSeleccionado || textoNombre.includes(gradoSeleccionado);
-        const coincideGrupo = !grupoSeleccionado || textoNombre.includes(`"${grupoSeleccionado}"`) || textoNombre.includes(` ${grupoSeleccionado}`);
-
-        if (coincideGrado && coincideGrupo) {
-            fila.style.display = '';
-        } else {
-            fila.style.display = 'none';
         }
     });
 }

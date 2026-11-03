@@ -68,9 +68,9 @@ include '../layouts/navbar.php';
                 </div>
             <?php endif; ?>
 
-            // ==========================================
+            <!-- // ==========================================
             // AVISOS DE CLASE (solo alumnos)
-            // ==========================================
+            // ========================================== -->
 
             <?php if (($_SESSION['id_rol'] ?? 0) == 3): ?>
                 <div class="d-flex align-items-center justify-content-between mt-5 mb-4">

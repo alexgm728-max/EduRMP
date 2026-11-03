@@ -27,14 +27,28 @@ $id_alumno = $_SESSION['id_usuario'];
 // ========================================================================
 // 2. OBTENER GRADO, GRUPO Y TURNO PARA LÓGICA DE WHATSAPP (¡AHORA PARA TODOS!)
 // ========================================================================
-$stmtGrupo = $conn->prepare("
-    SELECT gr.nombre_grado, g.nombre_grupo, g.turno 
-    FROM usuarios u
-    LEFT JOIN grupos g ON u.id_grupo = g.id_grupo
-    LEFT JOIN grados gr ON g.id_grado = gr.id_grado
-    WHERE u.id_usuario = :id
-");
-$stmtGrupo->execute([':id' => $id_alumno]);
+try {
+    // g.enlace_whatsapp: el enlace del grupo, que se administra desde Admin > Enlaces de WhatsApp
+    $stmtGrupo = $conn->prepare("
+        SELECT gr.nombre_grado, g.nombre_grupo, g.turno, g.enlace_whatsapp
+        FROM usuarios u
+        LEFT JOIN grupos g ON u.id_grupo = g.id_grupo
+        LEFT JOIN grados gr ON g.id_grado = gr.id_grado
+        WHERE u.id_usuario = :id
+    ");
+    $stmtGrupo->execute([':id' => $id_alumno]);
+} catch (Throwable $e) {
+    // Si aún no existe la columna (falta correr la migración), el dashboard sigue funcionando sin el enlace
+    error_log('dashboard alumno (enlace whatsapp): ' . $e->getMessage());
+    $stmtGrupo = $conn->prepare("
+        SELECT gr.nombre_grado, g.nombre_grupo, g.turno
+        FROM usuarios u
+        LEFT JOIN grupos g ON u.id_grupo = g.id_grupo
+        LEFT JOIN grados gr ON g.id_grado = gr.id_grado
+        WHERE u.id_usuario = :id
+    ");
+    $stmtGrupo->execute([':id' => $id_alumno]);
+}
 $info_alumno = $stmtGrupo->fetch(PDO::FETCH_ASSOC);
 
 $grado_alumno = $info_alumno['nombre_grado'] ?? null;
@@ -48,50 +62,15 @@ $enlace_whatsapp = "";
 $mostrar_whatsapp = false;
 $texto_para_modal = ""; 
 
-// MEGA DICCIONARIO DE ENLACES (Soporta todos los grados y grupos)
-// Estructura: Turno -> Grado -> Grupo
-$enlaces_whatsapp = [
-    'Matutino' => [
-        '1' => [
-            'A' => 'https://chat.whatsapp.com/FrPUUjMNk7c6OzippkKkIr',
-            'B' => 'https://chat.whatsapp.com/DCuoDqAs5CBBw61HZBrSY5',
-            'C' => 'https://chat.whatsapp.com/BeVTtgjG4u9CejwoYb0NR7',
-            'D' => 'https://chat.whatsapp.com/CFMeB3MqdNEJHnk1EsFeSC'
-        ],
-        '2' => [
-            'A' => 'https://chat.whatsapp.com/Cm90uf1JsuXFnnYkqbymYn?s=sh&p=a&ilr=1',
-            'B' => 'https://chat.whatsapp.com/EbV2mNKRqOH5ec7egVbEZc?s=cl&p=a&ilr=1',
-            'C' => 'https://chat.whatsapp.com/GcjyEbsCrZR7DNv9ngtqTW?mode=gi_t',
-            'D' => 'https://chat.whatsapp.com/JlVY9YqD5qL3IIea4P0ww9?mode=gi_t'
-        ],
-        '3' => [
-            'A' => 'https://chat.whatsapp.com/KrcDF8MYkQ00bduzmABGQq?mode=gi_t',
-            'B' => 'https://chat.whatsapp.com/G1gV3y1bWDh5Gnin8VDJBk',
-            'C' => 'https://chat.whatsapp.com/CI6I2hUTrAI8jKwBZOk4FF',
-            'D' => 'https://chat.whatsapp.com/HAvwiwMro5jJsSgmVeHINf'
-        ]
-    ],
-    'Vespertino' => [
-        '1' => [
-            'A' => 'https://chat.whatsapp.com/G5dVUVgWBQ8EUOAeN5L4t9',
-            'B' => 'https://chat.whatsapp.com/FyIPGiqJeumKLoCwV5JOqh'
-        ],
-        '2' => [
-            'A' => 'https://chat.whatsapp.com/FwfMLpbfpxyCZj67vhdldm?s=hd&p=i&mlu=4',
-            'B' => 'https://chat.whatsapp.com/DuugxOxBKUUGaT7ZXDiYjG?s=sh&p=i&mlu=4'
-        ],
-        '3' => [
-            'A' => 'https://chat.whatsapp.com/JuBwfPLsPfPKN4TMNk0Cwa?s=sh&p=i&mlu=4',
-            'B' => 'https://chat.whatsapp.com/Bebh7AlaJugKOFXDbl2tUd?s=sh&p=i&mlu=4'
-        ]
-    ]
-];
+// ENLACE DE WHATSAPP DEL GRUPO
+// Ya no está fijo en el código: se administra desde Admin > Enlaces de WhatsApp
+// (columna grupos.enlace_whatsapp). Sin enlace asignado, el alumno no ve la tarjeta.
+$enlace_bd = trim($info_alumno['enlace_whatsapp'] ?? '');
 
-// Buscamos si existe un link exacto para su Turno, Grado y Letra
-if (isset($enlaces_whatsapp[$turno_normalizado][$grado_alumno][$grupo_alumno])) {
-    $enlace_whatsapp = $enlaces_whatsapp[$turno_normalizado][$grado_alumno][$grupo_alumno];
+if ($enlace_bd !== '') {
+    $enlace_whatsapp = $enlace_bd;
     $mostrar_whatsapp = true;
-    
+
     // Armamos el texto dinámico. Ej: 2° "A" Matutino
     $texto_para_modal = $grado_alumno . "° \"" . $grupo_alumno . "\" " . $turno_normalizado; 
 }

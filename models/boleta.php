@@ -19,13 +19,13 @@ class Boleta
 
     /**
      * Ciclo escolar vigente, p. ej. "2026-2027".
-     * Primero lee configuracion_sistema (parametro = 'ciclo_escolar'); si no existe,
+     * Primero lee configuracion_sistema (parametro = 'ciclo_actual', el mismo que usa el dashboard); si no existe,
      * lo calcula por fecha: de agosto a diciembre es año-año+1, de enero a julio es año-1-año.
      */
     public function cicloActual()
     {
         try {
-            $stmt = $this->conn->prepare("SELECT valor FROM configuracion_sistema WHERE parametro = 'ciclo_escolar' LIMIT 1");
+            $stmt = $this->conn->prepare("SELECT valor FROM configuracion_sistema WHERE parametro = 'ciclo_actual' LIMIT 1");
             $stmt->execute();
             $valor = $stmt->fetchColumn();
             if ($valor !== false && trim($valor) !== '') {
