@@ -1,4 +1,9 @@
 <?php
+// MODO MANTENIMIENTO: casi todo el sistema (login, páginas, AJAX) carga este archivo.
+// Si config/MANTENIMIENTO existe, aquí se corta con el letrero (salvo el equipo de pruebas).
+require_once __DIR__ . '/mantenimiento.php';
+bloquearSiMantenimiento();
+
 /**
  * Clase Database
  * * Se encarga de gestionar la conexión a la base de datos MySQL utilizando PDO.
@@ -12,6 +17,22 @@ class Database
     private $username = "root";
     private $password = "";
     public $conn;
+
+    public function __construct()
+    {
+        // Credenciales propias del servidor: config/db_credenciales.php (NO va a GitHub).
+        // Si ese archivo no existe, se usan los valores de arriba (desarrollo local).
+        $archivo = __DIR__ . '/db_credenciales.php';
+        if (is_file($archivo)) {
+            $c = include $archivo;
+            if (is_array($c)) {
+                $this->host     = $c['host']     ?? $this->host;
+                $this->db_name  = $c['db_name']  ?? $this->db_name;
+                $this->username = $c['username'] ?? $this->username;
+                $this->password = $c['password'] ?? $this->password;
+            }
+        }
+    }
 
     /**
      * Obtiene la conexión a la base de datos.

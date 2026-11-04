@@ -1,0 +1,6 @@
+# Agrega estas líneas a tu .gitignore (archivos que son SOLO del servidor y no deben ir a GitHub)
+config/db_credenciales.php
+config/mantenimiento_acceso.php
+config/MANTENIMIENTO
+# Fotos de perfil y archivos subidos por los usuarios (datos del servidor, no código)
+uploads/
