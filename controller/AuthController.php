@@ -38,6 +38,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         $_SESSION['permiso_admin'] = $usuario['permiso_admin'] ?? 0;
 
+        $_SESSION['turno'] = '';
+        if ((int)$usuario['id_rol'] === 3 && !empty($usuario['id_grupo'])) {
+            try {
+                $conn = (new Database())->getConnection();
+                $stmtTurno = $conn->prepare("SELECT turno FROM grupos WHERE id_grupo = :id_grupo LIMIT 1");
+                $stmtTurno->execute([':id_grupo' => $usuario['id_grupo']]);
+                $_SESSION['turno'] = $stmtTurno->fetchColumn() ?: 'Matutino';
+            } catch (Throwable $e) {
+                error_log('Error al obtener turno del alumno: ' . $e->getMessage());
+                $_SESSION['turno'] = 'Matutino';
+            }
+        }
         // ¿Todavía tiene la contraseña por defecto (o se la restableció el administrador)?
         // Se consulta directo para no depender de qué columnas devuelve Usuario::login().
         $debe_cambiar = false;

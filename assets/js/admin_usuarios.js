@@ -457,7 +457,7 @@ function restablecerPasswordInteractivo(idUsuario, nombreUsuario, curp) {
         title: '¿Estás seguro?',
         html: `¿Seguro que quieres restablecer la contraseña?<br><br>
                <strong>Usuario:</strong> ${nombreUsuario}<br>
-               <strong>CURP / Clave:</strong> <span class="badge bg-secondary font-monospace">${curp}</span>`,
+               <strong>CURP</strong> <span class="badge bg-secondary font-monospace">${curp}</span>`,
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#ffc107',

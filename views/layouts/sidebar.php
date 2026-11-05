@@ -3,6 +3,7 @@
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
+    
 }
 
 $pagina_actual = basename($_SERVER['PHP_SELF']);
@@ -11,12 +12,34 @@ $pagina_actual = basename($_SERVER['PHP_SELF']);
 $id_rol = $_SESSION['id_rol'] ?? 0;
 $permiso = $_SESSION['permiso_admin'] ?? 0;
 
+// Turno del estudiante (busca en las estructuras más comunes de sesión)
+$turno = strtolower($_SESSION['turno'] ?? $_SESSION['usuario']['turno'] ?? '');
+
 // --- 2. DEFINIR $rol ---
 $rol = '';
 if ($id_rol == 1) $rol = 'admin';
 elseif ($id_rol == 2) $rol = 'profesor';
 elseif ($id_rol == 3) $rol = 'alumno';
 elseif ($id_rol == 4) $rol = 'admin'; // El Director (SE LEDA ACCCESO DE ADMIN)
+
+// --- LÓGICA DE LOGO PARA ALUMNOS (MAÑANA / TARDE) ---
+$id_rol = (int)($_SESSION['id_rol'] ?? 0);
+$logo_alumno = null;
+
+if ($id_rol === 3) {
+    // Normalizar a minúsculas y limpiar espacios
+    $turno = strtolower(trim((string)($_SESSION['turno'] ?? '')));
+
+    // Forzar timestamp para evitar que el navegador guarde la imagen vieja en caché
+    $v = time(); 
+
+    // Verificación estricta de turno vespertino
+    if (strpos($turno, 'vespertino') !== false || strpos($turno, 'vesp') !== false || strpos($turno, 'tarde') !== false) {
+        $logo_alumno = '/assets/img/Turno_Vespertino.jpeg?v=' . $v;
+    } else {
+        $logo_alumno = '/assets/img/Turno_Matutino.jpeg?v=' . $v;
+    }
+}
 
 // --- 3. LÓGICA DE PERMISOS ESPECÍFICOS ---
 $ver_uniformes = ($id_rol == 1 || $id_rol == 4 || ($id_rol == 2 && $permiso == 1));
@@ -34,10 +57,19 @@ $link_privacidad = '/views/layouts/privacidad.php';
 ?>
 
 <nav id="sidebar" class="bg-body-tertiary d-flex flex-column border-end">
-    <a href="#" class="d-flex align-items-center p-3 link-body-emphasis text-decoration-none border-bottom" style="height: 70px;">
+    <a href="#" class="d-flex align-items-center px-3 py-2 link-body-emphasis text-decoration-none border-bottom" style="min-height: 80px;">
+    <?php if ($id_rol === 3 && !empty($logo_alumno)): ?>
+        <!-- Imagen dinámica para Alumnos -->
+        <img src="<?php echo htmlspecialchars($logo_alumno, ENT_QUOTES, 'UTF-8'); ?>" 
+             alt="Logo Institucional" 
+             class="img-fluid ms-1 me-2 rounded-2" 
+             style="height: 52px; width: 52px; object-fit: contain;">
+    <?php else: ?>
+        <!-- Icono clásico para Profesores y Administradores -->
         <i class="fa-solid fa-graduation-cap fa-2x text-primary ms-1"></i>
-        <span class="fs-4 fw-bold ms-2 logo-text">EDU RMP</span>
-    </a>
+    <?php endif; ?>
+    <span class="fs-4 fw-bold ms-2 logo-text">EDU RMP</span>
+</a>
 
     <ul class="nav nav-pills flex-column mb-auto p-2 gap-2">
 

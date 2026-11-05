@@ -79,7 +79,7 @@ require_once '../../controller/AdminUsuariosController.php';
                             <thead class="bg-light">
                                 <tr>
                                     <th class="ps-3 py-3 text-muted small text-uppercase fw-bold">Docente</th>
-                                    <th class="py-3 text-muted small text-uppercase fw-bold">Clave / Identificador</th>
+                                    <th class="py-3 text-muted small text-uppercase fw-bold">CURP/Identificador</th>
                                     <th class="py-3 text-muted small text-uppercase fw-bold">Rol</th>
                                     <th class="text-center py-3 text-muted small text-uppercase fw-bold" style="width: 140px;">Acciones</th>
                                 </tr>
@@ -265,7 +265,7 @@ require_once '../../controller/AdminUsuariosController.php';
                     </div>
 
                     <div class="mb-3">
-                        <label class="small fw-bold text-muted">Identificador (CURP / Clave) *</label>
+                        <label class="small fw-bold text-muted">Identificador (CURP) *</label>
                         <input type="text" name="identificador" id="inputIdentificador" class="form-control font-monospace text-uppercase" required placeholder="Clave de docente o CURP">
                     </div>
 
