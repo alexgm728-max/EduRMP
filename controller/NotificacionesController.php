@@ -2,6 +2,7 @@
 // controller/NotificacionesController.php
 session_start();
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../config/funciones.php';
 
 header('Content-Type: application/json');
 
@@ -48,9 +49,12 @@ try {
                 WHERE u.id_usuario = :id 
                 ORDER BY t.fecha_asignacion DESC LIMIT 5";
         
-        $stmt = $conn->prepare($sql);
-        $stmt->execute([':id' => $id_usuario]);
-        $tareas = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $tareas = [];
+        if (Funciones::TAREAS_ALUMNOS) { // apagado en config/funciones.php: el alumno ya no recibe avisos de tareas
+            $stmt = $conn->prepare($sql);
+            $stmt->execute([':id' => $id_usuario]);
+            $tareas = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        }
 
         foreach ($tareas as $t) {
             $notificaciones[] = [
@@ -74,6 +78,7 @@ try {
                  INNER JOIN materias m ON c.id_materia = m.id_materia
                  INNER JOIN usuarios u ON c.id_grupo = u.id_grupo
                  WHERE u.id_usuario = :id
+                   AND a.fecha_publicacion >= (NOW() - INTERVAL 30 DAY)
                    AND (a.alcance = 'grupo'
                         OR EXISTS (SELECT 1 FROM anuncios_clase_destinatarios d
                                     WHERE d.id_anuncio_clase = a.id_anuncio_clase AND d.id_alumno = :id_dest))
@@ -90,6 +95,7 @@ try {
                  INNER JOIN materias m ON c.id_materia = m.id_materia
                  INNER JOIN usuarios u ON c.id_grupo = u.id_grupo
                  WHERE u.id_usuario = :id
+                   AND a.fecha_publicacion >= (NOW() - INTERVAL 30 DAY)
                  ORDER BY a.fecha_publicacion DESC LIMIT 5");
             $stmt2->execute([':id' => $id_usuario]);
         }

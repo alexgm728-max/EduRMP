@@ -55,36 +55,41 @@ function mantenimientoPermitido()
 
     $cfg = mantenimientoAcceso();
 
-    // 1) IP permitida (ojo: detrás de un proxy como Cloudflare la IP puede no ser la real; usa el token)
+    // 1) IP permitida
     $ip = $_SERVER['REMOTE_ADDR'] ?? '';
     if ($ip !== '' && in_array($ip, (array)$cfg['ips'], true)) {
         return true;
     }
 
-    // 2) Enlace secreto + cookie
-    $token = (string)$cfg['token'];
-    if ($token !== '') {
-        $valor_cookie = hash('sha256', $token);
+    // 2) Enlace secreto + cookie (SOPORTA MÚLTIPLES TOKENS)
+    // Forzamos a que siempre sea un array, así no falla si pones uno o varios
+    $tokens = is_array($cfg['token']) ? $cfg['token'] : [$cfg['token']]; 
+    
+    foreach ($tokens as $token) {
+        $token = (string)$token;
+        if ($token !== '') {
+            $valor_cookie = hash('sha256', $token);
 
-        if (isset($_GET['acceso_pruebas']) && hash_equals($token, (string)$_GET['acceso_pruebas'])) {
-            setcookie(MANTENIMIENTO_COOKIE, $valor_cookie, [
-                'expires'  => time() + 43200, // 12 horas
-                'path'     => '/',
-                'secure'   => !empty($_SERVER['HTTPS']),
-                'httponly' => true,
-                'samesite' => 'Lax'
-            ]);
-            return true;
-        }
+            if (isset($_GET['acceso_pruebas']) && hash_equals($token, (string)$_GET['acceso_pruebas'])) {
+                setcookie(MANTENIMIENTO_COOKIE, $valor_cookie, [
+                    'expires'  => time() + 43200, // 12 horas
+                    'path'     => '/',
+                    'secure'   => !empty($_SERVER['HTTPS']),
+                    'httponly' => true,
+                    'samesite' => 'Lax'
+                ]);
+                return true;
+            }
 
-        if (isset($_COOKIE[MANTENIMIENTO_COOKIE]) && hash_equals($valor_cookie, (string)$_COOKIE[MANTENIMIENTO_COOKIE])) {
-            return true;
+            if (isset($_COOKIE[MANTENIMIENTO_COOKIE]) && hash_equals($valor_cookie, (string)$_COOKIE[MANTENIMIENTO_COOKIE])) {
+                return true;
+            }
         }
+        //url de prueba:  http://localhost/MarianoMatamoros-main/Index.php?acceso_pruebas=Adanae123
     }
 
     return false;
 }
-
 // Si hay mantenimiento y la petición no es del equipo: muestra el letrero y corta.
 function bloquearSiMantenimiento()
 {

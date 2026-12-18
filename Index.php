@@ -1,5 +1,5 @@
    <?php
-    require_once __DIR__ . '../config/mantenimiento.php';
+    require_once __DIR__ . '/config/mantenimiento.php';
     bloquearSiMantenimiento();
     ?>
    <!DOCTYPE html>

@@ -179,4 +179,72 @@ class Boleta
         }
         return $boleta;
     }
+
+    /**
+     * Estadisticas de UNA materia para UN alumno (pantalla de la materia, seccion Calificaciones).
+     * Devuelve:
+     *  - ciclo
+     *  - trimestres: [1=>['alumno'=>8.5|null, 'grupo'=>8.1|null], 2=>..., 3=>...]
+     *    ('grupo' es el promedio de toda la clase; es un dato agregado, no se ve a otros alumnos)
+     *  - promedio: promedio del alumno en los trimestres capturados (o null)
+     *  - asistencia: ['total','presentes','retardos','justificadas','faltas','porcentaje'|null]
+     *    Porcentaje = (presentes + retardos) / (total - justificadas): una falta justificada no penaliza.
+     * Si falta alguna tabla, esa parte queda vacia y el resto sigue funcionando.
+     */
+    public function estadisticasMateriaAlumno($id_clase, $id_alumno)
+    {
+        $ciclo = $this->cicloActual();
+        $res = [
+            'ciclo' => $ciclo,
+            'trimestres' => [1 => ['alumno' => null, 'grupo' => null], 2 => ['alumno' => null, 'grupo' => null], 3 => ['alumno' => null, 'grupo' => null]],
+            'promedio' => null,
+            'asistencia' => ['total' => 0, 'presentes' => 0, 'retardos' => 0, 'justificadas' => 0, 'faltas' => 0, 'porcentaje' => null],
+        ];
+
+        try {
+            $st = $this->conn->prepare(
+                "SELECT trimestre,
+                        AVG(calificacion) AS prom_grupo,
+                        AVG(CASE WHEN id_alumno = :al THEN calificacion END) AS prom_alumno
+                 FROM calificaciones_boleta
+                 WHERE id_clase = :c AND ciclo_escolar = :ciclo
+                 GROUP BY trimestre"
+            );
+            $st->execute([':al' => (int)$id_alumno, ':c' => (int)$id_clase, ':ciclo' => $ciclo]);
+            $vals = [];
+            foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                $t = (int)$r['trimestre'];
+                if ($t < 1 || $t > 3) continue;
+                $res['trimestres'][$t]['grupo'] = $r['prom_grupo'] !== null ? round((float)$r['prom_grupo'], 1) : null;
+                if ($r['prom_alumno'] !== null) {
+                    $res['trimestres'][$t]['alumno'] = round((float)$r['prom_alumno'], 1);
+                    $vals[] = (float)$r['prom_alumno'];
+                }
+            }
+            if ($vals) $res['promedio'] = round(array_sum($vals) / count($vals), 1);
+        } catch (Throwable $e) {
+            error_log('Boleta::estadisticasMateriaAlumno (calificaciones) -> ' . $e->getMessage());
+        }
+
+        try {
+            $st = $this->conn->prepare("SELECT estado, COUNT(*) FROM asistencias WHERE id_clase = :c AND id_alumno = :al GROUP BY estado");
+            $st->execute([':c' => (int)$id_clase, ':al' => (int)$id_alumno]);
+            $a = &$res['asistencia'];
+            foreach ($st->fetchAll(PDO::FETCH_NUM) as [$estado, $n]) {
+                $n = (int)$n;
+                $a['total'] += $n;
+                if ($estado === 'Presente') $a['presentes'] = $n;
+                elseif ($estado === 'Retardo') $a['retardos'] = $n;
+                elseif ($estado === 'Justificado') $a['justificadas'] = $n;
+                elseif ($estado === 'Falta') $a['faltas'] = $n;
+            }
+            $base = $a['total'] - $a['justificadas'];
+            if ($base > 0) $a['porcentaje'] = (int)round((($a['presentes'] + $a['retardos']) / $base) * 100);
+            unset($a);
+        } catch (Throwable $e) {
+            error_log('Boleta::estadisticasMateriaAlumno (asistencias) -> ' . $e->getMessage());
+        }
+
+        return $res;
+    }
 }

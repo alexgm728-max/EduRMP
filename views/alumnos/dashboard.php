@@ -129,7 +129,7 @@ $periodo_vigente = ($hoy >= $fecha_inicio && $hoy <= $fecha_fin);
                                     </div>
                                     <div>
                                         <h4 class="card-title fw-bold mb-0"><?php echo htmlspecialchars($clase['materia']); ?></h4>
-                                        <small class="text-muted">Prof. <?php echo htmlspecialchars($clase['profesor']); ?></small>
+                                        <small class="text-muted">Prof. <strong class="text-dark"><?php echo htmlspecialchars($clase['profesor']); ?></strong></small>
                                     </div>
                                 </div>
 
@@ -139,9 +139,14 @@ $periodo_vigente = ($hoy >= $fecha_inicio && $hoy <= $fecha_fin);
                                             <div class="bg-danger rounded-circle me-2" style="width: 8px; height: 8px;"></div>
                                             <?php echo $clase['tareas_pendientes']; ?> Tareas pendientes
                                         </div>
+                                    <?php elseif (($clase['avisos_nuevos'] ?? 0) > 0): ?>
+                                        <div class="d-flex align-items-center text-primary fw-bold small">
+                                            <i class="fa-solid fa-bullhorn me-2"></i>
+                                            <?php echo (int)$clase['avisos_nuevos']; ?> <?php echo $clase['avisos_nuevos'] == 1 ? 'aviso nuevo' : 'avisos nuevos'; ?> esta semana
+                                        </div>
                                     <?php else: ?>
-                                        <div class="d-flex align-items-center text-success small">
-                                            <i class="fa-solid fa-check-circle me-2"></i> Estás al día
+                                        <div class="d-flex align-items-center text-muted small">
+                                            <i class="fa-regular fa-bell me-2"></i> Sin avisos nuevos
                                         </div>
                                     <?php endif; ?>
                                 </div>
@@ -150,7 +155,7 @@ $periodo_vigente = ($hoy >= $fecha_inicio && $hoy <= $fecha_fin);
 
                         <div class="card-footer bg-white border-top-0 pt-0 pb-3 text-end">
                             <a href="tareas.php?id_clase=<?php echo $clase['id']; ?>" class="btn btn-sm btn-outline-<?php echo ($clase['color'] == 'dark' ? 'secondary' : $clase['color']); ?> rounded-pill px-3 fw-bold">
-                                Ver Actividades <i class="fa-solid fa-arrow-right ms-1"></i>
+                                Entrar a la materia <i class="fa-solid fa-arrow-right ms-1"></i>
                             </a>
                         </div>
                     </div>

@@ -6,6 +6,7 @@
  * Controlador encargado de gestionar la lógica relacionada con un grupo específico del profesor.
  */
 
+require_once __DIR__ . '/../config/funciones.php';
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -23,6 +24,8 @@ if (!isset($_GET['id'])) {
 require_once __DIR__ . '/../models/ProfesorModel.php';
 require_once __DIR__ . '/../models/Tarea.php';
 require_once __DIR__ . '/../models/Clase.php'; // <--- FALTABA ESTO
+require_once __DIR__ . '/../models/Material.php';
+require_once __DIR__ . '/../config/archivos.php';
 
 // 2. INSTANCIAR LOS OBJETOS
 $profesorModel = new ProfesorModel();
@@ -67,6 +70,17 @@ $nombre_usuario = $_SESSION['nombre'];
 // --- AQUÍ ESTABA EL ERROR ---
 // Ahora ya funciona porque $claseModel ya fue creado arriba con 'new Clase()'
 $lista_anuncios = $claseModel->obtenerAnuncios($id_clase); 
+
+// Material de consulta de la clase (archivos, enlaces, archivos de avisos marcados y adjuntos viejos de tareas)
+$lista_materiales = [];
+try {
+    $materialModel = new Material();
+    $lista_materiales = $materialModel->listarPorClase((int)$id_clase);
+} catch (Throwable $e) {
+    error_log('ProfesorGrupoController (materiales): ' . $e->getMessage());
+}
+// Límite de tamaño de archivos (MB) para mostrarlo en los formularios
+$limite_archivo_mb = Archivos::limiteMB();
 
 // Asegurar que las listas sean arrays antes de mezclar (por seguridad)
 if (!is_array($lista_tareas)) $lista_tareas = [];

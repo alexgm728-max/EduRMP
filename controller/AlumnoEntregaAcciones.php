@@ -11,7 +11,13 @@ if (!isset($_SESSION['id_usuario']) || $_SESSION['id_rol'] != 3) {
     exit();
 }
 
+require_once __DIR__ . '/../config/funciones.php';
 require_once __DIR__ . '/../models/AlumnoModel.php';
+
+if (!Funciones::TAREAS_ALUMNOS) {
+    echo json_encode(['status' => 'error', 'message' => 'Las tareas ya no están disponibles. Tu profesor comparte la información por avisos.']);
+    exit();
+}
 
 $accion = $_POST['accion'] ?? '';
 $id_alumno = $_SESSION['id_usuario'];

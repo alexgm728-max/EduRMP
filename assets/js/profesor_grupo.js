@@ -510,6 +510,27 @@ function guardarAnuncioClase() {
         }
     }
 
+    // Archivo adjunto opcional (ej. el dosificador) y opción de dejarlo como material de consulta
+    const inputArchivo = document.getElementById('archivoAviso');
+    const archivo = (inputArchivo && inputArchivo.files && inputArchivo.files.length) ? inputArchivo.files[0] : null;
+    const esMaterial = !!(document.getElementById('chkEsMaterial') && document.getElementById('chkEsMaterial').checked);
+
+    if (archivo) {
+        const maxMb = parseInt(inputArchivo.dataset.maxMb || '5', 10);
+        if (archivo.size > maxMb * 1024 * 1024) {
+            Swal.fire('Archivo muy pesado', `El archivo pesa ${(archivo.size / 1048576).toFixed(1)} MB y el máximo es ${maxMb} MB. Si es un video, pega mejor un enlace en Material de consulta.`, 'warning');
+            return;
+        }
+    }
+    if (esMaterial && !archivo) {
+        Swal.fire('Atención', 'Para dejarlo como material de consulta adjunta un archivo.', 'warning');
+        return;
+    }
+    if (esMaterial && especificos) {
+        Swal.fire('Atención', 'Un aviso para alumnos específicos no puede quedar como material de consulta.', 'warning');
+        return;
+    }
+
     const formData = new FormData();
     formData.append('accion', 'crear');
     formData.append('id_clase', idClase);
@@ -517,6 +538,12 @@ function guardarAnuncioClase() {
     formData.append('mensaje', mensaje);
     formData.append('alcance', especificos ? 'alumnos' : 'grupo');
     if (especificos) formData.append('ids_alumnos', JSON.stringify(idsAlumnos));
+    if (archivo) {
+        formData.append('archivo', archivo);
+        const nom = document.getElementById('nombreArchivoAviso');
+        if (nom && nom.value.trim()) formData.append('nombre_archivo', nom.value.trim());
+    }
+    formData.append('es_material', esMaterial ? '1' : '0');
 
     const textoBtn = btn ? btn.innerHTML : '';
     if (btn) {
@@ -1439,5 +1466,211 @@ function marcarTodosAlumnosAviso(marcar) {
         if (contenedor && contenedor.style.display !== 'none') {
             chk.checked = marcar;
         }
+    });
+}
+
+
+// ============================================================
+// AVISOS: control de "quién ya lo vio" y MATERIAL DE CONSULTA
+// ============================================================
+
+// Nombre para mostrar: al elegir un archivo se propone su nombre (sin extensión) para que el profesor lo cambie
+function proponerNombreArchivo(input, wrap, campo, extSpan) {
+    if (!input || !input.files || !input.files.length) { if (wrap) wrap.classList.add('d-none'); return; }
+    const nombre = input.files[0].name;
+    const punto = nombre.lastIndexOf('.');
+    const base = (punto > 0 ? nombre.slice(0, punto) : nombre).replace(/[_]+/g, ' ').trim();
+    campo.value = base.slice(0, 100);
+    if (extSpan) extSpan.textContent = punto > 0 ? nombre.slice(punto).toLowerCase() : '';
+    wrap.classList.remove('d-none');
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    const inA = document.getElementById('archivoAviso');
+    if (inA) {
+        inA.addEventListener('change', function () {
+            proponerNombreArchivo(inA, document.getElementById('wrapNombreArchivoAviso'),
+                document.getElementById('nombreArchivoAviso'), document.getElementById('extNombreArchivoAviso'));
+        });
+    }
+});
+
+// Un aviso personal no puede ser material de consulta: se desactiva la casilla al elegir alumnos específicos
+document.addEventListener('DOMContentLoaded', function () {
+    const sw = document.getElementById('switchEspecificos');
+    const chk = document.getElementById('chkEsMaterial');
+    if (!sw || !chk) return;
+    sw.addEventListener('change', function () {
+        chk.disabled = sw.checked;
+        if (sw.checked) chk.checked = false;
+    });
+});
+
+// Lista de destinatarios del aviso con la fecha en que lo vieron (los que NO lo han visto, primero)
+function verVistosAnuncio(idAnuncio) {
+    const formData = new FormData();
+    formData.append('accion', 'vistos');
+    formData.append('id_clase', document.getElementById('idClaseActual').value);
+    formData.append('id_anuncio', idAnuncio);
+
+    Swal.fire({ title: 'Cargando...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+    fetch('../../controller/AnuncioClaseAcciones.php', { method: 'POST', body: formData })
+        .then(r => r.json())
+        .then(data => {
+            if (data.status !== 'success') {
+                Swal.fire('Error', data.message || 'No se pudo consultar.', 'error');
+                return;
+            }
+            const filas = data.alumnos.map(a => {
+                const estado = a.visto
+                    ? `<span class="text-success"><i class="fa-solid fa-circle-check me-1"></i>${escaparHtml(a.fecha_visto)}</span>`
+                    : '<span class="text-danger"><i class="fa-solid fa-circle-xmark me-1"></i>No lo ha visto</span>';
+                const archivo = a.fecha_descarga
+                    ? `<div class="small text-muted">Abrió el archivo: ${escaparHtml(a.fecha_descarga)}</div>` : '';
+                return `<tr><td class="text-start">${escaparHtml(a.nombre)}</td><td class="text-start">${estado}${archivo}</td></tr>`;
+            }).join('');
+
+            Swal.fire({
+                title: `Visto por ${data.vistos} de ${data.total}`,
+                html: `<div style="max-height:55vh;overflow:auto">
+                         <table class="table table-sm align-middle mb-0" style="font-size:.9rem">
+                           <thead><tr><th class="text-start">Alumno</th><th class="text-start">Estado</th></tr></thead>
+                           <tbody>${filas || '<tr><td colspan="2" class="text-muted">Sin destinatarios</td></tr>'}</tbody>
+                         </table>
+                       </div>`,
+                width: 640,
+                confirmButtonText: 'Cerrar'
+            });
+        })
+        .catch(error => {
+            console.error(error);
+            Swal.fire('Error', 'Hubo un problema de conexión', 'error');
+        });
+}
+
+// Formulario de material: archivo (con límite de tamaño) o enlace (videos, Drive, páginas...)
+function abrirModalMaterial() {
+    const seccion = document.getElementById('sec-materiales');
+    const maxMb = parseInt((seccion && seccion.dataset.maxMb) || '5', 10);
+
+    Swal.fire({
+        title: 'Nuevo material de consulta',
+        width: 560,
+        showCancelButton: true,
+        confirmButtonText: 'Publicar',
+        cancelButtonText: 'Cancelar',
+        html: `
+          <div class="text-start">
+            <label class="form-label small fw-bold mb-1">Título</label>
+            <input id="mat-titulo" class="form-control mb-2" maxlength="150" placeholder="Ej. Libro de texto, Video de la clase...">
+            <label class="form-label small fw-bold mb-1">Descripción <span class="text-muted fw-normal">(opcional)</span></label>
+            <textarea id="mat-desc" class="form-control mb-2" rows="2" maxlength="2000"></textarea>
+            <label class="form-label small fw-bold mb-1">¿Qué vas a compartir?</label>
+            <select id="mat-tipo" class="form-select mb-2">
+              <option value="archivo">Un archivo</option>
+              <option value="enlace">Un enlace (video, Drive, página web...)</option>
+            </select>
+            <div id="mat-wrap-archivo">
+              <input type="file" id="mat-archivo" class="form-control" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png">
+              <small class="text-muted">PDF, Word, Excel, PowerPoint o imagen. Máximo ${maxMb} MB. Para videos u otros archivos pesados usa un enlace.</small>
+              <div id="mat-wrap-nombre" class="mt-2 d-none">
+                <label class="form-label small fw-bold mb-1">Nombre del archivo para los alumnos</label>
+                <div class="input-group input-group-sm">
+                  <input id="mat-nombre-archivo" class="form-control" maxlength="100" placeholder="Ej. Libro de texto, unidad 2">
+                  <span class="input-group-text" id="mat-ext-archivo"></span>
+                </div>
+              </div>
+            </div>
+            <div id="mat-wrap-enlace" style="display:none">
+              <input type="url" id="mat-url" class="form-control" maxlength="500" placeholder="https://...">
+            </div>
+          </div>`,
+        didOpen: () => {
+            const tipo = document.getElementById('mat-tipo');
+            const inArch = document.getElementById('mat-archivo');
+            inArch.addEventListener('change', () => proponerNombreArchivo(inArch,
+                document.getElementById('mat-wrap-nombre'), document.getElementById('mat-nombre-archivo'), document.getElementById('mat-ext-archivo')));
+            tipo.addEventListener('change', () => {
+                const esEnlace = tipo.value === 'enlace';
+                document.getElementById('mat-wrap-archivo').style.display = esEnlace ? 'none' : '';
+                document.getElementById('mat-wrap-enlace').style.display = esEnlace ? '' : 'none';
+            });
+        },
+        preConfirm: () => {
+            const titulo = document.getElementById('mat-titulo').value.trim();
+            const tipo = document.getElementById('mat-tipo').value;
+            if (!titulo) { Swal.showValidationMessage('Escribe un título'); return false; }
+
+            const fd = new FormData();
+            fd.append('accion', 'crear');
+            fd.append('id_clase', document.getElementById('idClaseActual').value);
+            fd.append('titulo', titulo);
+            fd.append('descripcion', document.getElementById('mat-desc').value.trim());
+            fd.append('tipo', tipo);
+
+            if (tipo === 'enlace') {
+                const url = document.getElementById('mat-url').value.trim();
+                if (!/^https?:\/\//i.test(url)) { Swal.showValidationMessage('El enlace debe empezar con http:// o https://'); return false; }
+                fd.append('url', url);
+            } else {
+                const input = document.getElementById('mat-archivo');
+                if (!input.files.length) { Swal.showValidationMessage('Selecciona el archivo'); return false; }
+                if (input.files[0].size > maxMb * 1024 * 1024) {
+                    Swal.showValidationMessage(`El archivo pesa ${(input.files[0].size / 1048576).toFixed(1)} MB y el máximo es ${maxMb} MB. Si es un video, usa un enlace.`);
+                    return false;
+                }
+                fd.append('archivo', input.files[0]);
+                const nom = document.getElementById('mat-nombre-archivo').value.trim();
+                if (nom) fd.append('nombre_archivo', nom);
+            }
+
+            return fetch('../../controller/MaterialAcciones.php', { method: 'POST', body: fd })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.status !== 'success') {
+                        Swal.showValidationMessage(data.message || 'No se pudo publicar');
+                        return false;
+                    }
+                    return data;
+                })
+                .catch(() => { Swal.showValidationMessage('Hubo un problema de conexión'); return false; });
+        }
+    }).then(result => {
+        if (result.isConfirmed && result.value) {
+            Swal.fire({ icon: 'success', title: 'Publicado', text: result.value.message, showConfirmButton: false, timer: 1200 })
+                .then(() => recargarEnSeccion('materiales'));
+        }
+    });
+}
+
+function eliminarMaterial(idMaterial) {
+    Swal.fire({
+        title: '¿Eliminar material?',
+        text: 'Los alumnos dejarán de verlo. No podrás revertir esto.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Sí, eliminar',
+        cancelButtonText: 'Cancelar'
+    }).then(result => {
+        if (!result.isConfirmed) return;
+        const fd = new FormData();
+        fd.append('accion', 'eliminar');
+        fd.append('id_clase', document.getElementById('idClaseActual').value);
+        fd.append('id_material', idMaterial);
+
+        fetch('../../controller/MaterialAcciones.php', { method: 'POST', body: fd })
+            .then(r => r.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    Swal.fire({ icon: 'success', title: 'Eliminado', text: data.message, showConfirmButton: false, timer: 1200 })
+                        .then(() => recargarEnSeccion('materiales'));
+                } else {
+                    Swal.fire('Error', data.message || 'No se pudo eliminar.', 'error');
+                }
+            })
+            .catch(() => Swal.fire('Error', 'Hubo un problema de conexión', 'error'));
     });
 }

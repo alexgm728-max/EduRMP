@@ -5,6 +5,16 @@ incluye creación de tareas rápidas y personalización de clases */
 let modalGlobalInstance;
 let modalPersonalizarInstance;
 
+// Las tareas ya no existen: se explica y se lleva al profesor a crear avisos (ver config/funciones.php)
+function avisoTareasNoDisponible() {
+    Swal.fire({
+        icon: 'info',
+        title: 'Las tareas ya no se usan',
+        html: 'Ahora se comunican con sus alumnos por <b>Avisos</b>: texto, un PDF adjunto (como el dosificador) y, si quieren, también como <b>Material de consulta</b>.<br><br>Entra a uno de tus grupos y abre la sección <b>Avisos</b>.',
+        confirmButtonText: 'Entendido'
+    });
+}
+
 // --- 1. TAREA RÁPIDA (CON ARCHIVO) ---
 function abrirCrearTareaGlobal() {
     document.getElementById('formTareaGlobal').reset();

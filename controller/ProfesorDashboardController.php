@@ -7,6 +7,7 @@
  */
 
 require_once __DIR__ . '/../models/Anuncio.php'; // Para anuncios globales
+require_once __DIR__ . '/../config/funciones.php';
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }

@@ -23,6 +23,8 @@ if (!isset($_SESSION['id_usuario']) || $_SESSION['id_rol'] != 3) {
 
 require_once __DIR__ . '/../models/AlumnoModel.php';
 require_once __DIR__ . '/../models/Boleta.php';
+require_once __DIR__ . '/../config/estilo_materia.php';
+require_once __DIR__ . '/../config/funciones.php';
 
 $model = new AlumnoModel();
 $boletaModel = new Boleta();
@@ -69,8 +71,9 @@ if (!empty($filas_boleta)) {
         $entregadas = $tareas ? (int)$tareas['entregadas'] : 0;
         $cumplimiento = ($total_tareas > 0) ? round(($entregadas / $total_tareas) * 100) : 0;
 
-        $icono = !empty($tareas['icono']) ? $tareas['icono'] : (!empty($fila['icono']) ? $fila['icono'] : 'fa-book');
-        $color = !empty($tareas['color']) ? $tareas['color'] : (!empty($fila['color']) ? $fila['color'] : 'primary');
+        $estilo = EstiloMateria::resolver($fila['materia'], $fila['color'] ?? null, $fila['icono'] ?? null);
+        $icono = $estilo['icono'];
+        $color = $estilo['color'];
 
         $boleta[] = [
             'materia' => $fila['materia'],

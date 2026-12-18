@@ -29,6 +29,8 @@ if ($rol == 3) {
         require_once __DIR__ . '/../models/Clase.php';
         $claseModel = new Clase();
         $avisos_clase = $claseModel->obtenerAnunciosAlumno($id_usuario, 30);
+        // Control de "visto" para el profesor: estos avisos ya aparecieron en la pantalla del alumno
+        $claseModel->marcarAnunciosVistos(array_column($avisos_clase, 'id'), $id_usuario);
     } catch (Throwable $e) {
         // Por ejemplo, si aún no se corrió la migración de anuncios de clase
         error_log('AnunciosPageController (avisos de clase): ' . $e->getMessage());

@@ -62,7 +62,7 @@ $tema = !empty($info_clase['color']) ? $info_clase['color'] : 'primary';
                     <i class="fa-solid fa-users-rectangle me-2 fa-fw"></i> Lista de Alumnos
                 </button>
                 <button onclick="mostrarSeccion('tareas')" id="btn-tareas" class="list-group-item list-group-item-action py-3">
-                    <i class="fa-solid fa-book-open me-2 fa-fw"></i> Tareas y Actividades
+                    <i class="fa-solid fa-book-open me-2 fa-fw"></i> Tareas y Actividades<?php if (!Funciones::TAREAS_PROFESORES): ?> <span class="badge bg-secondary-subtle text-secondary-emphasis ms-1">Ya no se usa</span><?php endif; ?>
                 </button>
                 <button onclick="mostrarSeccion('asistencia')" id="btn-asistencia" class="list-group-item list-group-item-action py-3">
                     <i class="fa-solid fa-user-check me-2 fa-fw"></i> Tomar Asistencia
@@ -76,6 +76,9 @@ $tema = !empty($info_clase['color']) ? $info_clase['color'] : 'primary';
 
                 <button onclick="mostrarSeccion('anuncios')" id="btn-anuncios" class="list-group-item list-group-item-action py-3">
                     <i class="fa-solid fa-bullhorn me-2 fa-fw"></i> Anuncios
+                </button>
+                <button onclick="mostrarSeccion('materiales')" id="btn-materiales" class="list-group-item list-group-item-action py-3">
+                    <i class="fa-solid fa-book-bookmark me-2 fa-fw"></i> Material de consulta
                 </button>
             </div>
             <div class="mt-4 text-center">
@@ -161,6 +164,27 @@ $tema = !empty($info_clase['color']) ? $info_clase['color'] : 'primary';
     ----------------------TAREAS Y ACTIVIDADES------------------------
     ----------------------------------------------------------------->
             <div id="sec-tareas" class="seccion-contenido d-none">
+                <?php if (!Funciones::TAREAS_PROFESORES): ?>
+                    <!-- Función retirada: el código de tareas se conserva (ver config/funciones.php) -->
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4 p-md-5 text-center">
+                            <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-warning bg-opacity-10 text-warning mb-3" style="width:84px;height:84px;">
+                                <i class="fa-solid fa-ban fa-2x"></i>
+                            </div>
+                            <h4 class="fw-bold mb-2">Las tareas ya no forman parte del sistema</h4>
+                            <p class="text-muted mx-auto mb-4" style="max-width: 560px;">
+                                Ahora la comunicación con tus alumnos se hace por <strong>Avisos</strong>. Ahí puedes escribir el mensaje
+                                (para todo el grupo o para alumnos específicos), adjuntar un PDF como el dosificador y, si quieres,
+                                dejarlo también en el <strong>Material de consulta</strong>.
+                            </p>
+                            <div class="d-flex justify-content-center flex-wrap gap-2">
+                                <button class="btn btn-primary rounded-pill px-4" onclick="mostrarSeccion('anuncios')"><i class="fa-solid fa-bullhorn me-2"></i> Crear un aviso</button>
+                                <button class="btn btn-outline-secondary rounded-pill px-4" onclick="mostrarSeccion('materiales')"><i class="fa-solid fa-book-bookmark me-2"></i> Material de consulta</button>
+                            </div>
+                            <p class="small text-muted mt-4 mb-0">Las tareas que ya habías creado se conservan; tus alumnos ya no las ven.</p>
+                        </div>
+                    </div>
+                <?php else: ?>
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h5 class="fw-bold mb-0">Actividades Asignadas</h5>
                     <div>
@@ -249,6 +273,8 @@ $tema = !empty($info_clase['color']) ? $info_clase['color'] : 'primary';
                         </div>
                     <?php endif; ?>
                 </div>
+            
+                <?php endif; ?>
             </div>
             <!---------------------------------------------------------------
     ----------------------ASISTENCIA---------------------------
@@ -782,10 +808,32 @@ $tema = !empty($info_clase['color']) ? $info_clase['color'] : 'primary';
                                                     <i class="fa-solid fa-users me-1"></i> Todo el grupo
                                                 </span>
                                             <?php endif; ?>
+                                            <?php if (isset($anuncio['total_esperados'])): ?>
+                                                <span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill ms-2" role="button" style="cursor: pointer;"
+                                                    onclick="verVistosAnuncio(<?php echo (int)$anuncio['id']; ?>)" title="Ver quién ya lo vio">
+                                                    <i class="fa-regular fa-eye me-1"></i> Visto por <?php echo (int)$anuncio['total_vistos']; ?>/<?php echo (int)$anuncio['total_esperados']; ?>
+                                                </span>
+                                            <?php endif; ?>
                                         </small>
                                         <p class="text-secondary mb-0" style="white-space: pre-line;">
                                             <?php echo htmlspecialchars($anuncio['descripcion']); ?>
                                         </p>
+                                        <?php if (!empty($anuncio['archivo'])): ?>
+                                            <div class="mt-3 d-flex align-items-center flex-wrap gap-2">
+                                                <a href="../../controller/ArchivoController.php?t=aviso&id=<?php echo (int)$anuncio['id']; ?>" target="_blank"
+                                                    class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                                    <i class="fa-solid fa-paperclip me-1"></i> <?php echo htmlspecialchars($anuncio['archivo_nombre'] ?: 'Archivo adjunto'); ?>
+                                                    <?php if (!empty($anuncio['archivo_tamano'])): ?>
+                                                        <span class="text-muted">(<?php echo Archivos::formatoTamano($anuncio['archivo_tamano']); ?>)</span>
+                                                    <?php endif; ?>
+                                                </a>
+                                                <?php if (!empty($anuncio['es_material'])): ?>
+                                                    <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill">
+                                                        <i class="fa-solid fa-book-bookmark me-1"></i> También en Material de consulta
+                                                    </span>
+                                                <?php endif; ?>
+                                            </div>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
                             </div>
@@ -794,6 +842,75 @@ $tema = !empty($info_clase['color']) ? $info_clase['color'] : 'primary';
                         <div class="text-center py-5">
                             <i class="fa-solid fa-bullhorn fa-3x text-muted opacity-25 mb-3"></i>
                             <p class="text-muted">No hay anuncios publicados en este grupo.</p>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+
+            <!---------------------------------------------------------------
+    ----------------------MATERIAL DE CONSULTA-----------------------
+    ----------------------------------------------------------------->
+            <div id="sec-materiales" class="seccion-contenido d-none" data-max-mb="<?php echo (int)$limite_archivo_mb; ?>">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold mb-0">Material de consulta</h5>
+                    <button class="btn btn-primary text-white rounded-pill px-4 shadow-sm" onclick="abrirModalMaterial()">
+                        <i class="fa-solid fa-plus me-2"></i> Nuevo material
+                    </button>
+                </div>
+
+                <div class="row g-3">
+                    <?php if (!empty($lista_materiales)): ?>
+                        <?php foreach ($lista_materiales as $mat):
+                            $es_enlace_mat = ($mat['tipo'] === 'enlace');
+                            $href_mat = $es_enlace_mat
+                                ? $mat['url']
+                                : '../../controller/ArchivoController.php?t=' . rawurlencode($mat['origen']) . '&id=' . (int)$mat['id'];
+                        ?>
+                            <div class="col-12">
+                                <div class="card border-0 shadow-sm border-start border-4 border-warning">
+                                    <div class="card-body p-4">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <h5 class="fw-bold mb-0 text-dark">
+                                                <i class="fa-solid <?php echo $es_enlace_mat ? 'fa-link' : 'fa-file-lines'; ?> me-2 text-warning"></i>
+                                                <?php echo htmlspecialchars($mat['titulo']); ?>
+                                            </h5>
+                                            <?php if ($mat['origen'] === 'material'): ?>
+                                                <button class="btn btn-sm btn-light text-danger rounded-circle border-0" type="button" title="Eliminar"
+                                                    onclick="eliminarMaterial(<?php echo (int)$mat['id']; ?>)">
+                                                    <i class="fa-regular fa-trash-can"></i>
+                                                </button>
+                                            <?php endif; ?>
+                                        </div>
+                                        <small class="text-muted d-block mb-2">
+                                            <i class="fa-regular fa-clock me-1"></i> <?php echo date('d M Y', strtotime($mat['fecha_publicacion'])); ?>
+                                            <?php if ($mat['origen'] === 'aviso'): ?>
+                                                <span class="badge bg-info-subtle text-info-emphasis rounded-pill ms-2">Desde un aviso</span>
+                                            <?php elseif ($mat['origen'] === 'tarea'): ?>
+                                                <span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill ms-2">De una tarea anterior</span>
+                                            <?php endif; ?>
+                                        </small>
+                                        <?php if (!empty($mat['descripcion'])): ?>
+                                            <p class="text-secondary small mb-2" style="white-space: pre-line;"><?php echo htmlspecialchars($mat['descripcion']); ?></p>
+                                        <?php endif; ?>
+                                        <a href="<?php echo htmlspecialchars($href_mat, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener noreferrer"
+                                            class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                            <?php if ($es_enlace_mat): ?>
+                                                <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Abrir enlace
+                                            <?php else: ?>
+                                                <i class="fa-solid fa-download me-1"></i> <?php echo htmlspecialchars($mat['archivo_nombre'] ?: 'Abrir archivo'); ?>
+                                                <?php if (!empty($mat['archivo_tamano'])): ?>
+                                                    <span class="text-muted">(<?php echo Archivos::formatoTamano($mat['archivo_tamano']); ?>)</span>
+                                                <?php endif; ?>
+                                            <?php endif; ?>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <div class="text-center py-5">
+                            <i class="fa-solid fa-book-bookmark fa-3x text-muted opacity-25 mb-3"></i>
+                            <p class="text-muted">Aún no hay material de consulta en este grupo.</p>
                         </div>
                     <?php endif; ?>
                 </div>
@@ -1111,6 +1228,29 @@ $tema = !empty($info_clase['color']) ? $info_clase['color'] : 'primary';
                     <textarea class="form-control rounded-3 p-3 bg-light border-0 shadow-none"
                         id="mensajeAviso" rows="4" placeholder="Escribe el mensaje para el grupo..."
                         style="font-size: 0.92rem; resize: none;"></textarea>
+                </div>
+
+                <!-- 2.1 Archivo adjunto (opcional) y opción de dejarlo como material de consulta -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-dark mb-1">Archivo adjunto <span class="text-muted fw-normal">(opcional)</span></label>
+                    <input type="file" class="form-control rounded-3 bg-light border-0 shadow-none" id="archivoAviso"
+                        accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png"
+                        data-max-mb="<?php echo (int)$limite_archivo_mb; ?>">
+                    <small class="text-muted d-block mt-1" style="font-size: 0.78rem;">
+                        PDF, Word, Excel, PowerPoint o imagen. Máximo <?php echo (int)$limite_archivo_mb; ?> MB. Para videos usa un enlace en Material de consulta.
+                    </small>
+                    <div class="mt-2 d-none" id="wrapNombreArchivoAviso">
+                        <label class="form-label small fw-bold text-dark mb-1" for="nombreArchivoAviso">Nombre del archivo para los alumnos</label>
+                        <div class="input-group input-group-sm">
+                            <input type="text" class="form-control rounded-start-3 bg-light border-0 shadow-none" id="nombreArchivoAviso" maxlength="100" placeholder="Ej. Dosificador 1er trimestre">
+                            <span class="input-group-text border-0" id="extNombreArchivoAviso">.pdf</span>
+                        </div>
+                        <small class="text-muted" style="font-size: 0.75rem;">Así lo verán tus alumnos. Puedes cambiarlo antes de publicar.</small>
+                    </div>
+                    <div class="form-check mt-2" id="wrapMaterialAviso">
+                        <input class="form-check-input shadow-none" type="checkbox" id="chkEsMaterial">
+                        <label class="form-check-label small" for="chkEsMaterial">Dejar también este archivo en el Material de consulta</label>
+                    </div>
                 </div>
 
                 <!-- 3. Tarjeta de Destinatarios y Selección de Alumnos -->

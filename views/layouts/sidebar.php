@@ -78,7 +78,14 @@ $link_privacidad = '/views/layouts/privacidad.php';
                 <a href="<?php echo $p_alum; ?>dashboard.php"
                     class="nav-link d-flex align-items-center <?php echo ($pagina_actual == 'dashboard.php' || $pagina_actual == 'tareas.php') ? 'active' : 'text-dark'; ?>">
                     <i class="fa-solid fa-home fa-fw"></i>
-                    <span class="sidebar-text ms-3">Disciplinas</span>
+                    <span class="sidebar-text ms-3">Mis materias</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="<?php echo $p_alum; ?>anuncios.php"
+                    class="nav-link d-flex align-items-center <?php echo ($pagina_actual == 'anuncios.php') ? 'active' : 'text-dark'; ?>">
+                    <i class="fa-solid fa-bullhorn fa-fw"></i>
+                    <span class="sidebar-text ms-3">Avisos</span>
                 </a>
             </li>
             <li class="nav-item">
@@ -86,6 +93,20 @@ $link_privacidad = '/views/layouts/privacidad.php';
                     class="nav-link d-flex align-items-center <?php echo ($pagina_actual == 'calificaciones.php') ? 'active' : 'text-dark'; ?>">
                     <i class="fa-solid fa-star fa-fw"></i>
                     <span class="sidebar-text ms-3">Calificaciones</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="<?php echo $p_alum; ?>reconocimientos.php"
+                    class="nav-link d-flex align-items-center <?php echo ($pagina_actual == 'reconocimientos.php') ? 'active' : 'text-dark'; ?>">
+                    <i class="fa-solid fa-trophy fa-fw"></i>
+                    <span class="sidebar-text ms-3">Reconocimientos</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="<?php echo $p_alum; ?>materiales.php"
+                    class="nav-link d-flex align-items-center <?php echo ($pagina_actual == 'materiales.php') ? 'active' : 'text-dark'; ?>">
+                    <i class="fa-solid fa-book-bookmark fa-fw"></i>
+                    <span class="sidebar-text ms-3">Material de consulta</span>
                 </a>
             </li>
         <?php endif; ?>
@@ -106,6 +127,13 @@ $link_privacidad = '/views/layouts/privacidad.php';
                     class="nav-link d-flex align-items-center <?php echo ($pagina_actual == 'dashboard.php') ? 'active' : 'text-dark'; ?>">
                     <i class="fa-solid fa-chart-line fa-fw"></i>
                     <span class="sidebar-text ms-3">Panel General</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="<?php echo $p_admin; ?>reconocimientos.php"
+                    class="nav-link d-flex align-items-center <?php echo ($pagina_actual == 'reconocimientos.php') ? 'active' : 'text-dark'; ?>">
+                    <i class="fa-solid fa-award fa-fw"></i>
+                    <span class="sidebar-text ms-3">Reconocimientos</span>
                 </a>
             </li>
         <?php endif; ?>
@@ -154,7 +182,7 @@ $link_privacidad = '/views/layouts/privacidad.php';
         <?php endif; ?>
 
         <!-- Enlace a Avisos y Anuncios para Profesores y Alumnos -->
-        <?php if ($ver_anuncios): ?>
+        <?php if ($ver_anuncios && $id_rol != 3): ?>
             <li class="nav-item">
                 <a href="<?php echo ($id_rol == 2 ? $p_profe : ($id_rol == 3 ? $p_alum : '')); ?>anuncios.php"
                     class="nav-link d-flex align-items-center <?php echo ($pagina_actual == 'anuncios.php') ? 'active' : 'text-dark'; ?>">

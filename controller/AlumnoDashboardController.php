@@ -11,6 +11,8 @@
 require_once __DIR__ . '/../models/Anuncio.php'; // Para anuncios globales
 require_once __DIR__ . '/../models/Clase.php';   // Para info de clases
 require_once __DIR__ . '/../models/AlumnoModel.php';
+require_once __DIR__ . '/../config/estilo_materia.php';
+require_once __DIR__ . '/../config/funciones.php';
 
 if (session_status() === PHP_SESSION_NONE) session_start();
 
@@ -37,16 +39,25 @@ if ($grupo && $grupo['id_grupo']) {
 
     foreach ($clases_raw as $c) {
         // Contamos tareas pendientes para mostrar la burbuja roja
-        $pendientes = $model->contarPendientes($c['id_clase'], $id_alumno);
+        $pendientes = Funciones::TAREAS_ALUMNOS ? $model->contarPendientes($c['id_clase'], $id_alumno) : 0;
+        // Avisos de los últimos 7 días de esta materia (sin marcarlos como vistos)
+        $avisos_nuevos = 0;
+        try {
+            foreach ((new Clase())->obtenerAnunciosDeClaseParaAlumno($c['id_clase'], $id_alumno) as $av) {
+                if (strtotime($av['fecha_publicacion']) > strtotime('-7 days')) $avisos_nuevos++;
+            }
+        } catch (Throwable $e) { /* sin migración: se omite */ }
         
+        $estilo = EstiloMateria::resolver($c['nombre_materia'], $c['color'] ?? null, $c['icono'] ?? null);
         $mis_clases[] = [
             'id' => $c['id_clase'],
             'materia' => $c['nombre_materia'],
             'profesor' => $c['nombre_profe'] . ' ' . $c['apellido_profe'],
-            'color' => !empty($c['color']) ? $c['color'] : 'primary',
-            'icono' => !empty($c['icono']) ? $c['icono'] : 'fa-book',
+            'color' => $estilo['color'],
+            'icono' => $estilo['icono'],
             'horario' => 'Por definir', // Opcional si tienes horarios
-            'tareas_pendientes' => $pendientes
+            'tareas_pendientes' => $pendientes,
+            'avisos_nuevos' => $avisos_nuevos
         ];
     }
 }

@@ -24,6 +24,10 @@ if (!$id_clase) {
 }
 
 require_once __DIR__ . '/../models/AlumnoModel.php';
+require_once __DIR__ . '/../models/Boleta.php';
+require_once __DIR__ . '/../config/estilo_materia.php';
+require_once __DIR__ . '/../models/Material.php';
+require_once __DIR__ . '/../config/funciones.php';
 
 $model = new AlumnoModel();
 // --- 2. NUEVO: Instanciamos el modelo ---
@@ -42,13 +46,29 @@ foreach ($datos_clase as $c) {
     }
 }
 
+// La clase debe ser del grupo del alumno (si no, de regreso al dashboard)
+if (empty($info_clase)) {
+    header("Location: dashboard.php");
+    exit();
+}
+
+// Color e icono: los del profesor si los personalizó; si no, uno automático según la materia
+$estilo = EstiloMateria::resolver($info_clase['nombre_materia'], $info_clase['color'] ?? null, $info_clase['icono'] ?? null);
 $materia_actual = [
     'titulo' => $info_clase['nombre_materia'],
     'grupo' => $info_clase['nombre_grupo'],
     'profesor' => $info_clase['nombre_profe'] . ' ' . $info_clase['apellido_profe'],
-    'icono' => !empty($info_clase['icono']) ? $info_clase['icono'] : 'fa-book',
-    'color' => !empty($info_clase['color']) ? $info_clase['color'] : 'primary'
+    'icono' => $estilo['icono'],
+    'color' => $estilo['color']
 ];
+
+// Estadísticas de la materia (boleta por trimestre + asistencia) para la sección Calificaciones
+try {
+    $stats_materia = (new Boleta())->estadisticasMateriaAlumno((int)$id_clase, (int)$id_alumno);
+} catch (Throwable $e) {
+    error_log('AlumnoTareasController (stats): ' . $e->getMessage());
+    $stats_materia = null;
+}
 
 function obtenerNivelLogro($calificacion) {
     if ($calificacion === null || $calificacion === '') return null;
@@ -59,7 +79,8 @@ function obtenerNivelLogro($calificacion) {
 }
 
 // Lógica original de tareas (NO TOCADA)
-$lista_crudas = $model->obtenerTareasClase($id_clase, $id_alumno);
+// Con TAREAS_ALUMNOS apagado (config/funciones.php) no se carga ninguna tarea: solo avisos
+$lista_crudas = Funciones::TAREAS_ALUMNOS ? $model->obtenerTareasClase($id_clase, $id_alumno) : [];
 $contenidos_clase = []; // Aquí guardas tus tareas
 
 foreach ($lista_crudas as $t) {
@@ -82,13 +103,21 @@ foreach ($lista_crudas as $t) {
 }
 
 // --- 3. NUEVO: Obtenemos anuncios y los mezclamos en TU array existente ---
-$lista_anuncios = $claseModel->obtenerAnuncios($id_clase);
+// OJO: aquí NO se usa obtenerAnuncios() (esa es la vista del profesor y trae TODOS los avisos).
+// Este método filtra: avisos del grupo + los dirigidos a ESTE alumno.
+$lista_anuncios = $claseModel->obtenerAnunciosDeClaseParaAlumno($id_clase, $id_alumno);
+// Control de "visto" para el profesor
+$claseModel->marcarAnunciosVistos(array_column($lista_anuncios, 'id'), $id_alumno);
 
 foreach ($lista_anuncios as $anuncio) {
     // Agregamos al array $contenidos_clase que ya tenías
     $contenidos_clase[] = [
         'id' => $anuncio['id'],
         'tipo' => 'anuncio', // Identificador nuevo para el filtro
+        'alcance' => $anuncio['alcance'] ?? 'grupo', // 'grupo' | 'alumnos' (personal)
+        'aviso_archivo' => !empty($anuncio['archivo']) ? ($anuncio['archivo_nombre'] ?: basename($anuncio['archivo'])) : null,
+        'aviso_archivo_tamano' => $anuncio['archivo_tamano'] ?? null,
+        'es_material' => (int)($anuncio['es_material'] ?? 0),
         'titulo' => $anuncio['titulo'],
         'descripcion' => $anuncio['descripcion'], // En el modelo mapeamos mensaje a descripcion
         'fecha_publicacion' => date('d M', strtotime($anuncio['fecha_publicacion'])),
@@ -112,6 +141,18 @@ usort($contenidos_clase, function($a, $b) {
     // usaremos strtotime sobre el string, que suele funcionar bien.
     return strtotime($b['fecha_publicacion']) - strtotime($a['fecha_publicacion']);
 });
+
+// Material de consulta de ESTA materia (pestaña "Material")
+try {
+    $material_clase = (new Material())->listarParaAlumno((int)$id_alumno, (int)$id_clase);
+} catch (Throwable $e) {
+    error_log('AlumnoTareasController (material): ' . $e->getMessage());
+    $material_clase = [];
+}
+
+// Las tareas ya no se crean: su botón y su tabla solo aparecen si la materia aún tiene tareas viejas
+$tareas_clase = array_values(array_filter($contenidos_clase, function ($i) { return ($i['tipo'] ?? '') === 'tarea'; }));
+$hay_tareas = !empty($tareas_clase);
 
 $rol = 'alumno';
 $nombre_usuario = $_SESSION['nombre'];

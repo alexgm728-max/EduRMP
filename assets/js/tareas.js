@@ -52,6 +52,13 @@ function mostrarCalificaciones() {
     document.getElementById('btn-calificaciones').classList.add('active');
 }
 
+function mostrarMaterial() {
+    document.querySelectorAll('.seccion-content').forEach(el => el.classList.add('d-none'));
+    document.getElementById('seccion-material').classList.remove('d-none');
+    resetBotones();
+    document.getElementById('btn-material').classList.add('active');
+}
+
 function resetBotones() {
     document.querySelectorAll('.list-group-item').forEach(el => el.classList.remove('active'));
 }

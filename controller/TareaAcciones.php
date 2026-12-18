@@ -12,12 +12,18 @@ header('Content-Type: application/json');
 require_once __DIR__ . '/Security.php';
 Security::verificarPermisos([2]);
 require_once __DIR__ . '/../models/Tarea.php';
+require_once __DIR__ . '/../config/funciones.php';
 
 $model = new Tarea();
 $accion = $_POST['accion'] ?? '';
 
 // --- 1. CREAR TAREA ---
 if ($accion == 'crear' || $accion == 'crear_tarea') {
+
+    if (!Funciones::TAREAS_PROFESORES) {
+        echo json_encode(['status' => 'error', 'message' => 'Las tareas ya no están disponibles. Publica un Aviso (puedes adjuntar un PDF y dejarlo como material de consulta).']);
+        exit();
+    }
 
     $id_clase = $_POST['id_grupo'] ?? $_POST['id_clase'] ?? '';
 

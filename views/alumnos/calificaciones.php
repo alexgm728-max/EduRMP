@@ -288,8 +288,8 @@ $inicial_alumno = strtoupper(substr(trim($nombre_alumno), 0, 1));
                     Retroalimentación sobre tu progreso.
                 </p>
 
-                <!-- Cumplimiento de tareas -->
-                <div class="p-3 rounded-4 bg-light mb-3 border border-secondary-subtle text-start">
+                <!-- Cumplimiento de tareas (oculto mientras las tareas estén apagadas en config/funciones.php) -->
+                <div class="p-3 rounded-4 bg-light mb-3 border border-secondary-subtle text-start<?php echo Funciones::TAREAS_ALUMNOS ? '' : ' d-none'; ?>">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <span class="texto-adaptable-secundario small fw-semibold">
                             <i class="fa-solid fa-list-check text-primary me-1"></i> Tareas Entregadas:

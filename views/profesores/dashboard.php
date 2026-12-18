@@ -14,9 +14,15 @@ include '../layouts/navbar.php';
             <h2 class="fw-bold mb-0">Mis Grupos</h2>
             <p class="text-muted mb-0">Gestiona el contenido y apariencia de tus clases.</p>
         </div>
+        <?php if (Funciones::TAREAS_PROFESORES): ?>
         <button class="btn btn-primary rounded-pill px-4 shadow-sm" onclick="abrirCrearTareaGlobal()">
             <i class="fa-solid fa-plus me-2"></i> Crear Nueva Tarea
         </button>
+        <?php else: ?>
+        <button class="btn btn-outline-secondary rounded-pill px-4" onclick="avisoTareasNoDisponible()">
+            <i class="fa-solid fa-circle-info me-2"></i> ¿Y las tareas?
+        </button>
+        <?php endif; ?>
     </div>
 
     <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
