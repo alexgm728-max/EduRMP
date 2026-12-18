@@ -28,11 +28,11 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<!-- Chart.js fijado a 4.x: barras que crecen desde la base y arcos de dona/medidor animados -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 
 <script src="../../assets/js/main.js"></script>
+<script src="../../assets/js/dashboard-ui.js"></script>
 
 </body>
 
