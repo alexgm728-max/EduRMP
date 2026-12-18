@@ -53,10 +53,9 @@ $ui = require __DIR__ . '/config/ui.php';
                     Hoy toca
                     <span class="auth__rotator" id="authRotator" aria-live="polite">
                         <span class="is-active">revisar tareas</span>
-                        <span>ver tus calificaciones</span>
+                        <span>ver tu calificacion</span>
                         <span>leer los avisos</span>
                         <span>bajar material</span>
-                        <span>subir tu entrega</span>
                     </span>
                 </h2>
                 <p class="auth__school">Escuela Secundaria Mariano Matamoros</p>
