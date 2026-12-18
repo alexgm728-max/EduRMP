@@ -38,6 +38,13 @@ if (!function_exists('edu_branding')) {
         if ($id_rol === 2) $perfil = '/views/profesores/perfil.php';
         if ($id_rol === 3) $perfil = '/views/alumnos/perfil.php';
 
+        // Foto de perfil: en BD se guarda como 'uploads/...' o '../../uploads/...'; se normaliza a ruta absoluta.
+        $foto = null;
+        $foto_bd = ltrim(preg_replace('#^(\.\./)+#', '', (string)($_SESSION['foto'] ?? '')), '/');
+        if ($foto_bd !== '' && strpos($foto_bd, 'uploads/') === 0 && is_file(__DIR__ . '/../../' . $foto_bd)) {
+            $foto = '/' . $foto_bd;
+        }
+
         $branding = [
             'nombre_sistema' => $cfg['nombre_sistema'] ?? 'EDU RMP',
             'logo'           => $logo,
@@ -47,6 +54,7 @@ if (!function_exists('edu_branding')) {
             'inicial'        => $nombre !== '' ? mb_strtoupper(mb_substr($nombre, 0, 1)) : 'U',
             'rol'            => $roles[$id_rol] ?? 'Usuario',
             'perfil'         => $perfil,
+            'foto'           => $foto,
         ];
         return $branding;
     }
@@ -67,6 +75,20 @@ if (!function_exists('edu_branding')) {
             . '<path d="M41.5 18.6v9.6" stroke="var(--brand-accent,#60efff)" stroke-width="2.2" stroke-linecap="round"/>'
             . '<circle cx="41.5" cy="30.2" r="2.6" fill="var(--brand-accent,#60efff)"/>'
             . '</svg>';
+    }
+
+    // Avatar del usuario: foto si existe, si no la inicial.
+    function edu_avatar_html(string $clase = 'user-avatar'): string
+    {
+        $b = edu_branding();
+        $inicial = htmlspecialchars($b['inicial'], ENT_QUOTES, 'UTF-8');
+        if (!empty($b['foto'])) {
+            return '<span class="' . $clase . '" data-inicial="' . $inicial . '">'
+                . '<img src="' . htmlspecialchars($b['foto'], ENT_QUOTES, 'UTF-8') . '" alt="" decoding="async"'
+                . ' onerror="this.parentNode.textContent=this.parentNode.dataset.inicial">'
+                . '</span>';
+        }
+        return '<span class="' . $clase . '">' . $inicial . '</span>';
     }
 
     // Pinta el logo: imagen configurada / escudo del turno, o el icono del sistema.

@@ -113,32 +113,4 @@ function edu_sb_link(array $item, string $pagina_actual): void
         <?php endforeach; ?>
     </div>
 
-    <!-- Perfil anclado al fondo -->
-    <div class="sb-profile dropup">
-        <button type="button" class="sb-profile__btn" data-bs-toggle="dropdown" aria-expanded="false"
-                data-sb-tooltip="<?php echo htmlspecialchars($edu_brand['usuario']); ?>">
-            <span class="sb-avatar"><?php echo htmlspecialchars($edu_brand['inicial']); ?></span>
-            <span class="sb-profile__info">
-                <strong class="sb-profile__name"><?php echo htmlspecialchars($edu_brand['usuario']); ?></strong>
-                <small class="sb-profile__role"><?php echo htmlspecialchars($edu_brand['rol']); ?></small>
-            </span>
-            <i class="fa-solid fa-ellipsis-vertical sb-profile__more" aria-hidden="true"></i>
-        </button>
-        <ul class="dropdown-menu shadow border-0 p-2 rounded-4">
-            <?php if ($edu_brand['perfil']): ?>
-                <li>
-                    <a class="dropdown-item d-flex align-items-center gap-2 rounded-3 py-2" href="<?php echo $edu_brand['perfil']; ?>">
-                        <i class="fa-regular fa-user fa-fw"></i> Mi Perfil
-                    </a>
-                </li>
-                <li><hr class="dropdown-divider"></li>
-            <?php endif; ?>
-            <li>
-                <a class="dropdown-item btn-logout-pro d-flex align-items-center gap-2 rounded-3 py-2"
-                   href="../../controller/LogoutController.php" data-no-transition>
-                    <i class="fa-solid fa-right-from-bracket fa-fw"></i> Cerrar Sesión
-                </a>
-            </li>
-        </ul>
-    </div>
 </nav>

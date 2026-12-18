@@ -27,52 +27,80 @@ $ui = require __DIR__ . '/config/ui.php';
 
     <main class="auth">
 
-        <!-- Panel de marca (escritorio) -->
-        <section class="auth__brand" aria-hidden="true">
-            <span class="auth__blob auth__blob--1"></span>
-            <span class="auth__blob auth__blob--2"></span>
-            <span class="auth__grid"></span>
-
-            <div class="auth__brand-inner">
-                <div class="auth__logo"><?php echo edu_mark_svg(); ?></div>
-                <h2 class="auth__brand-name"><?php echo htmlspecialchars($ui['nombre_sistema']); ?></h2>
-                <p class="auth__school">Escuela Secundaria Mariano Matamoros</p>
-
-                <ul class="auth__features">
-                    <li><span><i class="fa-solid fa-book-open"></i></span> Tareas, materiales y entregas</li>
-                    <li><span><i class="fa-solid fa-star"></i></span> Calificaciones al día</li>
-                    <li><span><i class="fa-solid fa-bullhorn"></i></span> Avisos de la escuela y de cada grupo</li>
-                </ul>
+        <!-- Panel de marca: stickers de materias que flotan y siguen al cursor -->
+        <section class="auth__brand" id="authBrand">
+            <span class="auth__blob auth__blob--1" aria-hidden="true"></span>
+            <span class="auth__blob auth__blob--2" aria-hidden="true"></span>
+            <div class="auth__stickers" aria-hidden="true">
+                <span class="sticker sticker--s1"><i class="fa-solid fa-pencil"></i></span>
+                <span class="sticker sticker--s2"><i class="fa-solid fa-book-open"></i></span>
+                <span class="sticker sticker--s3"><i class="fa-solid fa-flask"></i></span>
+                <span class="sticker sticker--s4"><i class="fa-solid fa-calculator"></i></span>
+                <span class="sticker sticker--s5"><i class="fa-solid fa-earth-americas"></i></span>
+                <span class="sticker sticker--s6"><i class="fa-solid fa-futbol"></i></span>
+                <span class="sticker sticker--s7"><i class="fa-solid fa-music"></i></span>
+                <span class="sticker sticker--s8"><i class="fa-solid fa-palette"></i></span>
+                <span class="sticker sticker--s9"><i class="fa-solid fa-lightbulb"></i></span>
+                <span class="sticker sticker--s10"><i class="fa-solid fa-star"></i></span>
             </div>
 
-            <p class="auth__copy">&copy; <?php echo date('Y'); ?> <?php echo htmlspecialchars($ui['nombre_sistema']); ?> · Plataforma escolar</p>
+            <div class="auth__brand-inner">
+                <div class="auth__badge">
+                    <span class="auth__badge-logo"><?php echo edu_mark_svg(); ?></span>
+                    <span><?php echo htmlspecialchars($ui['nombre_sistema']); ?></span>
+                </div>
+                <h2 class="auth__headline">
+                    Hoy toca
+                    <span class="auth__rotator" id="authRotator" aria-live="polite">
+                        <span class="is-active">revisar tareas</span>
+                        <span>ver tus calificaciones</span>
+                        <span>leer los avisos</span>
+                        <span>bajar material</span>
+                        <span>subir tu entrega</span>
+                    </span>
+                </h2>
+                <p class="auth__school">Escuela Secundaria Mariano Matamoros</p>
+            </div>
         </section>
 
         <!-- Formulario -->
         <section class="auth__panel">
             <div class="auth-card">
-                <div class="auth-card__brand">
-                    <span class="auth-card__logo"><?php echo edu_mark_svg(); ?></span>
-                    <span class="auth-card__name"><?php echo htmlspecialchars($ui['nombre_sistema']); ?></span>
-                </div>
-
-                <h1 class="auth-card__title">Bienvenido</h1>
-                <p class="auth-card__subtitle">Inicia sesión con tu CURP o tu clave de trabajo.</p>
+                <h1 class="auth-card__title">¡Hola de nuevo!</h1>
+                <p class="auth-card__subtitle">
+                    <strong>Alumnos:</strong> entra con tu CURP.<br>
+                    <strong>Docentes y personal:</strong> con tu clave de trabajo.
+                </p>
 
                 <?php if (isset($_GET['error'])): ?>
-                    <div class="auth-alert" role="alert">
+                    <div class="auth-alert auth-alert--error" role="alert">
                         <i class="fa-solid fa-circle-exclamation"></i>
-                        Credenciales incorrectas. Intenta de nuevo.
+                        <div>
+                            <strong>No pudimos entrar con esos datos.</strong>
+                            Revisa letra por letra tu CURP o clave de trabajo y tu contraseña. Las mayúsculas y minúsculas cuentan.
+                        </div>
+                    </div>
+                <?php else: ?>
+                    <div class="auth-alert auth-alert--tip">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <div>
+                            <strong>Revisa antes de entrar.</strong>
+                            Una letra o un número de más en tu CURP, clave o contraseña basta para que no te deje pasar.
+                        </div>
                     </div>
                 <?php endif; ?>
 
                 <form id="login-form" action="controller/AuthController.php" method="POST">
                     <div class="auth-field">
-                        <label for="identificador" class="auth-field__label">Usuario</label>
+                        <div class="auth-field__top">
+                            <label for="identificador" class="auth-field__label">CURP o clave de trabajo</label>
+                            <span class="auth-field__counter" id="curpCounter" aria-live="polite"></span>
+                        </div>
                         <div class="auth-field__control">
                             <i class="fa-regular fa-user auth-field__icon" aria-hidden="true"></i>
                             <input type="text" class="auth-field__input text-uppercase" id="identificador" name="identificador"
-                                   placeholder="CURP o Clave de Trabajo" autocomplete="username" autocapitalize="characters" required autofocus>
+                                   placeholder="CURP o clave de trabajo" autocomplete="username" autocapitalize="characters"
+                                   spellcheck="false" required autofocus>
                         </div>
                     </div>
 
@@ -81,24 +109,29 @@ $ui = require __DIR__ . '/config/ui.php';
                         <div class="auth-field__control">
                             <i class="fa-solid fa-lock auth-field__icon" aria-hidden="true"></i>
                             <input type="password" class="auth-field__input" id="password" name="password"
-                                   placeholder="Ingresa tu contraseña" autocomplete="current-password" required>
+                                   placeholder="Tu contraseña" autocomplete="current-password" required>
                             <button type="button" class="auth-field__toggle password-toggle" id="togglePassword" aria-label="Mostrar u ocultar contraseña">
                                 <i class="fas fa-eye"></i>
                             </button>
                         </div>
-                        <p class="auth-field__help">
-                            <i class="fas fa-circle-info"></i> Respeta mayúsculas y minúsculas. Pulsa <i class="fas fa-eye"></i> para ver tu contraseña.
-                        </p>
                         <div id="capsLockAlert" class="auth-field__caps" style="display: none;">
-                            <i class="fas fa-triangle-exclamation me-1"></i> Mayúsculas activadas
+                            <i class="fas fa-triangle-exclamation me-1"></i> Tienes las mayúsculas activadas
                         </div>
                     </div>
 
                     <button type="submit" class="btn login-btn auth-submit w-100">
-                        <span>Acceder a la Plataforma</span>
+                        <span>Entrar</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </button>
                 </form>
+
+                <details class="auth-forgot">
+                    <summary><i class="fa-regular fa-circle-question"></i> ¿Olvidaste o perdiste tu contraseña?</summary>
+                    <p>
+                        Solo la puede restablecer <strong>Dirección</strong>; no hay otra forma de recuperarla.
+                        Acude con tu CURP o clave de trabajo y ahí te asignan una nueva.
+                    </p>
+                </details>
             </div>
         </section>
     </main>

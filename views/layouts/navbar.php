@@ -57,10 +57,37 @@ $edu_brand = edu_branding();
                 </ul>
             </div>
 
-            <!-- Avatar compacto: visible en móvil, donde el sidebar está oculto -->
-            <span class="topbar__avatar d-lg-none" title="<?php echo htmlspecialchars($edu_brand['usuario']); ?>">
-                <?php echo htmlspecialchars($edu_brand['inicial']); ?>
-            </span>
+            <!-- Perfil: foto o inicial, con acceso a Mi Perfil y Cerrar sesión -->
+            <div class="dropdown topbar__profile">
+                <button type="button" class="topbar__profile-btn" data-bs-toggle="dropdown" aria-expanded="false"
+                        aria-label="Menú de <?php echo htmlspecialchars($edu_brand['usuario']); ?>">
+                    <?php echo edu_avatar_html('user-avatar'); ?>
+                    <span class="topbar__profile-info d-none d-md-flex">
+                        <strong><?php echo htmlspecialchars($edu_brand['usuario']); ?></strong>
+                        <small><?php echo htmlspecialchars($edu_brand['rol']); ?></small>
+                    </span>
+                    <i class="fa-solid fa-chevron-down topbar__profile-caret d-none d-md-inline" aria-hidden="true"></i>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end profile-menu">
+                    <div class="profile-menu__head">
+                        <?php echo edu_avatar_html('user-avatar user-avatar--lg'); ?>
+                        <div class="min-w-0">
+                            <strong class="d-block text-truncate"><?php echo htmlspecialchars($edu_brand['usuario']); ?></strong>
+                            <small><?php echo htmlspecialchars($edu_brand['rol']); ?></small>
+                        </div>
+                    </div>
+                    <?php if ($edu_brand['perfil']): ?>
+                        <a class="dropdown-item profile-menu__item" href="<?php echo $edu_brand['perfil']; ?>">
+                            <i class="fa-regular fa-id-badge fa-fw"></i> Mi perfil
+                            <span class="profile-menu__hint">Foto y datos</span>
+                        </a>
+                    <?php endif; ?>
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item profile-menu__item btn-logout-pro" href="../../controller/LogoutController.php" data-no-transition>
+                        <i class="fa-solid fa-right-from-bracket fa-fw"></i> Cerrar sesión
+                    </a>
+                </div>
+            </div>
         </div>
     </header>
     <script src="../../assets/js/global_search.js"></script>

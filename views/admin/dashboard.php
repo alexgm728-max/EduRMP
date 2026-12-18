@@ -15,13 +15,17 @@ require_once '../../controller/AnunciosPageController.php';
 $labels_grado  = array_map(fn($f) => $f['grado'] . '°', $promedios_grado);
 $valores_grado = array_map(fn($f) => round((float)$f['promedio'], 1), $promedios_grado);
 $total_riesgo  = count($grupos_riesgo);
+
+// Saludo según la hora en México
+$hora_mx = (int)(new DateTime('now', new DateTimeZone('America/Mexico_City')))->format('G');
+$saludo  = $hora_mx < 12 ? 'Buenos días' : ($hora_mx < 19 ? 'Buenas tardes' : 'Buenas noches');
 ?>
 <div class="container-fluid p-4 fade-in-anim">
 
     <!-- ENCABEZADO: saludo a la izquierda, acciones a la derecha -->
     <div class="page-header">
         <div>
-            <h2 class="page-header__title">Hola, <?php echo htmlspecialchars($nombre_usuario); ?> 👋</h2>
+            <h2 class="page-header__title"><?php echo $saludo; ?>, <?php echo htmlspecialchars($nombre_usuario); ?></h2>
             <p class="page-header__subtitle">Panel de Control Administrativo</p>
         </div>
         <div class="d-flex gap-2">

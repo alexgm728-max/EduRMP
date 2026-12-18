@@ -4,6 +4,58 @@ incluye manejo del formulario, ver contraseña y aviso de mayúsculas */
 document.addEventListener('DOMContentLoaded', function() {
     
     // La pantalla de logo con espera de 2 s se eliminó: el formulario aparece de inmediato.
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // --- Frase que va cambiando ("Hoy toca ...") ---
+    const rotator = document.getElementById('authRotator');
+    if (rotator && !reduceMotion) {
+        const words = Array.from(rotator.children);
+        let i = 0;
+        setInterval(function () {
+            if (document.hidden) return;
+            const current = words[i];
+            i = (i + 1) % words.length;
+            current.classList.remove('is-active');
+            current.classList.add('is-leaving');
+            words[i].classList.remove('is-leaving');
+            words[i].classList.add('is-active');
+            setTimeout(function () { current.classList.remove('is-leaving'); }, 550);
+        }, 2400);
+    }
+
+    // --- Stickers que siguen un poco al cursor (solo con mouse) ---
+    const brand = document.getElementById('authBrand');
+    if (brand && !reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        let frame = null;
+        document.addEventListener('pointermove', function (e) {
+            if (frame) return;
+            frame = requestAnimationFrame(function () {
+                brand.style.setProperty('--mx', ((e.clientX / window.innerWidth) * 2 - 1).toFixed(3));
+                brand.style.setProperty('--my', ((e.clientY / window.innerHeight) * 2 - 1).toFixed(3));
+                frame = null;
+            });
+        }, { passive: true });
+    }
+
+    // --- Contador de CURP: ayuda a detectar una letra de más o de menos ---
+    const userInput = document.getElementById('identificador');
+    const counter = document.getElementById('curpCounter');
+    if (userInput && counter) {
+        const updateCounter = function () {
+            const v = userInput.value.trim().toUpperCase();
+            // Parece CURP si empieza con 4 letras y un número
+            if (/^[A-ZÑ]{4}\d/.test(v)) {
+                counter.textContent = v.length + ' / 18';
+                counter.classList.toggle('is-ok', v.length === 18);
+                counter.classList.toggle('is-over', v.length > 18);
+            } else {
+                counter.textContent = '';
+                counter.classList.remove('is-ok', 'is-over');
+            }
+        };
+        userInput.addEventListener('input', updateCounter);
+        updateCounter();
+    }
 
 const loginForm = document.getElementById('login-form');
 
@@ -27,6 +79,17 @@ const loginForm = document.getElementById('login-form');
 
     const togglePassword = document.getElementById('togglePassword');
     const passwordInput = document.getElementById('password');
+
+    // --- El botón "se prepara" cuando ambos campos tienen algo ---
+    const submitBtn = document.querySelector('.auth-submit');
+    if (submitBtn && userInput && passwordInput) {
+        const checkReady = function () {
+            const ready = userInput.value.trim() !== '' && passwordInput.value !== '';
+            submitBtn.classList.toggle('is-ready', ready);
+        };
+        userInput.addEventListener('input', checkReady);
+        passwordInput.addEventListener('input', checkReady);
+    }
 
     if (togglePassword && passwordInput) {
         togglePassword.addEventListener('click', function(e) {
