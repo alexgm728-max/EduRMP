@@ -7,7 +7,9 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 require_once __DIR__ . '/branding.php';
+require_once __DIR__ . '/temporada.php';
 $edu_brand = edu_branding();
+$es_inicio = basename($_SERVER['PHP_SELF']) === 'dashboard.php';
 ?>
 <div id="content" class="app-content flex-grow-1">
     <header class="topbar sticky-top">
@@ -31,6 +33,9 @@ $edu_brand = edu_branding();
         </div>
 
         <div class="topbar__actions">
+            <!-- Detalle de temporada (config/temporadas.php) -->
+            <?php echo edu_temporada_chip(); ?>
+
             <!-- Acceso rápido: modo claro / oscuro (sincronizado con el interruptor del botón de accesibilidad) -->
             <button type="button" class="topbar__icon-btn" id="themeQuickToggle" aria-label="Cambiar modo claro u oscuro"
                     data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Modo claro / oscuro">
@@ -89,6 +94,7 @@ $edu_brand = edu_branding();
                 </div>
             </div>
         </div>
+        <?php if ($es_inicio) echo edu_temporada_adorno('topbar'); ?>
     </header>
     <script src="../../assets/js/global_search.js"></script>
     <script src="../../assets/js/notificaciones.js"></script>

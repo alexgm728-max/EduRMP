@@ -36,6 +36,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         $_SESSION['foto']       = $usuario['foto'];
 
+        // Cumpleaños (MM-DD) a partir del CURP, para el detalle de temporada. Solo se guarda mes y día.
+        $_SESSION['cumple'] = null;
+        if (preg_match('/^[A-Z]{4}\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])/', strtoupper((string)$usuario['identificador']), $m_curp)) {
+            $_SESSION['cumple'] = $m_curp[1] . '-' . $m_curp[2];
+        }
+
         $_SESSION['permiso_admin'] = $usuario['permiso_admin'] ?? 0;
 
         $_SESSION['turno'] = '';

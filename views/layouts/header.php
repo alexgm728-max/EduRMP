@@ -76,6 +76,7 @@ $edu_brand = edu_branding();
     <link href="../../assets/css/styles.css" rel="stylesheet">
     <link href="../../assets/css/brand.css" rel="stylesheet">
     <link href="../../assets/css/dashboard-ui.css" rel="stylesheet">
+    <link href="../../assets/css/temporadas.css" rel="stylesheet">
 </head>
 <body>
 <?php if ($edu_brand['intro']): ?>
