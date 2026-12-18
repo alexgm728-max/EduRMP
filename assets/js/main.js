@@ -1,60 +1,35 @@
 /* assets/js/main.js */
-/* 1. JS encargado de la funcionalidad global del sistema
-incluye sidebar, modo oscuro y funciones comunes */
+/* Funcionalidad global: modo oscuro, botón de accesibilidad y tamaño de texto.
+   El sidebar, la topbar y las animaciones viven en dashboard-ui.js. */
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    const sidebar = document.getElementById('sidebar');
-    const content = document.getElementById('content');
-    const toggleBtn = document.getElementById('sidebarToggle');
-    const overlay = document.getElementById('overlay');
-
-    if (toggleBtn) {
-        toggleBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (window.innerWidth <= 768) {
-                // Móvil
-                sidebar.classList.toggle('mobile-active');
-                if (sidebar.classList.contains('mobile-active')) {
-                    overlay.classList.add('active');
-                    document.body.style.overflow = 'hidden';
-                } else {
-                    overlay.classList.remove('active');
-                    document.body.style.overflow = '';
-                }
-            } else {
-                // Escritorio
-                sidebar.classList.toggle('collapsed');
-                content.classList.toggle('expanded');
-            }
-        });
-    }
-
-    if (overlay) {
-        overlay.addEventListener('click', () => {
-            sidebar.classList.remove('mobile-active');
-            overlay.classList.remove('active');
-            document.body.style.overflow = '';
-        });
-    }
-
-    /* --- Lógica de Apariencia (Dark Mode) --- */
+    /* --- Apariencia (Dark Mode) --- */
     const themeSwitch = document.getElementById('darkModeSwitch');
+    const quickToggle = document.getElementById('themeQuickToggle');
 
-    if (localStorage.getItem('theme') === 'dark') {
-        if (themeSwitch) themeSwitch.checked = true;
-        document.documentElement.setAttribute('data-bs-theme', 'dark');
+    function aplicarTema(oscuro) {
+        document.documentElement.setAttribute('data-bs-theme', oscuro ? 'dark' : 'light');
+        localStorage.setItem('theme', oscuro ? 'dark' : 'light');
+        if (themeSwitch) themeSwitch.checked = oscuro;
+        if (quickToggle) {
+            const icono = quickToggle.querySelector('i');
+            if (icono) icono.className = oscuro ? 'fa-regular fa-sun' : 'fa-regular fa-moon';
+        }
+        document.dispatchEvent(new CustomEvent('edu:theme', { detail: { oscuro } }));
     }
+
+    const temaInicial = localStorage.getItem('theme') === 'dark';
+    if (themeSwitch) themeSwitch.checked = temaInicial;
+    if (quickToggle && temaInicial) quickToggle.querySelector('i').className = 'fa-regular fa-sun';
+    if (temaInicial) document.documentElement.setAttribute('data-bs-theme', 'dark');
 
     if (themeSwitch) {
-        themeSwitch.addEventListener('change', () => {
-            if (themeSwitch.checked) {
-                document.documentElement.setAttribute('data-bs-theme', 'dark');
-                localStorage.setItem('theme', 'dark');
-            } else {
-                document.documentElement.setAttribute('data-bs-theme', 'light');
-                localStorage.setItem('theme', 'light');
-            }
+        themeSwitch.addEventListener('change', () => aplicarTema(themeSwitch.checked));
+    }
+    if (quickToggle) {
+        quickToggle.addEventListener('click', () => {
+            aplicarTema(document.documentElement.getAttribute('data-bs-theme') !== 'dark');
         });
     }
 });

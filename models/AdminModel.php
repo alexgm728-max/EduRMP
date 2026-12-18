@@ -74,4 +74,47 @@ class AdminModel
             return [];
         }
     }
+
+    /**
+     * Promedio general de calificaciones por grado (para la gráfica de barras del panel).
+     * Devuelve [['grado' => '1', 'promedio' => 8.4], ...]
+     */
+    public function obtenerPromedioPorGrado() {
+        try {
+            $query = "SELECT gr.nombre_grado AS grado, AVG(e.calificacion) AS promedio
+                      FROM clases c
+                      JOIN grupos g ON c.id_grupo = g.id_grupo
+                      JOIN grados gr ON g.id_grado = gr.id_grado
+                      JOIN tareas t ON c.id_clase = t.id_clase
+                      JOIN entregas e ON t.id_tarea = e.id_tarea
+                      WHERE e.calificacion IS NOT NULL
+                      GROUP BY gr.id_grado, gr.nombre_grado
+                      ORDER BY gr.id_grado";
+            $stmt = $this->conn->prepare($query);
+            $stmt->execute();
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch (PDOException $e) {
+            return [];
+        }
+    }
+
+    /**
+     * Porcentaje de entregas calificadas con 6.0 o más (medidor semicircular del panel).
+     * Devuelve null si todavía no hay entregas calificadas.
+     */
+    public function obtenerPorcentajeAprobacion($minimo = 6.0) {
+        try {
+            $stmt = $this->conn->prepare("SELECT COUNT(*) AS total,
+                                                 SUM(CASE WHEN calificacion >= :minimo THEN 1 ELSE 0 END) AS aprobadas
+                                          FROM entregas
+                                          WHERE calificacion IS NOT NULL");
+            $stmt->bindValue(':minimo', $minimo);
+            $stmt->execute();
+            $fila = $stmt->fetch(PDO::FETCH_ASSOC);
+            $total = (int)($fila['total'] ?? 0);
+            return $total > 0 ? round(((int)$fila['aprobadas'] / $total) * 100, 1) : null;
+        } catch (PDOException $e) {
+            return null;
+        }
+    }
 }

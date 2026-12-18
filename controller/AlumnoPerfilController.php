@@ -49,6 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion']) && $_POST['
 
     if (move_uploaded_file($file['tmp_name'], $rutaFinal)) {
         if ($usuarioModel->actualizarFoto($id_alumno, $rutaBD)) {
+            $_SESSION['foto'] = $rutaBD; // la topbar muestra la foto nueva sin volver a iniciar sesión
             echo json_encode(['status' => 'success', 'url' => '../../' . $rutaBD]);
         } else {
             echo json_encode(['status' => 'error', 'message' => 'Error al guardar en base de datos.']);

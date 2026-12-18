@@ -11,12 +11,22 @@ require_once '../../controller/AnunciosPageController.php';
 <?php include '../layouts/sidebar.php'; ?>
 <?php include '../layouts/navbar.php'; ?>
 
+<?php
+$labels_grado  = array_map(fn($f) => $f['grado'] . '°', $promedios_grado);
+$valores_grado = array_map(fn($f) => round((float)$f['promedio'], 1), $promedios_grado);
+$total_riesgo  = count($grupos_riesgo);
+
+// Saludo según la hora en México
+$hora_mx = (int)(new DateTime('now', new DateTimeZone('America/Mexico_City')))->format('G');
+$saludo  = $hora_mx < 12 ? 'Buenos días' : ($hora_mx < 19 ? 'Buenas tardes' : 'Buenas noches');
+?>
 <div class="container-fluid p-4 fade-in-anim">
 
-    <div class="d-flex align-items-center justify-content-between mb-4">
+    <!-- ENCABEZADO: saludo a la izquierda, acciones a la derecha -->
+    <div class="page-header">
         <div>
-            <h2 class="fw-bold mb-0">Hola, <?php echo htmlspecialchars($nombre_usuario); ?> 👋</h2>
-            <p class="text-muted mb-0">Panel de Control Administrativo</p>
+            <h2 class="page-header__title"><?php echo $saludo; ?>, <?php echo htmlspecialchars($nombre_usuario); ?></h2>
+            <p class="page-header__subtitle">Panel de Control Administrativo</p>
         </div>
         <div class="d-flex gap-2">
             <button class="btn btn-primary rounded-pill px-4 shadow-sm" onclick="crearAnuncioGlobal()">
@@ -25,57 +35,137 @@ require_once '../../controller/AnunciosPageController.php';
         </div>
     </div>
 
+    <!-- FILA DE MÉTRICAS (KPIs) -->
     <div class="row g-4 mb-4">
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100 overflow-hidden bg-white">
-                <div class="card-body d-flex align-items-center">
-                    <div class="bg-primary bg-opacity-10 text-primary p-3 rounded-circle me-3">
-                        <i class="fa-solid fa-user-graduate fa-2x"></i>
+        <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-card__body">
+                    <p class="kpi-card__title">Alumnos inscritos</p>
+                    <p class="kpi-card__value" data-count-to="<?php echo (int)$total_alumnos; ?>"><?php echo (int)$total_alumnos; ?></p>
+                    <div class="kpi-card__meta">
+                        <?php if ($alumnos_por_docente !== null): ?>
+                            <span class="kpi-trend"><?php echo $alumnos_por_docente; ?></span> alumnos por docente
+                        <?php else: ?>
+                            Sin docentes registrados
+                        <?php endif; ?>
                     </div>
+                </div>
+                <span class="kpi-card__icon"><i class="fa-solid fa-user-graduate"></i></span>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-card__body">
+                    <p class="kpi-card__title">Docentes activos</p>
+                    <p class="kpi-card__value" data-count-to="<?php echo (int)$total_profesores; ?>"><?php echo (int)$total_profesores; ?></p>
+                    <div class="kpi-card__meta">Con acceso a la plataforma</div>
+                </div>
+                <span class="kpi-card__icon"><i class="fa-solid fa-chalkboard-user"></i></span>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-card__body">
+                    <p class="kpi-card__title">Grupos abiertos</p>
+                    <p class="kpi-card__value" data-count-to="<?php echo (int)$total_clases; ?>"><?php echo (int)$total_clases; ?></p>
+                    <div class="kpi-card__meta">
+                        <?php if ($total_riesgo > 0): ?>
+                            <span class="kpi-trend kpi-trend--warn"><i class="fa-solid fa-arrow-trend-down"></i> <?php echo $total_riesgo; ?></span> en alerta académica
+                        <?php else: ?>
+                            <span class="kpi-trend kpi-trend--ok"><i class="fa-solid fa-check"></i> 0</span> en alerta académica
+                        <?php endif; ?>
+                    </div>
+                </div>
+                <span class="kpi-card__icon"><i class="fa-solid fa-layer-group"></i></span>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-card__body">
+                    <p class="kpi-card__title">Aprobación general</p>
+                    <?php if ($porcentaje_aprobacion !== null): ?>
+                        <p class="kpi-card__value" data-count-to="<?php echo $porcentaje_aprobacion; ?>" data-decimals="1" data-suffix="%"><?php echo $porcentaje_aprobacion; ?>%</p>
+                        <div class="kpi-card__meta">Entregas calificadas con 6.0 o más</div>
+                    <?php else: ?>
+                        <p class="kpi-card__value">—</p>
+                        <div class="kpi-card__meta">Aún no hay entregas calificadas</div>
+                    <?php endif; ?>
+                </div>
+                <span class="kpi-card__icon"><i class="fa-solid fa-chart-pie"></i></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ZONA DE ANÁLISIS: gráfica principal (8) + medidor (4) -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="module-card">
+                <div class="module-card__header">
                     <div>
-                        <h2 class="fw-bold mb-0"><?php echo $total_alumnos; ?></h2>
-                        <small class="text-muted text-uppercase fw-bold">Alumnos Inscritos</small>
+                        <h5 class="module-card__title">Promedio por grado</h5>
+                        <p class="module-card__subtitle">Promedio de todas las entregas calificadas</p>
                     </div>
+                </div>
+                <div class="module-card__body">
+                    <?php if (!empty($valores_grado)): ?>
+                        <div class="chart-box">
+                            <canvas data-edu-chart="bar"
+                                    data-label="Promedio"
+                                    data-max="10"
+                                    data-labels='<?php echo htmlspecialchars(json_encode($labels_grado), ENT_QUOTES, 'UTF-8'); ?>'
+                                    data-values='<?php echo htmlspecialchars(json_encode($valores_grado), ENT_QUOTES, 'UTF-8'); ?>'
+                                    aria-label="Gráfica de barras del promedio por grado" role="img"></canvas>
+                        </div>
+                    <?php else: ?>
+                        <div class="chart-empty">
+                            <i class="fa-regular fa-chart-bar fa-2x opacity-50"></i>
+                            <span class="small">Todavía no hay calificaciones para graficar.</span>
+                        </div>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100 overflow-hidden bg-white">
-                <div class="card-body d-flex align-items-center">
-                    <div class="bg-success bg-opacity-10 text-success p-3 rounded-circle me-3">
-                        <i class="fa-solid fa-chalkboard-user fa-2x"></i>
-                    </div>
+        <div class="col-lg-4">
+            <div class="module-card">
+                <div class="module-card__header">
                     <div>
-                        <h2 class="fw-bold mb-0"><?php echo $total_profesores; ?></h2>
-                        <small class="text-muted text-uppercase fw-bold">Docentes Activos</small>
+                        <h5 class="module-card__title">Índice de aprobación</h5>
+                        <p class="module-card__subtitle">Calificación mínima aprobatoria: 6.0</p>
                     </div>
                 </div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100 overflow-hidden bg-white">
-                <div class="card-body d-flex align-items-center">
-                    <div class="bg-warning bg-opacity-10 text-warning p-3 rounded-circle me-3">
-                        <i class="fa-solid fa-layer-group fa-2x"></i>
-                    </div>
-                    <div>
-                        <h2 class="fw-bold mb-0"><?php echo $total_clases; ?></h2>
-                        <small class="text-muted text-uppercase fw-bold">Grupos Abiertos</small>
-                    </div>
+                <div class="module-card__body">
+                    <?php if ($porcentaje_aprobacion !== null): ?>
+                        <div class="gauge-box">
+                            <canvas data-edu-chart="gauge" data-value="<?php echo $porcentaje_aprobacion; ?>"
+                                    aria-label="Medidor: <?php echo $porcentaje_aprobacion; ?>% de aprobación" role="img"></canvas>
+                            <div class="gauge-box__label">
+                                <span class="gauge-box__value" data-count-to="<?php echo $porcentaje_aprobacion; ?>" data-decimals="1" data-suffix="%"><?php echo $porcentaje_aprobacion; ?>%</span>
+                                <span class="gauge-box__caption">aprobadas</span>
+                            </div>
+                        </div>
+                    <?php else: ?>
+                        <div class="chart-empty">
+                            <i class="fa-solid fa-gauge-high fa-2x opacity-50"></i>
+                            <span class="small">Sin datos de aprobación todavía.</span>
+                        </div>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- REGISTROS: alerta académica + accesos rápidos -->
     <div class="row g-4">
         <div class="col-lg-8">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
-                    <h5 class="fw-bold mb-0 text-danger"><i class="fa-solid fa-triangle-exclamation me-2"></i> Alerta Académica</h5>
+            <div class="module-card">
+                <div class="module-card__header">
+                    <h5 class="module-card__title text-danger"><i class="fa-solid fa-triangle-exclamation me-2"></i> Alerta Académica</h5>
                 </div>
-                <div class="card-body p-0">
+                <div class="module-card__body p-0 pt-2">
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
                             <thead class="bg-light">
@@ -120,33 +210,30 @@ require_once '../../controller/AnunciosPageController.php';
         </div>
 
         <div class="col-lg-4">
-            <div class="row g-3">
-                <div class="col-12">
-                    <div class="p-3 bg-white rounded border shadow-sm d-flex align-items-center cursor-pointer" onclick="location.href='usuarios.php'">
-                        <div class="bg-primary text-white p-2 rounded me-3"><i class="fa-solid fa-user-plus"></i></div>
-                        <div class="fw-bold text-dark">Registrar Alumno</div>
-                    </div>
-                </div>
-                <div class="col-12">
-                    <div class="p-3 bg-white rounded border shadow-sm d-flex align-items-center cursor-pointer" onclick="location.href='clases.php'">
-                        <div class="bg-info text-white p-2 rounded me-3"><i class="fa-solid fa-chalkboard"></i></div>
-                        <div class="fw-bold text-dark">Abrir Clase</div>
-                    </div>
-                </div>
-                <div class="col-12">
-                    <div class="p-3 bg-white rounded border shadow-sm d-flex align-items-center cursor-pointer" onclick="location.href='uniforme.php'">
-                        <div class="bg-success text-white p-2 rounded me-3"><i class="fa-solid fa-shirt"></i></div>
-                        <div class="fw-bold text-dark">Control de Uniforme</div>
-                    </div>
-                </div>
+            <div class="d-flex flex-column gap-3">
+                <a class="quick-action hover-lift" href="usuarios.php" data-transition>
+                    <span class="quick-action__icon"><i class="fa-solid fa-user-plus"></i></span>
+                    Registrar Alumno
+                    <i class="fa-solid fa-chevron-right quick-action__chevron"></i>
+                </a>
+                <a class="quick-action hover-lift" href="clases.php" data-transition>
+                    <span class="quick-action__icon"><i class="fa-solid fa-chalkboard"></i></span>
+                    Abrir Clase
+                    <i class="fa-solid fa-chevron-right quick-action__chevron"></i>
+                </a>
+                <a class="quick-action hover-lift" href="uniforme.php" data-transition>
+                    <span class="quick-action__icon"><i class="fa-solid fa-shirt"></i></span>
+                    Control de Uniforme
+                    <i class="fa-solid fa-chevron-right quick-action__chevron"></i>
+                </a>
             </div>
         </div>
     </div>
     <div class="row mt-4">
         <div class="col-12">
-            <div class="card border-0 shadow-sm">
-                <div class="card-header bg-white border-bottom py-3">
-                    <h5 class="fw-bold mb-0 text-primary">
+            <div class="module-card">
+                <div class="module-card__header pb-3 border-bottom">
+                    <h5 class="module-card__title text-primary">
                         <i class="fa-solid fa-bullhorn me-2"></i> Avisos Institucionales
                     </h5>
                 </div>
