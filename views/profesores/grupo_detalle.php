@@ -1354,8 +1354,8 @@ $tema = !empty($info_clase['color']) ? $info_clase['color'] : 'primary';
 
 
 <script src="../../assets/js/profesor_grupo.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.19.3/package/dist/xlsx.full.min.js" defer></script>
 <script>
     // Quita el foco activo antes de que el modal empiece a ocultarse
     document.addEventListener('hide.bs.modal', function() {

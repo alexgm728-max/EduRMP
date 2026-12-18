@@ -23,7 +23,11 @@ if (!function_exists('edu_branding')) {
         if ($id_rol === 3) {
             $turno = strtolower(trim((string)($_SESSION['turno'] ?? $_SESSION['usuario']['turno'] ?? '')));
             $es_vespertino = strpos($turno, 'vesp') !== false || strpos($turno, 'tarde') !== false;
-            $logo = ($es_vespertino ? $cfg['logo_vespertino'] : $cfg['logo_matutino']) . '?v=' . time();
+            $ruta = $es_vespertino ? $cfg['logo_vespertino'] : $cfg['logo_matutino'];
+            // Versión por fecha de modificación: el navegador lo guarda en caché y solo
+            // lo vuelve a descargar cuando el archivo cambia (antes se bajaba en cada página).
+            $archivo = __DIR__ . '/../..' . $ruta;
+            $logo = $ruta . '?v=' . (is_file($archivo) ? filemtime($archivo) : '1');
         }
 
         $roles = [1 => 'Administrador', 2 => 'Profesor', 3 => 'Alumno', 4 => 'Director'];
@@ -47,13 +51,31 @@ if (!function_exists('edu_branding')) {
         return $branding;
     }
 
-    // Pinta el logo (imagen o icono) con la clase indicada.
+    // Icono del sistema EDU RMP (SVG en línea: toma los colores de brand.css).
+    function edu_mark_svg(string $clase = ''): string
+    {
+        static $n = 0;
+        $id = 'eduMark' . (++$n);
+        return '<svg class="edu-mark ' . $clase . '" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">'
+            . '<defs><linearGradient id="' . $id . '" x1="0" y1="0" x2="1" y2="1">'
+            . '<stop offset="0" style="stop-color:var(--brand-primary-strong,#0061ff)"/>'
+            . '<stop offset="1" style="stop-color:var(--brand-primary,#0d6efd)"/>'
+            . '</linearGradient></defs>'
+            . '<rect width="48" height="48" rx="13" fill="url(#' . $id . ')"/>'
+            . '<path d="M24 10.5 41.5 18.6 24 26.7 6.5 18.6Z" fill="#fff"/>'
+            . '<path d="M13.5 22.4v6.9c0 3 4.7 5.7 10.5 5.7s10.5-2.7 10.5-5.7v-6.9L24 27.3Z" fill="#fff" opacity=".82"/>'
+            . '<path d="M41.5 18.6v9.6" stroke="var(--brand-accent,#60efff)" stroke-width="2.2" stroke-linecap="round"/>'
+            . '<circle cx="41.5" cy="30.2" r="2.6" fill="var(--brand-accent,#60efff)"/>'
+            . '</svg>';
+    }
+
+    // Pinta el logo: imagen configurada / escudo del turno, o el icono del sistema.
     function edu_logo_html(string $clase = 'brand-logo'): string
     {
         $b = edu_branding();
         if (!empty($b['logo'])) {
-            return '<img src="' . htmlspecialchars($b['logo'], ENT_QUOTES, 'UTF-8') . '" alt="Logo institucional" class="' . $clase . '">';
+            return '<img src="' . htmlspecialchars($b['logo'], ENT_QUOTES, 'UTF-8') . '" alt="Logo institucional" class="' . $clase . '" decoding="async">';
         }
-        return '<span class="' . $clase . ' brand-logo--icon" aria-hidden="true"><i class="fa-solid fa-graduation-cap"></i></span>';
+        return '<span class="' . $clase . ' brand-logo--mark">' . edu_mark_svg() . '</span>';
     }
 }

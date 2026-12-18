@@ -55,6 +55,26 @@
         toggleBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
     }
 
+    // Tooltips (necesitan Bootstrap, que se carga con defer): se crean en DOMContentLoaded
+    function initTooltips() {
+        if (!window.bootstrap || !bootstrap.Tooltip) return;
+        if (sidebar) {
+            sidebar.querySelectorAll('[data-sb-tooltip]').forEach(function (el) {
+                tooltips.push(bootstrap.Tooltip.getOrCreateInstance(el, {
+                    title: el.getAttribute('data-sb-tooltip'),
+                    placement: 'right',
+                    trigger: 'hover focus',
+                    customClass: 'sb-tooltip',
+                    container: 'body'
+                }));
+            });
+        }
+        document.querySelectorAll('.topbar [data-bs-toggle="tooltip"]').forEach(function (el) {
+            bootstrap.Tooltip.getOrCreateInstance(el);
+        });
+        syncTooltips();
+    }
+
     function closeMobile() {
         html.classList.remove('sidebar-open');
         if (overlay) overlay.classList.remove('active');
@@ -64,23 +84,6 @@
 
     function initSidebar() {
         if (!sidebar) return;
-
-        if (window.bootstrap && bootstrap.Tooltip) {
-            sidebar.querySelectorAll('[data-sb-tooltip]').forEach(function (el) {
-                var t = bootstrap.Tooltip.getOrCreateInstance(el, {
-                    title: el.getAttribute('data-sb-tooltip'),
-                    placement: 'right',
-                    trigger: 'hover focus',
-                    customClass: 'sb-tooltip',
-                    container: 'body'
-                });
-                tooltips.push(t);
-            });
-            // Tooltips genéricos de la topbar
-            document.querySelectorAll('.topbar [data-bs-toggle="tooltip"]').forEach(function (el) {
-                bootstrap.Tooltip.getOrCreateInstance(el);
-            });
-        }
 
         if (toggleBtn) {
             toggleBtn.addEventListener('click', function (e) {
@@ -170,6 +173,45 @@
         html.classList.add('is-loading-view');
     }
 
+    /* Precarga al pasar el cursor (o tocar) un enlace del menú: cuando haces clic,
+       la página ya viene en camino. Chrome/Edge usan Speculation Rules; el resto, <link rel="prefetch">. */
+    var prefetched = {};
+    function initPrefetch() {
+        var conn = navigator.connection;
+        if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return;
+
+        if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+            var rules = document.createElement('script');
+            rules.type = 'speculationrules';
+            rules.textContent = JSON.stringify({
+                prefetch: [{
+                    source: 'document',
+                    where: { and: [
+                        { selector_matches: '#sidebar a.sb-link, a[data-transition]' },
+                        { not: { selector_matches: '[data-no-transition], .active' } }
+                    ] },
+                    eagerness: 'moderate'
+                }]
+            });
+            document.head.appendChild(rules);
+            return;
+        }
+
+        var handler = function (e) {
+            var a = e.target.closest && e.target.closest('#sidebar a.sb-link, a[data-transition]');
+            if (!a || a.hasAttribute('data-no-transition') || prefetched[a.href]) return;
+            var url = new URL(a.href, location.href);
+            if (url.origin !== location.origin || url.pathname === location.pathname) return;
+            prefetched[a.href] = true;
+            var link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.href = a.href;
+            document.head.appendChild(link);
+        };
+        document.addEventListener('pointerover', handler, { passive: true });
+        document.addEventListener('touchstart', handler, { passive: true });
+    }
+
     function initTransitions() {
         document.addEventListener('click', function (e) {
             var a = e.target.closest && e.target.closest('#sidebar a.sb-link, a[data-transition]');
@@ -191,14 +233,15 @@
             if (reduced()) { location.assign(url.href); return; }
 
 
-            // b) Fade-out rápido de la vista actual y c) skeleton mientras llega la nueva
+            // b) Fade-out de la vista actual y c) skeleton mientras llega la nueva.
+            //    La navegación empieza en el mismo instante: la animación no añade espera.
             html.classList.add('is-leaving');
+            showSkeleton();
             try { sessionStorage.setItem('edu_nav', '1'); } catch (err) { /* sin storage */ }
-            setTimeout(function () {
-                showSkeleton();
-                location.assign(url.href);
-            }, cssMs('--ui-leave-duration', 160));
+            location.assign(url.href);
         });
+
+        initPrefetch();
 
         // Al volver con "Atrás" (bfcache), restaurar el estado
         window.addEventListener('pageshow', function (e) {
@@ -229,8 +272,8 @@
         }
         try { sessionStorage.setItem('edu_intro_visto', '1'); } catch (e) { /* sin storage */ }
 
-        var hold = cssMs('--intro-hold', 900);
-        var exit = cssMs('--intro-exit', 800);
+        var hold = cssMs('--intro-hold', 650);
+        var exit = cssMs('--intro-exit', 650);
         var done = false;
         function finish() {
             if (done) return;
@@ -271,8 +314,8 @@
 
     function staggerReveal(baseDelay) {
         if (!content) return;
-        var step = cssMs('--reveal-step', 65);
-        var maxSteps = 12;
+        var step = cssMs('--reveal-step', 45);
+        var maxSteps = 8;
         var i = 0;
 
         Array.prototype.forEach.call(content.children, function (root) {
@@ -311,7 +354,7 @@
         };
         if (reduced()) { el.textContent = fmt(target); return; }
         el.textContent = fmt(0);
-        var dur = 900;
+        var dur = 600;
         setTimeout(function () {
             var start = performance.now();
             (function tick(now) {
@@ -370,9 +413,9 @@
                     maintainAspectRatio: false,
                     // Las barras crecen desde la base (eje en cero), una tras otra
                     animation: anim ? {
-                        duration: 900,
+                        duration: 700,
                         easing: 'easeOutQuart',
-                        delay: function (ctx) { return ctx.type === 'data' && ctx.mode === 'default' ? ctx.dataIndex * 90 : 0; }
+                        delay: function (ctx) { return ctx.type === 'data' && ctx.mode === 'default' ? ctx.dataIndex * 60 : 0; }
                     } : false,
                     plugins: { legend: { display: false } },
                     scales: {
@@ -402,7 +445,7 @@
                     circumference: 180,   // medio círculo
                     cutout: '78%',
                     // El arco se dibuja progresivamente de 0 al valor real
-                    animation: anim ? { animateRotate: true, duration: 1100, easing: 'easeOutCubic' } : false,
+                    animation: anim ? { animateRotate: true, duration: 800, easing: 'easeOutCubic' } : false,
                     plugins: { legend: { display: false }, tooltip: { enabled: false } }
                 }
             });
@@ -424,7 +467,7 @@
                 entries.forEach(function (en) {
                     if (en.isIntersecting) { io.unobserve(en.target); render(en.target); }
                 });
-            }, { threshold: 0.25 });
+            }, { threshold: 0.1 });
             canvases.forEach(function (cv) { io.observe(cv); });
         } else {
             canvases.forEach(render);
@@ -448,21 +491,30 @@
         html.classList.remove('is-loading-view', 'is-leaving');
     }
 
-    function boot() {
+    // Se ejecuta en cuanto se carga este archivo (al final del <body>, antes que las librerías):
+    // el contenido aparece sin esperar a Bootstrap, SweetAlert o Chart.js.
+    function bootNow() {
         clearArrivalSkeleton();
         initSidebar();
         initIndicator();
         initTransitions();
         var introDelay = initIntro();
-        var revealEnd = staggerReveal(introDelay);
-        document.querySelectorAll('[data-count-to]').forEach(function (el) { countUp(el, introDelay + 200); });
-        initCharts(Math.max(introDelay, (revealEnd || 0) - 200));
+        staggerReveal(introDelay);
+        document.querySelectorAll('[data-count-to]').forEach(function (el) { countUp(el, introDelay + 120); });
+        return introDelay;
     }
 
+    var introDelay = bootNow();
+
+    // Lo que depende de librerías con defer (Bootstrap, Chart.js)
+    function bootLibs() {
+        initTooltips();
+        initCharts(introDelay + 150);
+    }
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', boot);
+        document.addEventListener('DOMContentLoaded', bootLibs);
     } else {
-        boot();
+        bootLibs();
     }
 
     // API pública mínima por si una vista carga contenido por AJAX

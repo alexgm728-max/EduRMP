@@ -21,18 +21,15 @@
     </button>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-<script src="https://cdn.sheetjs.com/xlsx-0.19.3/package/dist/xlsx.full.min.js"></script>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-
-<!-- Chart.js fijado a 4.x: barras que crecen desde la base y arcos de dona/medidor animados -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-
-<script src="../../assets/js/main.js"></script>
+<!-- 1) Interfaz del layout: se ejecuta ya (archivo pequeño) para que el contenido aparezca sin esperar a las librerías -->
 <script src="../../assets/js/dashboard-ui.js"></script>
+
+<!-- 2) Librerías con defer: se descargan en paralelo sin bloquear el pintado y quedan listas antes de DOMContentLoaded -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+<script src="../../assets/js/main.js" defer></script>
+<!-- XLSX y html2pdf (≈1.3 MB) ya no se cargan en todas las páginas: solo en las vistas que los usan -->
 
 </body>
 

@@ -1,21 +1,9 @@
 /* assets/js/login.js */
 /* 1. JS encargado de la pantalla de login
-incluye animaciones, manejo del formulario y aviso de mayúsculas */
+incluye manejo del formulario, ver contraseña y aviso de mayúsculas */
 document.addEventListener('DOMContentLoaded', function() {
     
-    const logoScreen = document.getElementById('logo-screen');
-    const loginContainer = document.getElementById('login-container');
-
-    if (logoScreen && loginContainer) {
-        setTimeout(function() {
-            logoScreen.classList.add('fade-out');
-            setTimeout(function() {
-                logoScreen.classList.add('hidden');
-                // Mostrar el formulario de login con animación
-                loginContainer.classList.add('fade-in');
-            }, 1000);
-        }, 1000);
-    }
+    // La pantalla de logo con espera de 2 s se eliminó: el formulario aparece de inmediato.
 
 const loginForm = document.getElementById('login-form');
 
@@ -29,7 +17,8 @@ const loginForm = document.getElementById('login-form');
 
             if (username && password) {
                 // Muestra únicamente "Verificando..." con su spinner giratorio
-                btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Verificando...';
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Verificando...</span>';
+                btn.classList.add('is-loading');
                 btn.style.pointerEvents = 'none'; // Desactiva clics repetidos y cursor
                 btn.style.transform = 'none';     // Asegura que no se mueva
             }
