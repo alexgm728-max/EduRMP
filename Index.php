@@ -2,6 +2,7 @@
 require_once __DIR__ . '/config/mantenimiento.php';
 bloquearSiMantenimiento();
 require_once __DIR__ . '/views/layouts/branding.php';
+require_once __DIR__ . '/views/layouts/temporada.php';
 $ui = require __DIR__ . '/config/ui.php';
 ?>
 <!DOCTYPE html>
@@ -21,6 +22,7 @@ $ui = require __DIR__ . '/config/ui.php';
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="assets/css/brand.css">
     <link rel="stylesheet" href="assets/css/login.css">
+    <link rel="stylesheet" href="assets/css/temporadas.css">
 </head>
 
 <body class="login-page">
@@ -44,7 +46,10 @@ $ui = require __DIR__ . '/config/ui.php';
                 <span class="sticker sticker--s10"><i class="fa-solid fa-star"></i></span>
             </div>
 
+            <?php echo edu_temporada_adorno('login'); ?>
+
             <div class="auth__brand-inner">
+                <?php echo edu_temporada_letrero(); ?>
                 <div class="auth__badge">
                     <span class="auth__badge-logo"><?php echo edu_mark_svg(); ?></span>
                     <span><?php echo htmlspecialchars($ui['nombre_sistema']); ?></span>
@@ -100,7 +105,7 @@ $ui = require __DIR__ . '/config/ui.php';
                             <i class="fa-regular fa-user auth-field__icon" aria-hidden="true"></i>
                             <input type="text" class="auth-field__input text-uppercase" id="identificador" name="identificador"
                                    placeholder="CURP o clave de trabajo" autocomplete="username" autocapitalize="characters"
-                                   spellcheck="false" required autofocus>
+                                   spellcheck="false" required>
                         </div>
                     </div>
 

@@ -20,4 +20,7 @@ return [
 
     // Pantalla de entrada (logo + cortina). Se muestra una sola vez por sesión del navegador.
     'intro' => true,
+
+    // Detalles de temporada (Navidad, Fiestas Patrias, cumpleaños...). Fechas en config/temporadas.php.
+    'temporadas' => true,
 ];

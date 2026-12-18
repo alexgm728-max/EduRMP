@@ -493,8 +493,24 @@
 
     // Se ejecuta en cuanto se carga este archivo (al final del <body>, antes que las librerías):
     // el contenido aparece sin esperar a Bootstrap, SweetAlert o Chart.js.
+    // Adornos que solo deben verse una vez al día (confeti de cumpleaños, etc.)
+    function initOncePerDay() {
+        var hoy = new Date().toISOString().slice(0, 10);
+        document.querySelectorAll('[data-once-per-day]').forEach(function (el) {
+            var key = 'edu_' + el.getAttribute('data-once-per-day') + '_' + hoy;
+            try {
+                if (reduced() || localStorage.getItem(key)) { el.remove(); return; }
+                localStorage.setItem(key, '1');
+            } catch (e) { /* sin storage: se muestra */ }
+            document.body.appendChild(el); // fuera de la topbar para cubrir toda la pantalla
+            el.classList.add('is-playing');
+            setTimeout(function () { el.remove(); }, 4000);
+        });
+    }
+
     function bootNow() {
         clearArrivalSkeleton();
+        initOncePerDay();
         initSidebar();
         initIndicator();
         initTransitions();

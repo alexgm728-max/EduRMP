@@ -39,6 +39,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // --- Contador de CURP: ayuda a detectar una letra de más o de menos ---
     const userInput = document.getElementById('identificador');
+    // En escritorio el cursor queda listo en el usuario; en celular no, para no saltarse la portada
+    if (userInput && window.matchMedia('(min-width: 992px)').matches) userInput.focus();
     const counter = document.getElementById('curpCounter');
     if (userInput && counter) {
         const updateCounter = function () {
