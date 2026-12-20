@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/seguridad.php';
 // controller/ArchivoController.php
 /**
  * Entrega los archivos de avisos y materiales comprobando permisos, y registra cuándo

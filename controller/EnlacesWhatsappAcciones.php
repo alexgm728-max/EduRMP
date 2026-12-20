@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/seguridad.php';
 // controller/EnlacesWhatsappAcciones.php
 /**
  * Asignar, cambiar y quitar el enlace de WhatsApp de un grupo.

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../config/seguridad.php';
 // views/layouts/branding.php
 // Datos de marca compartidos por header (pantalla de entrada), sidebar y topbar.
 // Se incluye con require_once, así que se calcula una sola vez por petición.

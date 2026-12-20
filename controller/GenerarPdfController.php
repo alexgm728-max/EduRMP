@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/seguridad.php';
 header('Content-Type: application/pdf');
 
 session_start();

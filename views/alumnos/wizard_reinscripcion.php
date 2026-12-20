@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../config/seguridad.php';
 // views/alumnos/wizard_reinscripcion.php
 if (session_status() === PHP_SESSION_NONE) {
     session_start();

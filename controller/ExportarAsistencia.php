@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/seguridad.php';
 // controller/ExportarAsistencia.php
 // Genera la "Lista Oficial" de asistencia en Excel con estructura tipo SEP:
 // membrete, datos del grupo, tabla N° / Alumno / Días / A / %

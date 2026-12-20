@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../config/seguridad.php';
 // Bloqueo: mientras el usuario deba cambiar su contraseña, solo puede ver la pantalla de cambio.
 // (La pantalla y el destino los define AuthController en $_SESSION['url_cambio_password'].)
 if (session_status() === PHP_SESSION_NONE) session_start();

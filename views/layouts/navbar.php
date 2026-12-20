@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../config/seguridad.php';
 // views/layouts/navbar.php
 // Barra superior (topbar): botón de menú, buscador, accesos rápidos, tema y notificaciones.
 // El perfil del usuario vive en el fondo del sidebar.

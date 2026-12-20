@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/seguridad.php';
 // controller/AlumnoMaterialesController.php
 /**
  * Material de consulta del alumno: reúne el material de todas las materias de su grupo

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/seguridad.php';
 // controller/AdminEnlacesWhatsappController.php
 /**
  * Datos para views/admin/enlaces_whatsapp.php:

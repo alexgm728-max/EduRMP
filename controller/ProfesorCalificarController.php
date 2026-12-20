@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/seguridad.php';
 // controller/ProfesorCalificarController.php
 
 /**
@@ -15,7 +16,14 @@ if (!isset($_SESSION['id_usuario']) || $_SESSION['id_rol'] != 2) {
 
 $id_tarea = $_GET['id_tarea'] ?? null;
 require_once __DIR__ . '/../models/Entrega.php';
+require_once __DIR__ . '/../models/Tarea.php';
 $model = new Entrega();
+
+// Solo el profesor dueño de la clase puede ver las entregas de la tarea
+if (!$id_tarea || !(new Tarea())->esDelProfesor($id_tarea, (int)$_SESSION['id_usuario'])) {
+    header("Location: dashboard.php?error=acceso_denegado");
+    exit();
+}
 
 $info = $model->obtenerInfoTarea($id_tarea);
 $lista = $model->obtenerPorTarea($id_tarea);

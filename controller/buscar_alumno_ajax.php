@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/seguridad.php';
 // controller/buscar_alumno_ajax.php
 session_start();
 header('Content-Type: application/json'); // Forzamos a que siempre responda JSON

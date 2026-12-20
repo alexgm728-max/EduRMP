@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/seguridad.php';
 // controller/ProfesorCalificacionesTrimestralesController.php
 /**
  * Guarda las calificaciones de boleta trimestral que captura el profesor.

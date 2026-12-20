@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/seguridad.php';
 // MODO MANTENIMIENTO: casi todo el sistema (login, páginas, AJAX) carga este archivo.
 // Si config/MANTENIMIENTO existe, aquí se corta con el letrero (salvo el equipo de pruebas).
 require_once __DIR__ . '/mantenimiento.php';
@@ -56,7 +57,10 @@ class Database
             $this->conn->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC); 
 
         } catch (PDOException $exception) {
-            echo "Error de conexión: " . $exception->getMessage();
+            // El detalle (usuario, host) va solo al log del servidor, nunca a la pantalla.
+            error_log('EduRMP BD: ' . $exception->getMessage());
+            http_response_code(503);
+            exit('El sistema no está disponible en este momento. Intenta más tarde.');
         }
 
         return $this->conn;

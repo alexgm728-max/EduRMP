@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/seguridad.php';
 // controller/AlumnoEntregaAcciones.php
 header('Content-Type: application/json');
 session_start();
@@ -26,6 +27,13 @@ $model = new AlumnoModel();
 
 if (!$id_tarea) {
     echo json_encode(['status' => 'error', 'message' => 'Falta ID Tarea']);
+    exit();
+}
+
+// La tarea debe ser de una clase del grupo del alumno
+require_once __DIR__ . '/../models/Tarea.php';
+if (!(new Tarea())->alumnoEnTarea($id_tarea, $id_alumno)) {
+    echo json_encode(['status' => 'error', 'message' => 'Esta tarea no es de tu grupo']);
     exit();
 }
 

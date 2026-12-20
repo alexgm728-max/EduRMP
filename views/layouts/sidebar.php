@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../config/seguridad.php';
 // views/layouts/sidebar.php
 // Menú lateral con dos modos: expandido (240px) y compacto / rail (72px).
 // El modo se guarda en localStorage ('edu_sidebar') y lo aplica header.php antes de pintar.

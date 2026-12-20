@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/seguridad.php';
 // controller/ReconocimientoPdf.php
 /**
  * Descarga un reconocimiento en PDF (diploma, hoja carta horizontal).

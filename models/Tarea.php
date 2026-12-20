@@ -51,6 +51,29 @@ class Tarea {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    // ¿La tarea pertenece a una clase de este profesor?
+    public function esDelProfesor($id_tarea, $id_profesor) {
+        $stmt = $this->conn->prepare(
+            "SELECT 1 FROM tareas t
+             INNER JOIN clases c ON t.id_clase = c.id_clase
+             WHERE t.id_tarea = :t AND c.id_profesor = :p LIMIT 1"
+        );
+        $stmt->execute([':t' => $id_tarea, ':p' => $id_profesor]);
+        return (bool)$stmt->fetchColumn();
+    }
+
+    // ¿El alumno es del grupo de la clase de esta tarea?
+    public function alumnoEnTarea($id_tarea, $id_alumno) {
+        $stmt = $this->conn->prepare(
+            "SELECT 1 FROM tareas t
+             INNER JOIN clases c ON t.id_clase = c.id_clase
+             INNER JOIN usuarios u ON u.id_grupo = c.id_grupo AND u.id_rol = 3
+             WHERE t.id_tarea = :t AND u.id_usuario = :a LIMIT 1"
+        );
+        $stmt->execute([':t' => $id_tarea, ':a' => $id_alumno]);
+        return (bool)$stmt->fetchColumn();
+    }
+
     // ELIMINAR TAREA
     public function eliminar($id_tarea) {
         $query = "DELETE FROM " . $this->table . " WHERE id_tarea = :id";
