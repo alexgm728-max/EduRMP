@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/seguridad.php';
 // controller/ExportarSabana.php
 session_start();
 require_once __DIR__ . '/../models/ProfesorModel.php';

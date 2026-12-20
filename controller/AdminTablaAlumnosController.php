@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/seguridad.php';
 // controller/AdminTablaAlumnosController.php
 session_start();
 

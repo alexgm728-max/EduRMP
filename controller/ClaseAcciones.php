@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/seguridad.php';
 // controller/ClaseAcciones.php
 header('Content-Type: application/json');
 ini_set('display_errors', 0);

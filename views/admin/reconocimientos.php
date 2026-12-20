@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../config/seguridad.php';
 // views/admin/reconocimientos.php
 // Dirección / Admin: otorga reconocimientos personalizados (Esfuerzo, Compañerismo...) y los imprime en PDF.
 if (session_status() === PHP_SESSION_NONE) session_start();

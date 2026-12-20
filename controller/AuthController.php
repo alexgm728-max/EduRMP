@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/seguridad.php';
 session_start();
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../models/Usuario.php';
@@ -21,12 +22,19 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $identificador = $_POST['identificador'] ?? '';
     $password = $_POST['password'] ?? '';
 
+    // Demasiados intentos fallidos: ni siquiera se consulta la base de datos
+    if (LimiteLogin::bloqueado($identificador) > 0) {
+        header("Location: ../index.php?error=demasiados_intentos");
+        exit();
+    }
+
     $usuarioModel = new Usuario();
     // Llamamos al método login con el nuevo parámetro
     $usuario = $usuarioModel->login($identificador);
 
     if ($usuario && password_verify($password, $usuario['password'])) {
         session_regenerate_id(true); // evita fijación de sesión
+        LimiteLogin::exito($identificador);
 
         $_SESSION['id_usuario'] = $usuario['id_usuario'];
         $_SESSION['nombre'] = $usuario['nombre'];
@@ -98,6 +106,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
         exit();
     } else {
+        LimiteLogin::fallo($identificador);
         header("Location: ../index.php?error=credenciales_incorrectas");
         exit();
     }

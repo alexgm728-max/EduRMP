@@ -85,7 +85,6 @@ function mantenimientoPermitido()
                 return true;
             }
         }
-        //url de prueba:  http://localhost/MarianoMatamoros-main/Index.php?acceso_pruebas=Adanae123
     }
 
     return false;

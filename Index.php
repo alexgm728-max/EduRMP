@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/config/seguridad.php';
 require_once __DIR__ . '/config/mantenimiento.php';
 bloquearSiMantenimiento();
 require_once __DIR__ . '/views/layouts/branding.php';
@@ -76,7 +77,15 @@ $ui = require __DIR__ . '/config/ui.php';
                     <strong>Docentes y personal:</strong> con tu clave de trabajo.
                 </p>
 
-                <?php if (isset($_GET['error'])): ?>
+                <?php if (($_GET['error'] ?? '') === 'demasiados_intentos'): ?>
+                    <div class="auth-alert auth-alert--error" role="alert">
+                        <i class="fa-solid fa-clock"></i>
+                        <div>
+                            <strong>Muchos intentos seguidos.</strong>
+                            Por seguridad espera 10 minutos antes de volver a intentar. Si olvidaste tu contraseña, pide que te la restablezcan en Dirección.
+                        </div>
+                    </div>
+                <?php elseif (isset($_GET['error'])): ?>
                     <div class="auth-alert auth-alert--error" role="alert">
                         <i class="fa-solid fa-circle-exclamation"></i>
                         <div>

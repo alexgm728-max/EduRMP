@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/seguridad.php';
 // controller/ReconocimientoAcciones.php
 /**
  * Reconocimientos personalizados (solo Admin y Director).

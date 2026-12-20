@@ -16,6 +16,13 @@ require_once __DIR__ . '/../config/funciones.php';
 
 $model = new Tarea();
 $accion = $_POST['accion'] ?? '';
+$id_profesor = (int)$_SESSION['id_usuario'];
+
+// Toda acción sobre una tarea existente exige que la tarea sea de una clase de este profesor
+if (isset($_POST['id_tarea']) && !$model->esDelProfesor($_POST['id_tarea'], $id_profesor)) {
+    echo json_encode(['status' => 'error', 'message' => 'No tienes permiso sobre esta tarea']);
+    exit();
+}
 
 // --- 1. CREAR TAREA ---
 if ($accion == 'crear' || $accion == 'crear_tarea') {
@@ -34,6 +41,12 @@ if ($accion == 'crear' || $accion == 'crear_tarea') {
             echo json_encode(['status' => 'error', 'message' => 'Faltan datos obligatorios']);
             exit();
         }
+    }
+
+    require_once __DIR__ . '/../models/Clase.php';
+    if (!(new Clase())->esDelProfesor($id_clase, $id_profesor)) {
+        echo json_encode(['status' => 'error', 'message' => 'No tienes permiso sobre esta clase']);
+        exit();
     }
 
     $archivo_nombre = null;
@@ -86,7 +99,11 @@ if ($accion == 'crear' || $accion == 'crear_tarea') {
 }
 
 if ($accion == 'eliminar') {
-    $id_tarea = $_POST['id_tarea'];
+    $id_tarea = $_POST['id_tarea'] ?? null;
+    if (!$id_tarea) {
+        echo json_encode(['status' => 'error', 'message' => 'Falta ID tarea']);
+        exit();
+    }
     if ($model->eliminar($id_tarea)) {
         echo json_encode(['status' => 'success', 'message' => 'Tarea eliminada']);
     } else {
@@ -128,7 +145,8 @@ if ($accion == 'obtener_entregas' || $accion == 'reporte_entrega_tarea') {
 
         echo json_encode(['status' => 'success', 'data' => $data]);
     } catch (Exception $ex) {
-        echo json_encode(['status' => 'error', 'message' => $ex->getMessage()]);
+        error_log('TareaAcciones: ' . $ex->getMessage());
+        echo json_encode(['status' => 'error', 'message' => 'Error al obtener las entregas']);
     }
     exit();
 }

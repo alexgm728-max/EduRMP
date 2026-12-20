@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/seguridad.php';
 // controller/MaterialAcciones.php
 /**
  * Material de consulta que sube el profesor desde grupo_detalle.php.

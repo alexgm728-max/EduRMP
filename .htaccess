@@ -1,0 +1,32 @@
+# EduRMP: bloqueo de carpetas y archivos que nunca deben abrirse desde el navegador.
+#
+# El servidor (CyberPanel / OpenLiteSpeed) solo respeta reglas RewriteRule de este
+# archivo; "Deny from all" y "Require all denied" NO funcionan ahí. Por eso todo
+# va con [F] (403). Después de subir o cambiar este archivo, en CyberPanel hay que
+# reiniciar LiteSpeed (Server Status > LiteSpeed Status > Reboot / Graceful Restart).
+#
+# Esto es una medida temporal. La solución de fondo es mover el código fuera de
+# public_html y dejar como raíz web solo una carpeta public/.
+
+Options -Indexes
+
+RewriteEngine On
+
+# Archivos ocultos y de control de versiones (.git, .env, .htaccess, etc.)
+RewriteRule (^|/)\. - [F,L]
+
+# Código y configuración: solo PHP los incluye, nadie los abre por URL
+RewriteRule ^(config|models|vendor|tools)(/|$) - [F,L,NC]
+RewriteRule ^(composer\.(json|lock)|vacio\.php)$ - [F,L,NC]
+
+# Vistas parciales: header, sidebar, etc. se incluyen, no se abren solas
+RewriteRule ^views/layouts/ - [F,L,NC]
+
+# Controladores que solo se incluyen desde otras páginas
+RewriteRule ^controller/(Security|SecurityReinscripcion)\.php$ - [F,L,NC]
+
+# Subidas: jamás ejecutar código aunque alguien logre subir un .php
+RewriteRule ^uploads/.*\.(php\d?|phtml|phar|pht|phps|cgi|pl|py|sh|htaccess)$ - [F,L,NC]
+
+# Archivos de avisos y materiales nuevos: solo se entregan por ArchivoController (revisa permisos)
+RewriteRule ^uploads/(avisos|materiales_clase)/ - [F,L,NC]

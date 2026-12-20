@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/seguridad.php';
 session_start();
 
 // Validar que sea administrador (Rol 1)

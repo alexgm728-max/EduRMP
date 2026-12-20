@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/seguridad.php';
 // controller/AnunciosPageController.php
 require_once __DIR__ . '/Security.php';
 require_once __DIR__ . '/../models/Anuncio.php';

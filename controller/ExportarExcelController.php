@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/seguridad.php';
 // APAGAMOS CUALQUIER SALIDA DE ERRORES AL NAVEGADOR
 ini_set('display_errors', 0);
 error_reporting(0);

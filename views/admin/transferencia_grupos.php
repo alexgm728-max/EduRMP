@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../config/seguridad.php';
 // views/admin/transferencia_grupos.php
 session_start();
 

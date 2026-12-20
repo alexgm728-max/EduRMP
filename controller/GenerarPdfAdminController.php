@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/seguridad.php';
 // controller/GenerarPdfAdminController.php
 header('Content-Type: application/pdf');
 
@@ -9,15 +10,16 @@ require_once __DIR__ . '/../vendor/autoload.php';
 use Dompdf\Dompdf;
 use Dompdf\Options;
 
-// 1. Verificación de seguridad para ADMINISTRADORES
-if (!isset($_SESSION['id_usuario']) || $_SESSION['id_rol'] == 3) {
+// 1. Verificación de seguridad: solo Administración (1) y Dirección (4).
+// La hoja trae CURP y domicilio del alumno, así que ningún otro rol puede sacarla.
+if (!isset($_SESSION['id_usuario']) || !in_array((int)$_SESSION['id_rol'], [1, 4], true)) {
     die("Acceso denegado. Permisos insuficientes.");
 }
 
 // 2. Recibir el ID del alumno desde la URL (lo mandamos desde el botón de la tabla)
 $id_alumno = $_GET['id'] ?? null;
 
-if (!$id_alumno) {
+if (!$id_alumno || !ctype_digit((string)$id_alumno)) {
     die("Error: No se proporcionó el identificador del alumno.");
 }
 
@@ -460,6 +462,7 @@ try {
     $nombre_archivo = "Solicitud_" . mb_strtoupper($datos['identificador']) . "_" . $ciclo_actual . ".pdf";
     $dompdf->stream($nombre_archivo, array("Attachment" => true));
 } catch (PDOException $e) {
-    die("Error en la base de datos: " . $e->getMessage());
+    error_log('GenerarPdfAdmin: ' . $e->getMessage());
+    die("Error al generar el documento. Intenta de nuevo.");
 }
 ?>

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/seguridad.php';
 // controller/AdminCicloController.php
 session_start();
 header('Content-Type: application/json');
